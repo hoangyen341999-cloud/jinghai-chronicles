@@ -1,0 +1,157 @@
+/* 山海问学 */
+#ocean #excursions .mentorGate{color:#ffecbf;border-color:#f7d08885;background:linear-gradient(140deg,#39565bf5,#153546f5)}
+#ocean .isleName{
+ position:absolute;top:0;left:0;display:flex;align-items:center;gap:7px;white-space:nowrap;
+ border:1px solid #fbd499a6;border-radius:18px 5px;padding:5px 13px 5px 10px;min-height:33px;
+ background:linear-gradient(130deg,#153943f7,#112b40ed);box-shadow:0 3px 10px #061b2766;
+ color:#fff2d3;font:600 15px var(--serif);letter-spacing:.07em
+}
+#ocean .isleName small{font:500 12px var(--sans);color:#ffce82}
+#ocean .isleName:after{content:"";position:absolute;width:6px;height:6px;background:#efcf97;left:calc(50% - 3px);bottom:-4px;transform:rotate(45deg)}
+#sheet .mentors,#sheet .mAudience{
+ --edging:#cda57073;--wash:#d6e1d814;--gold:#f8d997;
+ border:1px solid var(--edging);box-shadow:0 16px 66px #00182366;
+ background:radial-gradient(ellipse at top left,#325455c9,transparent 58%),linear-gradient(145deg,#112c35fa,#112637fa 72%,#0c2031fc)
+}
+#sheet .mentors{width:min(94vw,1000px)}
+#sheet .mentors>header,#sheet .mAudience>header{padding:11px 0;margin:0 24px}
+#sheet .mentors .sheet-scroll{padding:0 24px 24px}
+#sheet .mHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0}
+#sheet .mHeading nav{display:flex;align-items:center;border-radius:10px;background:#071f2870;padding:4px;gap:4px}
+#sheet .mHeading button{min-height:37px;padding:0 20px;letter-spacing:.14em;border-radius:7px;font:600 16px var(--serif);color:#ccdfdb}
+#sheet .mHeading .current{background:linear-gradient(125deg,#ffe6bc,#e6bd81);color:#172f38}
+#sheet .mHeading b{font:600 19px Georgia;color:var(--gold)}
+.mSchools,.mOutposts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mSchools section,.mOutposts .mVisit{
+ border:1px solid #e9d3af47;border-radius:13px;
+ background:linear-gradient(138deg,#ffffff0b,#06192733);
+ padding:12px 15px;overflow:hidden
+}
+.mSchools header{display:flex;align-items:center;gap:10px;padding:0 0 9px;border-bottom:1px solid #d4e9e026}
+.mSchools i,.mProfile i{display:grid;place-items:center;width:36px;aspect-ratio:1;border-radius:9px 2px;color:var(--ink);font:500 25px var(--serif);border:1px solid currentColor}
+#sheet .mSchools h3{margin:0;font-size:19px}
+.mSchools header small{margin-left:auto}
+#sheet .mVisit{display:flex;width:100%;align-items:center;gap:12px;font:500 16px var(--serif);text-align:left;min-height:78px}
+#sheet .mSchools .mVisit{padding:9px 0 2px}
+#sheet .mSchools .mVisit+.mVisit{padding-top:6px}
+#sheet .mVisit img,#sheet .mInspect img{
+ aspect-ratio:1;object-fit:cover;object-position:50% 28%;border-radius:11px;
+ background:linear-gradient(120deg,#9c7951,#214957);border:1px solid #f9e1b480
+}
+#sheet .mVisit img{width:clamp(49px,5.2vw,65px)}
+#sheet .mVisit span{display:grid;gap:4px}
+#sheet .mVisit strong{font-weight:600;font-size:18px;letter-spacing:.08em;color:#fff2cf}
+#sheet .mVisit em{margin-left:auto;background:#edc98b14;border:1px solid #dcc5934b;color:var(--gold);border-radius:19px;padding:4px 9px;font:500 13px var(--sans);white-space:nowrap}
+#sheet .mVisit.met em{border-color:#a3ddcc40;color:#ade6d5;background:#84dfba12}
+#sheet .mVisit:disabled{opacity:.58}
+#sheet .mVisit:enabled:is(:hover,:focus-visible) img{border-color:var(--gold);box-shadow:0 0 0 2px #f8d99742}
+#ocean:has(.mAudience) #pilot{visibility:hidden}
+#sheet:has(.mAudience){place-items:center end;backdrop-filter:none;background:linear-gradient(90deg,transparent 35%,#07182152 100%)}
+#sheet .mAudience{margin-right:clamp(12px,4vw,75px);width:min(455px,46vw);outline-offset:-7px;backdrop-filter:blur(12px)}
+#sheet .mAudience:before{content:'';display:block;position:absolute;left:9%;right:9%;top:0;height:2px;background:linear-gradient(90deg,transparent,#ddb785,transparent)}
+#sheet .mAudience.flatAudience{place-self:center;margin:0}
+#sheet .mAudience>header{justify-content:space-between;gap:8px}
+#sheet .mAudience>header .wh-round{margin:0}
+#sheet .mAudience>header small{font:500 15px var(--serif);letter-spacing:.12em}
+#sheet .mAudience .sheet-scroll{padding:20px 26px 26px}
+#sheet .mHome{display:flex;align-items:center;gap:6px;font:500 15px var(--serif);color:#ffe1ab;min-height:38px;letter-spacing:.04em}
+#sheet .mHome svg{width:16px;height:16px}
+#sheet .mProfile{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+#sheet .mProfile h2{font-size:clamp(23px,2.4vw,32px);letter-spacing:.14em;color:#ffedc8}
+#sheet .mProfile small{font:500 14px var(--serif);letter-spacing:.11em}
+#sheet .mProfile i{margin-left:auto;width:47px;font-size:32px}
+#sheet .mInspect{position:relative;flex:none;padding:0}
+#sheet .mInspect img{display:block;width:83px}
+#sheet .mInspect span{position:absolute;right:-6px;bottom:1px;background:#112431ed;border:1px solid #bfa274;border-radius:12px;color:#ffe1a9;padding:3px 7px;font:600 13px Georgia}
+#sheet .mBody h4{font-size:18px;display:flex;justify-content:space-between;align-items:center}
+#sheet .mBody p{font:500 17px/1.87 var(--serif);letter-spacing:.06em;margin:9px 0 18px;color:#fff6df}
+#sheet .mBody .mIntro,#sheet .mBody .mGood,#sheet .mBody .mHint{color:#cce3dc;font:500 15px/1.7 var(--sans);margin-bottom:10px}
+#sheet .mBody .mGood{color:#a7f8d4}
+#sheet .mBody .mGood svg{width:17px;height:17px;margin:0 6px 0 0;vertical-align:middle}
+#sheet .mBody .mHint{color:#ffcf93}
+#sheet .mButtons{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#sheet .mButtons :is(.solid,.pearl){font-size:15px;padding:0 16px;flex:auto;min-height:43px}
+#sheet .mChoices{display:grid;gap:8px}
+#sheet .mChoices .pearl{justify-content:flex-start;white-space:normal;gap:13px;min-height:42px;font-size:15px;border-radius:10px;padding:8px 14px;background:#cedce512}
+#sheet .mChoices b{font:600 16px var(--serif);padding-right:12px;border-right:1px solid var(--edging);color:var(--gold)}
+.mMaster{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:15px;border-top:1px solid #ffdea338;padding-top:9px}
+@media(max-width:1030px){
+ .mSchools,.mOutposts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheet .mAudience{width:min(435px,49vw)}
+ #sheet .mAudience .sheet-scroll{padding:16px 20px 20px}
+}
+@media(max-width:950px){
+ #ocean #excursions .pearl{font-size:14px;min-width:48px;padding:0 12px;letter-spacing:.04em}
+ #ocean #excursions .pearl:not(.wh-round) svg{display:none}
+ #ocean #excursions .wh-round{padding:0;width:39px;min-width:39px}
+}
+@media(max-width:710px) and (orientation:portrait),(max-width:559px){
+ #sheet:has(.mAudience){place-items:end center;background:linear-gradient(0deg,#07182161,transparent 72%)}
+ #sheet .mAudience{width:calc(100vw - 20px);margin:0 0 max(9px,env(safe-area-inset-bottom));max-height:54dvh}
+ #sheet .mAudience>header{margin:0 15px}
+ #sheet .mAudience .sheet-scroll{padding:12px 16px 18px}
+ #sheet .mAudience.flatAudience{max-height:90dvh}
+}
+@media(max-width:705px){
+ .mSchools,.mOutposts{gap:9px}
+ #sheet .mentors>header{padding:6px 0;margin:0 13px}
+ #sheet .mentors .sheet-scroll{padding:0 13px 16px}
+ .mSchools section,.mOutposts .mVisit{padding:8px 11px}
+ #sheet .mHeading{flex-wrap:wrap;margin:8px 0}
+ #sheet .mHeading button{font-size:15px;padding:0 12px}
+ #sheet .mVisit{min-height:62px;gap:10px}
+ #sheet .mVisit strong{font-size:16px}
+ #sheet .mVisit small{font-size:12px}
+ #sheet .mVisit em{font-size:12px;padding:3px 7px}
+ #sheet .mVisit img{width:49px}
+ .mSchools i{width:31px;font-size:21px}
+ #ocean .isleName{font-size:13px;padding:5px 10px}
+}
+@media(max-width:628px){
+ .mSchools,.mOutposts{grid-template-columns:1fr}
+ #sheet .mHeading nav{width:100%}
+ #sheet .mHeading button{flex:1}
+}
+@media(max-width:710px),(max-height:630px){
+ #sheet .mProfile{gap:12px;margin-bottom:11px}
+ #sheet .mProfile h2{font-size:22px}
+ #sheet .mProfile i{font-size:24px;width:34px}
+ #sheet .mProfile small{font-size:13px}
+ #sheet .mInspect img{width:55px}
+ #sheet .mInspect span{font-size:11px;padding:2px 6px}
+ #sheet .mAudience>header{padding:4px 0;margin:0 14px}
+ #sheet .mAudience>header .wh-round{width:36px;min-height:36px}
+ #sheet .mBody p{font-size:16px;line-height:1.65;margin:7px 0 12px}
+ #sheet .mBody h4{font-size:16px}
+ #sheet .mBody .mIntro,#sheet .mBody .mGood,#sheet .mBody .mHint{font-size:14px}
+ #sheet .mBody .mIntro{display:none}
+ #sheet .mChoices{gap:6px}
+ #sheet .mChoices .pearl,#sheet .mButtons :is(.solid,.pearl){font-size:14px;min-height:39px;padding:5px 12px}
+ .mMaster{padding-top:4px;margin-top:9px}
+ #sheet .mHome{font-size:14px;min-height:35px}
+}
+@media(max-width:400px){
+ #ocean #excursions{gap:4px}
+ #ocean #excursions .pearl{min-width:44px;padding:0 8px;font-size:14px}
+ #ocean #excursions .wh-round{min-width:35px;width:35px;padding:0}
+ #ocean #wayfinding .mAsk{padding:0 9px;min-width:40px}
+}
+@media(max-height:475px) and (orientation:landscape){
+ #sheet .mAudience{max-height:96dvh;margin-right:8px;width:50vw}
+ #sheet .mAudience .sheet-scroll{padding:9px 14px 14px}
+ #sheet .mProfile{position:relative;margin:0 0 9px;gap:10px}
+ #sheet .mProfile img{width:48px}
+ #sheet .mProfile h2{font-size:21px}
+ #sheet .mBody p{font-size:15px}
+ #sheet .mAudience>header{padding:1px 0}
+}
+
+/* The existing T shortcut still opens four-seal dialogue. Don't duplicate
+   the large banner when the same person already has a tappable name. */
+body:has(#wmarks .isleName[data-seal]:not([hidden])) #sqWatch .sqMeet{display:none}
+#ocean #sheet:has(.mAudience,.mentors){animation:none}
+@media(max-width:365px){
+ #ocean #excursions .pearl{min-width:39px;padding:0 6px;font-size:13px;letter-spacing:0}
+ #ocean #excursions .wh-round{min-width:32px;width:32px;padding:0}
+ #sqWatch:not(.sqRisk) .sqDial b{font-size:12px}
+}

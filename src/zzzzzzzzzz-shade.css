@@ -1,0 +1,57 @@
+.lyDead #pilot,.lyDead #callout,.lyDead #vista{visibility:hidden!important}
+.lyGhost{position:absolute;inset:0;overflow:hidden;pointer-events:auto;touch-action:none;cursor:grab;--glass:linear-gradient(120deg,#091832ed,#142a45cc);--blue:#acf3f7;--frame:1px solid #94e6e76b}
+.lyGhost:active{cursor:grabbing}
+.lyMist{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 14vw #00123796;background:linear-gradient(180deg,#0a214654,transparent 19%,transparent 69%,#05132c77)}
+.lyGhostTitle,.lyFloat,.lySoulY,.lyLook,.lySoulJoy{position:absolute;display:flex;align-items:center;gap:8px}
+.lyGhostTitle{top:var(--top);left:var(--side);gap:11px;padding:10px 17px;border-radius:6px 21px;border:var(--frame);background:var(--glass)}
+.lyGhostTitle i{width:13px;height:20px;border-radius:90% 0 60% 50%;background:radial-gradient(ellipse at 50% 70%,#fffdea,#50e7ff 40%,#2884ba 73%);transform:rotate(25deg);box-shadow:0 0 14px #35c8f5}
+.lyGhostTitle b{font:600 18px var(--serif);color:var(--blue);letter-spacing:.15em}
+.lyGhostTitle span{color:#fff0cb;font:500 14px var(--serif);border-left:var(--frame);padding-left:11px}
+.lyFloat{right:var(--side);top:var(--top)}
+.lyGhost button{font:600 16px/1.3 var(--serif);border:var(--frame);padding:0 16px;min-height:42px;border-radius:8px;background:var(--glass);display:inline-flex;align-items:center;justify-content:center;color:#e1faf8}
+.lyGhost button[data-soul=mute]{min-width:42px;padding:0}
+.lyGhost button[data-soul=wait]{color:#ffe8b3;border-color:#eeb766a1}
+.lyLook{bottom:var(--btm);left:50%;transform:translateX(-50%);flex-direction:column;white-space:nowrap}
+.lyLook p{margin:0;text-shadow:0 2px 4px #00132b,0 1px 12px #001428;background:linear-gradient(90deg,transparent,#061f44a0 10%,#061f44a0 90%,transparent);padding:4px 28px;font:500 14px var(--sans);letter-spacing:.1em}
+.lyLook>div{display:flex;gap:6px}
+.lyLook button:disabled{opacity:.5;text-decoration:line-through}
+.lySoulJoy{bottom:calc(var(--btm) + 12px);left:calc(var(--side) + 22px);width:123px;height:123px;justify-content:center;border:var(--frame);border-radius:50%;box-shadow:inset 0 0 24px #92effa69;background:#0d284864;outline:1px dashed #e0fdff7a;outline-offset:-9px;touch-action:none}
+.lySoulJoy i{width:39%;height:39%;border-radius:50%;box-shadow:0 0 21px #a0fff846;background:radial-gradient(circle at 45% 29%,#fff,#9eedf693);border:var(--frame)}
+.lySoulY{right:calc(var(--side) + 23px);bottom:calc(var(--btm) + 12px);flex-direction:column}
+.lySoulY button{width:58px;height:58px;border-radius:50%;font:500 27px/1 var(--sans);touch-action:none}
+.lyPassing{position:absolute;inset:0;background:#0109147a;backdrop-filter:blur(5px);display:grid;place-items:center;cursor:default}
+.lyPassing section{width:min(90%,390px);border:var(--frame);padding:24px 30px;border-radius:18px;background:var(--glass);text-align:center}
+.lyPassing p{font:500 15px/1.85 var(--sans);margin:12px auto 20px}
+.lyPassing section>div{display:flex;justify-content:center;gap:12px}
+.lyPassing button[data-soul=skip]{background:#a5eeec;color:#1c4059}
+.lyWisp .sqDial{z-index:1;--sg:#a5f6fc}
+#sqWatch.lyWisp .sqDial span{display:none}
+#sqWatch.lyWisp .sqDial{left:50%;right:auto;top:var(--top);transform:translateX(-50%)}
+.lySky :is(.lySoulJoy,.lySoulY){opacity:.35}
+@media(max-width:785px){
+ .lyGhostTitle{gap:8px;padding:7px 11px}
+ .lyGhostTitle b{font-size:15px}
+ .lyGhostTitle span{font-size:13px}
+ .lyGhost button{font-size:14px;min-height:37px;padding:0 11px}
+ .lyGhost .lySoulY button{font-size:24px;width:47px;height:47px}
+ .lySoulJoy{width:99px;height:99px}
+ .lyLook p{font-size:12px}
+}
+@media(max-width:652px){
+ .lyGhostTitle{left:12px;top:var(--top);display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:3px;text-align:center}
+ .lyGhostTitle i{width:10px;height:15px}
+ .lyGhostTitle span{grid-column:1/-1;padding:0;border:none;font-size:11px}
+ #sqWatch.lyWisp .sqDial{top:calc(var(--top) + 63px);left:12px;padding:2px 9px;transform:none;min-height:32px;gap:7px}
+ #sqWatch.lyWisp .sqDial strong{font-size:15px}
+ #sqWatch.lyWisp .sqDial b{font-size:12px}
+ #sqWatch.lyWisp .sqDial i{display:none}
+ .lyFloat{gap:4px}
+ .lyFloat button{padding:0 8px;font-size:13px}
+ .lyFloat button[data-soul=mute]{min-width:34px}
+ .lySoulJoy{bottom:calc(var(--btm) + 102px);left:20px}
+ .lySoulY{bottom:calc(var(--btm) + 102px);right:21px}
+ .lyLook p{max-width:96vw;overflow:hidden;letter-spacing:0;padding:5px 13px}
+}
+@media(max-height:480px){.lyGhost .lySoulJoy,.lyGhost .lySoulY{bottom:var(--btm)}.lyGhost .lySoulJoy{width:80px;height:80px;left:12px}.lyLook p{display:none}.lyLook button{padding:0 8px}.lySoulY{right:13px}}
+@media(max-width:355px){.lyLook button{padding:0 9px}}
+

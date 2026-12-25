@@ -1,0 +1,30 @@
+{
+  "name": "lingqi",
+  "version": "5.4.0",
+  "description": "鲸海纪元 · 剑气长城",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "movie": "node tools/xinghuo-film.mjs && node tools/siege-preview.mjs",
+    "verify": "node tests/own-tour.mjs && node tests/ling-island-tour.mjs && node tests/ling-island-tour.mjs --mobile && node tests/mentor-tour.mjs && node tests/mentor-tour.mjs --mobile && node tests/lingqi-tour.mjs && node tests/lingqi-tour.mjs --mobile && node tests/curriculum-play.mjs && npm run regress",
+    "regress": "node tests/portrait-tour.mjs && node tests/score-tour.mjs && node tests/shouque-standalone.mjs && node tests/front-tour.mjs && node tests/front-tour.mjs --mobile && node tests/front-days.mjs && node tests/lingyou-tour.mjs && node tests/lingyou-tour.mjs --mobile && node tests/siege-tour.mjs && node tests/siege-tour.mjs --mobile && node tools/siege-shoot.mjs --verify",
+    "plates": "node tests/lingqi-tour.mjs && node tools/roster-prints.mjs && node tools/portrait-book.mjs",
+    "release": "npm run build && npm test && npm run plates && npm run movie && node tools/package.mjs",
+    "test": "node --test tests/*.test.js",
+    "lan": "node tools/server.mjs --lan",
+    "start": "node tools/server.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "^0.180.0"
+  }
+}

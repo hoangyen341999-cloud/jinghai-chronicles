@@ -1,0 +1,168 @@
+/* 千色坞. Keep the garment and commit controls visible while the tools scroll. */
+#ocean .sheet-in.dye{width:min(96%,976px);height:min(94%,680px);max-height:96%;background:radial-gradient(ellipse at 10% 3%,#195157,transparent 69%),linear-gradient(125deg,#092e3dfc,#092333fc)}
+#ocean .dye>header{padding:10px 0 9px}
+#ocean .dye>header h2{display:flex;align-items:center;gap:16px}
+#ocean .dye>header h2:after{content:"披 风 工 坊";font:500 13px var(--serif);letter-spacing:.19em;color:#c4decf;border-left:1px solid #f6d89865;padding-left:16px}
+#ocean .dye .sheet-scroll{flex:1;padding:14px clamp(14px,2.3vw,26px) 20px;overflow:hidden;min-height:0}
+.bro-studio.tintBox{height:100%;grid-template-columns:44% minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:clamp(14px,2vw,25px);font-weight:500;color:#d8ebe6}
+.bro-stage{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 46%,#4d8e87,transparent 70%),linear-gradient(#143b47,#112f3c);border:1px solid #f0c87c5c;outline:1px solid #f0c87c24;outline-offset:-6px;border-radius:12px;padding:16px 0 20px}
+.bro-stage canvas{width:98%;height:calc(100% - 60px);min-height:0;object-fit:contain;filter:drop-shadow(4px 14px 12px #0416206d)}
+.bro-stage strong{font:600 21px/1.8 var(--serif);color:#ffdfa3;letter-spacing:.1em;margin-top:8px}
+.bro-stage strong:before,.bro-stage strong:after{content:"✧";margin:0 12px;font:14px var(--serif);color:#ffd88f}
+.bro-ornament{position:absolute;z-index:-1;width:87%;aspect-ratio:1;top:43%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #eed89e48;box-shadow:0 0 0 8px #ffdc9021,0 0 0 9px #ffe6ae47,0 0 0 32px #deead805,0 0 0 33px #ffe09d1c}
+.bro-ornament:before,.bro-ornament:after{content:"";position:absolute;inset:5%;border:1px dashed #ffdf9274;border-radius:50%}
+.bro-ornament:after{inset:-8%;background:repeating-conic-gradient(#ffefb970 0 .3deg,transparent .3deg 5deg);mask-image:radial-gradient(closest-side,transparent 93%,#000 94%);border:none}
+.bro-right{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bro-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;border-radius:12px;background:#031f2c80}
+.bro-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;font:600 17px var(--serif);color:#c8ded9;letter-spacing:.08em;border-radius:8px}
+.bro-tabs button[aria-pressed=true]{background:#206064;box-shadow:inset 0 0 0 1px #d2ddaf85;color:#ffdf9d}
+.bro-tabs i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff75}
+.bro-tabs button:last-child i{display:none}
+.bro-tools{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9fb9b766 transparent;padding:15px 7px 8px}
+.bro-tools b{font:600 17px/1.5 var(--serif);letter-spacing:.08em;color:#ffe3b0}
+.bro-hue label,.bro-mix>div:first-child,.bro-mix label,.bro-draw label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+.bro-hue label span{display:flex;align-items:center;gap:8px;padding:2px 10px 2px 3px;font:13px monospace;border-radius:6px;border:1px solid #b8dbd356}
+.bro-hue input[type=color]{width:34px;height:26px;border:0;cursor:pointer;appearance:none;padding:0;background:transparent}
+.bro-hue input::-webkit-color-swatch-wrapper{padding:0}
+.bro-hue input::-webkit-color-swatch{border-radius:3px;border:1px solid #ffffff55}
+.bro-spectrum{position:relative;isolation:isolate;height:clamp(60px,11vh,100px);margin:12px 3px 9px;touch-action:none;cursor:crosshair;background:linear-gradient(#fff,transparent),linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);border-radius:8px}
+.bro-spectrum:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim));border-radius:inherit;box-shadow:inset 0 0 0 1px #fff4}
+.bro-spectrum i{position:absolute;width:17px;aspect-ratio:1;border-radius:50%;border:2px solid white;transform:translate(-50%,-50%);box-shadow:0 1px 5px #0713209b,inset 0 0 0 1px #0005}
+.bro-tools label{font-size:14px;white-space:nowrap}
+.bro-tools output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.bro-tools input[type=range]{min-width:0;flex:1;margin:0;cursor:pointer}
+.bro-value{appearance:none;background:transparent}
+.bro-value::-webkit-slider-runnable-track{height:9px;border-radius:8px;border:1px solid #fff5;background:linear-gradient(90deg,#000,var(--tone))}
+.bro-value::-webkit-slider-thumb{margin-top:-4px}
+.bro-value::-moz-range-track{height:9px;border-radius:8px;border:1px solid #fff5;background:linear-gradient(90deg,#000,var(--tone))}
+.bro-mix,.bro-options:not(.cut){padding-top:12px;margin-top:12px;border-top:1px solid #ffdf9f36}
+.bro-paints{display:flex;align-items:center;gap:10px;font-size:14px;margin:8px 0}
+.bro-paints span{flex:none}
+.bro-paints>div{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.bro-paints .dab{box-shadow:inset 0 -2px 3px #09172934,0 1px 4px #0b1f2884;border:2px solid #ffffff4d}
+.bro-paints .dab.active{outline-offset:1px}
+.bro-sets{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.bro-sets button{display:flex;align-items:center;justify-content:center;border-radius:6px;background:#052633c9;font-size:13px;min-height:40px}
+.bro-sets i{display:block;width:15px;height:15px;border:1px solid #fff6;border-radius:50%;margin-left:-4px}
+.bro-sets i:last-of-type{margin-right:6px}
+.bro-options{display:grid;grid-template-columns:repeat(var(--opt),minmax(0,1fr));gap:6px}
+.bro-options button{display:grid;justify-items:center;align-items:center;gap:3px;padding:8px 0 6px;background:#174257;border:1px solid #9fcab945;border-radius:7px;font-size:14px}
+.bro-options.cut{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bro-options canvas,.bro-options svg{width:75%;height:auto;max-width:72px;object-fit:contain;aspect-ratio:1}
+.bro-options button[aria-pressed=true]{border-color:#ffd886;box-shadow:0 0 0 1px #e9b266;color:#ffe4a7}
+.bro-options button[data-option=free]{color:#ffdc99}
+.bro-draw{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;gap:16px;margin-top:14px}
+.bro-draw canvas{width:100%;height:auto;cursor:crosshair;border:1px solid #f1d49aba;border-radius:6px;touch-action:none}
+.bro-draw small,.bro-poem small{display:block;margin:3px 0 6px}
+.bro-draw>div>div{display:flex;gap:5px}
+.bro-draw button,.bro-poem button{display:flex;align-items:center;justify-content:center;flex:1;gap:5px;min-height:38px;font-size:14px;border-radius:6px;border:1px solid #9cc7c670;background:#164354}
+.bro-draw button:disabled{opacity:.44}
+.bro-draw small.bro-hint{color:#ffcf95}
+.bro-poem,.bro-anchors,.bro-note{display:flex;flex-direction:column;align-items:center;text-align:center;padding:25px 0 12px}
+.bro-poem button{flex:none;margin-top:10px;padding:0 14px;color:#f9d89f}
+.bro-note{color:#bbd9d2;font-size:14px}
+.bro-tailor{touch-action:none;position:relative;width:90%;height:112px;margin:30px 0 10px;background:repeating-linear-gradient(#d2e6dc49 0 1px,transparent 1px 25%)}
+.bro-tailor svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:#86d2c059;stroke:#f4cc8a;stroke-width:2;pointer-events:none}
+.bro-tailor button{position:absolute;width:32px;height:38px;touch-action:none;transform:translate(-50%,-50%);cursor:ns-resize}
+.bro-tailor button:after{content:"";display:block;margin:auto;width:14px;height:14px;border-radius:50%;background:#ffdc94;border:2px solid #824c31;box-shadow:0 0 0 1px #ffedbd}
+.bro-foot{flex-wrap:nowrap;border-top:1px solid #ffe4ae40;padding-top:13px;gap:12px}
+.bro-foot [data-reset]{font-size:14px;min-height:40px;width:48px;margin-right:auto;color:#bfdad3}
+#ocean .bro-foot.dock :is(.pearl,.solid){padding:0 20px;letter-spacing:.06em;min-height:44px}
+#ocean .bro-foot.dock .solid{min-width:35%}
+@media(max-width:840px),(max-height:630px){
+ #ocean .dye>header{padding:4px 0}
+ #ocean .dye .sheet-scroll{padding:9px 14px 12px}
+ .bro-studio.tintBox{grid-template-columns:37% minmax(0,1fr);gap:10px}
+ .bro-stage{padding:10px 0 14px}
+ .bro-stage strong{font-size:16px}
+ .bro-options{gap:4px}
+ .bro-options button{font-size:13px;padding:5px 0}
+ .bro-tabs button{min-height:34px;font-size:15px;gap:4px}
+ .bro-tools{padding:7px 7px}
+ .bro-foot{padding-top:7px;gap:8px}
+ #ocean .bro-foot.dock :is(.pearl,.solid){padding:0 12px;min-height:40px;letter-spacing:0;gap:5px;font-size:14px}
+ .bro-spectrum{height:60px;margin:8px 3px 5px}
+ .bro-paints{margin:6px 0}
+ .bro-mix,.bro-options:not(.cut){padding-top:6px;margin-top:6px}
+ .bro-draw{gap:10px;margin-top:8px}
+ .bro-draw b{font-size:15px}
+ .bro-draw small{font-size:12px}
+ .bro-draw button{font-size:13px;min-height:34px}
+ .bro-sets i{width:12px;height:12px}
+ .bro-poem,.bro-anchors,.bro-note{padding:14px 0 8px}
+ .bro-options.cut canvas,.bro-options.cut svg{max-width:47px}
+}
+@media(max-width:680px) and (min-height:475px){
+ #ocean .sheet-in.dye{width:min(97%,460px);height:min(97%,980px);max-height:97%}
+ .bro-studio.tintBox{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,min(31vh,330px)) minmax(0,1fr);gap:8px}
+ .bro-stage{padding:3px 0;flex-direction:row}
+ .bro-ornament{height:82%;width:auto;left:50%;top:50%}
+ .bro-stage canvas{height:100%;width:auto;max-width:72%}
+ .bro-stage strong,.bro-stage small{position:absolute;writing-mode:vertical-rl;margin:0;left:8%;font-size:14px;line-height:1.3}
+ .bro-stage strong:before,.bro-stage strong:after{margin:4px 0;font-size:10px}
+ .bro-stage small{left:auto;right:8%;letter-spacing:.05em;font-size:12px}
+ .bro-stage small:not(:empty){max-height:92%;overflow:hidden}
+ .bro-paints .dab{width:32px;height:32px}
+ .bro-tools label{min-height:32px}
+}
+@media(max-width:620px),(max-height:480px){
+ #ocean .dye .sheet-scroll{padding:6px 11px 10px}
+ .bro-draw button{font-size:12px}
+ .bro-foot{gap:6px}
+ #ocean .bro-foot.dock :is(.pearl,.solid){padding:0 10px}
+ .bro-paints .dab{width:30px;height:30px}
+}
+@media(max-height:474px){
+ #ocean .sheet-in.dye{width:98%;height:98%;max-height:98%}
+ #ocean .dye>header{padding:1px 0}
+ #ocean .dye>header h2{font-size:19px}
+ #ocean .dye>header .wh-round{width:38px;min-height:38px}
+ .bro-studio.tintBox{grid-template-columns:35% minmax(0,1fr)}
+ .bro-stage{padding:4px 0 8px}
+ .bro-stage canvas{height:calc(100% - 32px)}
+ .bro-stage strong{margin:0;font-size:15px}
+ .bro-stage small{display:none}
+ .bro-tabs button{min-height:30px}
+ .bro-tools .bro-spectrum{height:50px}
+ .bro-foot{padding-top:4px}
+ .bro-draw canvas{max-width:145px;justify-self:center}
+ .bro-tailor{height:86px}
+}
+@media(max-width:365px){
+ .bro-stage strong{font-size:13px}
+ .bro-stage small{right:6%}
+ .bro-options{gap:3px}
+ .bro-options button{font-size:12px}
+ #ocean .bro-foot.dock :is(.pearl,.solid){padding:0 8px}
+}
+
+/* Leave the thread picker in view while the embroidery pad is open. */
+@media(min-width:841px) and (min-height:631px){
+ .bro-tools:has(.bro-draw) .bro-spectrum,.bro-tools:has(.bro-sets) .bro-spectrum{height:65px;margin-top:8px;margin-bottom:5px}
+ .bro-tools:has(.bro-draw) .bro-options{padding-top:8px;margin-top:5px}
+ .bro-tools:has(.bro-draw) .bro-draw{grid-template-columns:39% minmax(0,1fr);margin-top:10px}
+ .bro-tools:has(.bro-sets) .bro-mix{padding-top:6px;margin-top:5px}
+ .bro-tools:has(.bro-sets) .bro-paints .dab{width:32px;height:32px}
+}
+@media(max-width:679px) and (max-height:735px) and (min-height:475px){
+ .bro-studio.tintBox{grid-template-rows:minmax(0,27vh) minmax(0,1fr)}
+ .bro-stage strong,.bro-stage small{max-height:96%;white-space:nowrap}
+ .bro-stage strong:before,.bro-stage strong:after{display:none}
+}
+@media(max-height:375px){
+ .bro-draw canvas{max-width:128px}
+ .bro-draw{gap:7px}
+ .bro-stage strong:before,.bro-stage strong:after{display:none}
+}
+
+.bro-tools .bro-note{flex-direction:row;justify-content:space-between;padding:16px 0 9px}
+.bro-silks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.bro-silks button{display:grid;justify-items:center;gap:5px;font-size:13px;color:#d6e7de;padding:4px 0}
+.bro-silks i{display:block;width:32px;height:32px;border-radius:50%;background:linear-gradient(115deg,#05111f30,transparent 30%,#ffffff67 49%,transparent 75%,#05111f30),repeating-linear-gradient(53deg,#ffffff24 0 1px,#0001 1px 3px),var(--tone);box-shadow:inset 0 0 0 1px #fff5,0 1px 6px #02152070}
+.bro-silks button[aria-pressed=true] i{outline:2px solid #ffe091;outline-offset:2px}
+@media(max-width:840px),(max-height:630px){
+ .bro-tools .bro-note{padding:9px 0 2px}
+ .bro-tools .bro-note b{font-size:15px}
+ .bro-silks i{height:26px;width:26px}
+ .bro-silks button{font-size:12px}
+}

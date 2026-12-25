@@ -1,0 +1,115 @@
+.qyDoors{display:flex;gap:9px;justify-content:center;align-items:center}
+#title .qyDoors :is(#codex-open,#salon-open,#ling-start){padding:.35em .92em;margin-inline:0;gap:.4em}
+#title .qyDoors #codex-open{background:linear-gradient(125deg,#144648f7,#0f313dea);border-color:#f6d393}
+#title .qyDoors #codex-open:hover{color:white;background:#2f6261}
+@media(max-width:640px),(max-height:550px){#title .qyDoors :is(#codex-open,#salon-open,#ling-start){font-size:12px;padding:.3em .6em;letter-spacing:0;min-height:34px;margin-top:7px}}
+#qyTheatre[open]{position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100dvh;border:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(318px,31vw,528px);overflow:hidden;background:#0f2b32;color:#fff4dc;font:16px var(--serif);--gold:#f5d89e;--rule:1px solid #d7b37655}
+#qyTheatre *{box-sizing:border-box}
+#qyTheatre [hidden]{display:none}
+#qyTheatre button{font:600 15px/1.3 var(--serif);color:inherit;background:transparent;letter-spacing:.05em;padding:0;border:none;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;min-width:0}
+#qyTheatre svg{width:19px;height:19px}
+#qyTheatre button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.qyBay{position:relative;overflow:hidden;min-width:0;min-height:0;background:radial-gradient(ellipse at center,#456865,#061620)}
+.qyBay canvas,.qyReference{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none;cursor:grab}
+.qyBay canvas:active{cursor:grabbing}
+.qyReference{cursor:default;pointer-events:all;background:radial-gradient(#315657,#071824)}
+.qyTop,.qyLamps,.qyBottom,.qyWait,.qyName{position:absolute;display:flex}
+.qyTop{inset:max(18px,env(safe-area-inset-top)) 20px auto;justify-content:space-between;pointer-events:none}
+#qyTheatre .qyBay button{pointer-events:auto;border-radius:30px;height:39px;padding:0 clamp(10px,1vw,20px)}
+#qyTheatre .qyTop button,.qyBottom,.qyLamps,.qyWait{border-radius:28px;padding:4px;border:var(--rule);background:#082330cf;box-shadow:0 5px 18px #02132426;backdrop-filter:blur(12px)}
+#qyTheatre .qyTop button{padding:0 16px}
+.qyLamps{right:20px;top:50%;transform:translateY(-50%);flex-direction:column;gap:3px}
+.qyBottom{bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:98%}
+#qyTheatre .qyBay button:is(:hover,[aria-pressed=true]){background:linear-gradient(140deg,#fff4d6,#ebcb91);color:#10333d}
+.qyWait{top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 24px}
+.qyName{writing-mode:vertical-rl;align-items:start;left:5%;top:21%;gap:10px;text-shadow:0 2px 7px #06262c88;user-select:none;pointer-events:none}
+.qyName b{font:normal clamp(34px,4.3vw,78px)/1 Brush,var(--serif);letter-spacing:.13em}
+.qyName small{font:600 14px/1.2 var(--serif);letter-spacing:.12em;color:#ffeac6;background:#183939aa;border:var(--rule);padding:11px 5px;border-radius:4px}
+.qyPaper :is(.qyName,.qyBottom,.qyLamps,.qyWait){display:none}
+.qyShelf{min-width:0;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(ellipse at top left,#214a48,transparent 61%),linear-gradient(#122f35,#0c202c);border-left:var(--rule);padding:max(15px,env(safe-area-inset-top)) clamp(14px,1.5vw,25px) max(15px,env(safe-area-inset-bottom));box-shadow:-10px 0 32px #09262f22;z-index:1}
+.qyCap{display:flex;justify-content:center;gap:12px;align-items:center;margin:1vh 0}
+.qyCap h2{font:400 clamp(28px,2.8vw,50px)/1.2 Brush,var(--serif);letter-spacing:.08em;margin:0}
+.qyCap span{font:600 12px/1.1 var(--serif);color:#ffead2;background:#963c29;padding:3px;border:2px double #efb689;border-radius:4px;transform:rotate(4deg)}
+.qyShelf nav{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:var(--rule);margin-bottom:14px}
+#qyTheatre nav button{height:40px;font-size:clamp(14px,1.1vw,19px);color:#d7e2dc;border-bottom:2px solid transparent}
+#qyTheatre nav button:is([aria-pressed=true],:hover){color:var(--gold);border-color:currentColor;background:linear-gradient(transparent,#ead39b17)}
+.qyStrip{grid-auto-rows:max-content;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ddc69677 transparent;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:clamp(6px,.7vw,12px);padding-right:4px;overscroll-behavior:contain;touch-action:pan-y}
+#qyTheatre .qyStrip button{width:100%;height:auto;align-self:start;aspect-ratio:.73;position:relative;isolation:isolate;overflow:hidden;border:1px solid #d7bb864d;border-radius:7px;align-items:end;background:#112733}
+#qyTheatre .qyStrip button:is([aria-pressed=true],:hover){border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:#ffe5ac}
+#qyTheatre .qyStrip button[aria-pressed=true]:after{content:'';position:absolute;top:7px;right:7px;transform:rotate(45deg);width:8px;height:8px;background:var(--gold);border:1px solid #372c27}
+.qyStrip img{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);object-fit:cover;object-position:center 26%;z-index:-1;border-radius:6px}
+.qyStrip span{display:block;width:100%;padding:22px 0 7px;font-size:clamp(14px,1.25vw,20px);text-shadow:0 1px 4px #0e1517;background:linear-gradient(transparent,#091820dd 48%,#091820f5);margin:1px}
+.qyStrip small{display:block;font:12px var(--sans);letter-spacing:0;color:#ecd5ad;margin-top:3px}
+.qyBio{border-top:var(--rule);margin-top:13px;padding-top:13px}
+.qyBio strong{font:600 clamp(16px,1.2vw,22px) var(--serif);color:var(--gold)}
+.qyBio p{font:15px/1.7 var(--serif);color:#e8ebdf;margin:6px 0 0}
+#qyTheatre [data-qy=try]{width:100%;margin-top:12px;height:41px;border-radius:4px;background:linear-gradient(118deg,#fae5b8,#daaf71);color:#212b30;letter-spacing:.14em}
+#qyTheatre [data-qy=try]:hover{filter:brightness(1.12)}
+.qyChess img{height:48px;width:43px;border-radius:6px;object-fit:cover;object-position:50% 22%;vertical-align:middle;margin-right:8px}
+.mr-work .mr-packs.rf-tabs{grid-template-columns:repeat(4,1fr) 1.38fr 1.38fr repeat(4,1fr);gap:2px}
+.mr-work .mr-packs.rf-tabs button{letter-spacing:0;font-size:clamp(12px,1vw,16px)}
+.mr-work .mr-content .mr-grid:is(.mr-pack-7,.mr-pack-8){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(152px,1fr));gap:9px}
+.mr-work :is(.mr-pack-7,.mr-pack-8) .mr-thumb img{object-position:center 24%;transform:none}
+@media(max-width:990px),(max-height:655px){
+ .qyCap{display:none}.qyShelf{grid-template-rows:auto minmax(0,1fr) auto;padding:8px 11px}
+ .qyShelf nav{margin-bottom:7px}.qyBio{margin-top:8px;padding-top:8px}.qyBio p{font-size:13px;line-height:1.45}
+ #qyTheatre nav button{height:34px}
+ .qyName{gap:5px;left:3%}.qyName small{font-size:12px;padding:7px 3px}
+ .qyTop{left:10px;right:10px;top:max(9px,env(safe-area-inset-top))}
+ .qyLamps{right:8px}.qyBottom{bottom:max(8px,env(safe-area-inset-bottom))}
+ #qyTheatre .qyBay button{height:33px;font-size:13px;padding-inline:8px;letter-spacing:0}
+ #qyTheatre .qyLamps button{padding-inline:6px}
+ .mr-work .mr-packs.rf-tabs button{font-size:11px}
+ .mr-work .mr-content .mr-grid:is(.mr-pack-7,.mr-pack-8){grid-template-rows:repeat(5,minmax(125px,1fr));gap:6px}
+}
+@media(max-width:790px) and (orientation:portrait),(max-width:585px){
+ #qyTheatre[open]{grid-template-columns:100%;grid-template-rows:50% minmax(0,1fr)}
+ .qyShelf{border:0;border-top:var(--rule);padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ .qyStrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #qyTheatre .qyStrip button{aspect-ratio:.77}
+ .qyStrip span{font-size:13px;letter-spacing:0;padding:15px 0 5px}.qyStrip small{font-size:11px;margin-top:0}
+ .qyName b{font-size:29px}.qyName small{font-size:11px}
+ .qyBio strong{font-size:14px}#qyTheatre [data-qy=try]{height:34px;margin-top:6px;font-size:14px}
+ .mr-work .mr-content .mr-grid:is(.mr-pack-7,.mr-pack-8){grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(112px,1fr))}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #qyTheatre[open]{grid-template-columns:minmax(0,1fr) clamp(255px,36vw,325px);grid-template-rows:100%}
+ .qyShelf{padding:6px 9px}.qyStrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .qyName small,.qyBio p{display:none}
+ .qyBio strong{font-size:14px}#qyTheatre [data-qy=try]{height:32px;margin-top:5px}
+}
+@media(max-width:365px),(max-height:620px) and (orientation:portrait){
+ #qyTheatre .qyBay button{font-size:12px;padding-inline:6px}
+ .qyBio p{max-height:3em;overflow:auto}
+ .qyName{left:3%;top:25%}.qyName b{font-size:28px}.qyName small{display:none}
+}
+#sheet .mBody button[data-m-note]{font:500 14px var(--serif);padding:4px 10px;min-height:33px;color:#f9d28f;white-space:nowrap}
+#sheet .mLeaf{display:flex;justify-content:space-between;align-items:center;padding:0 0 13px}
+.cu-tools img{width:31px;aspect-ratio:1;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid #ebcc8b99}
+.cu-live .cu-tell[data-cue=teacher]{color:#ffe09f;font-family:var(--serif);max-height:9em;overflow:auto;touch-action:pan-y}
+.cu-tell[data-cue=teacher]:before{display:none}
+@media(max-width:850px),(max-height:550px){
+ .cu-live .cu-tools button[data-cu]{white-space:nowrap;gap:4px;font-size:14px;padding:3px 8px}
+ .cu-tools img{width:24px}
+ .cu-live footer small{font-size:11px;text-align:right}
+ .cu-live .cu-tell[data-cue=teacher]{max-height:5.4em}
+ #sheet .mBody button[data-m-note]{font-size:13px;min-height:32px;padding:3px 8px}
+}
+@media(max-width:374px),(max-height:480px) and (orientation:landscape){
+ .cu-live .cu-tools button[data-cu]{font-size:13px;padding:2px 6px}
+ .cu-tools img{width:20px}
+}
+@media(max-width:340px),(max-height:360px){.cu-tools img{display:none}}
+#title .qyDoors #ling-start{color:#defff2;border-color:#acedd6;background:linear-gradient(115deg,#156157f7,#07323cf0);box-shadow:inset 0 0 12px #92fff215,0 3px 16px #091b29a8}
+#title #ling-start span{padding-left:.5em;border-left:1px solid #ffedc070;font-size:.85em;color:#ffe7b2}
+#title #ling-start:hover,#title #ling-start:focus-visible{color:#fff6d9;background:#246a65}
+#title #voyage:has(#start:disabled) #ling-start{pointer-events:none;opacity:.6}
+@media(max-width:720px),(max-height:530px){
+ #title #ling-start span{display:none}
+ #title .qyDoors{gap:5px}
+ #title .qyDoors :is(#codex-open,#salon-open,#ling-start){padding-inline:.59em;font-size:12px;gap:4px}
+}
+@media(max-width:349px){
+ #title .qyDoors svg{display:none}
+ #qyTheatre .qyTop button{padding-inline:8px;font-size:12px}
+}

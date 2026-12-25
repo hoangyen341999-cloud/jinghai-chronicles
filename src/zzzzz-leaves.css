@@ -1,0 +1,51 @@
+#sheet:has(.oakwrite){background:linear-gradient(100deg,#001b22aa,#042c2633 58%,#032b297a);backdrop-filter:blur(2px)}
+#sheet .sheet-in.tree{--gutter:clamp(13px,2.2vw,28px);width:min(94%,512px);max-height:94%;background:radial-gradient(ellipse at 0 15%,#285d54,transparent 67%),linear-gradient(134deg,#0e4142,#072831);border:1px solid #ffeaad99;outline-color:#ffcc7266;border-radius:16px}
+#sheet .tree>header{margin:0 var(--gutter);padding:13px 0 8px;border:none}
+#sheet .tree h2{font:500 30px var(--brush);letter-spacing:.14em}
+#sheet .tree h2::after{content:'叶笺';display:inline-block;vertical-align:middle;background:#a13e25;padding:4px;color:#ffefbe;outline:1px solid #ffedc9;outline-offset:-2px;font:600 13px var(--serif);border-radius:3px;letter-spacing:.1em;margin-left:9px;transform:rotate(-4deg)}
+#sheet .tree .sheet-scroll{padding:6px var(--gutter) 24px}
+.leafPaper{position:relative;border-radius:7px;overflow:hidden;padding:23px 23px 15px;isolation:isolate;box-shadow:0 8px 21px #11222173,inset 0 0 36px #b26a1745;background:radial-gradient(ellipse at 16% 0,#fff8de,transparent 81%),linear-gradient(148deg,#eed2a2,#fae8c6 72%,#e3cca2);outline:1px solid #945a2e58;outline-offset:-6px}
+.leafPaper:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .29' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23754218' filter='url(%23p)' opacity='.34' d='M0 0H480V300H0Z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.leafPaper:after{content:'';position:absolute;z-index:-1;pointer-events:none;inset:auto 0 0;height:37%;opacity:.32;background:linear-gradient(#ede6bf30,#43807a 140%);clip-path:polygon(0 40%,3% 36%,9% 62%,15% 56%,23% 76%,40% 90%,59% 72%,72% 74%,82% 46%,87% 49%,96% 17%,100% 28%,100% 100%,0 100%)}
+.leafHand{position:absolute;width:26%;max-width:114px;right:0;top:0;pointer-events:none;animation:leafHand .52s ease-out}
+.leafHand img,.leafSolo img{width:100%;display:block;transform:rotate(20deg);filter:drop-shadow(0 3px 3px #86461455)}
+@keyframes leafHand{from{transform:translate(-60%,130%) scale(.38) rotate(-67deg);opacity:0}}
+#sheet .leafPaper small{display:block;color:#884726;font-weight:700}
+#sheet .leafPaper h3{font:700 clamp(15px,1.55vw,20px)/1.5 var(--serif);color:#1d473f;letter-spacing:.032em;margin:7px 0 19px;max-width:84%}
+#sheet .oakwrite textarea{display:block;resize:none;user-select:text;touch-action:pan-y;width:100%;height:clamp(108px,23dvh,240px);padding:0 2px;border:none;border-radius:0;background:repeating-linear-gradient(transparent,transparent 35px,#88613253 35px,#88613253 36px) local;color:#162f30;font:500 18px/36px var(--serif);outline:none;scrollbar-width:thin;scrollbar-color:#875c3594 transparent;caret-color:#982710}
+#sheet .oakwrite textarea:focus{box-shadow:0 2px #bf682bb8}
+#sheet .oakwrite textarea::placeholder{color:#636153}
+.leafFoot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#615137;font:500 12px var(--sans)}
+.leafFoot span{letter-spacing:.23em;color:#923b28;font:700 14px var(--serif)}
+.leafIndex,.leafIndex button,.leafRow{display:flex;align-items:center}
+.leafIndex{gap:14px;margin:0 0 12px;border-block:1px solid #fff0b233}
+.leafRow{position:relative;overflow-x:auto;flex:1;scrollbar-width:thin;scrollbar-color:#9ec4aa7a transparent;touch-action:pan-x pinch-zoom}
+.leafIndex button{flex:none;font-size:14px;gap:2px;padding:3px 6px;min-height:48px;position:relative;font-family:var(--serif);color:#efebcc}
+.leafIndex [aria-pressed=true]{color:#ffce72;box-shadow:inset 0 -2px currentColor}
+.leafRow img{width:38px;filter:drop-shadow(1px 1px 1px #190e0269)}
+.leafRow span{font:600 12px var(--sans);margin:18px 0 0 -13px;pointer-events:none}
+#sheet .oakwrite p{position:relative;margin:14px 1px;color:#d2e3d8;font-size:13px;line-height:1.65;font-weight:500}
+#sheet .oakwrite .dock{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+#sheet .oakwrite .dock button:not(.wh-round){flex:1;padding-inline:8px}
+#sheet .oakwrite [data-a=erase] svg{color:#ffc3a6}
+.leafSolo{position:fixed;z-index:10;pointer-events:none;top:55%;left:50%;width:76px;animation:leafSend 3.2s both}
+@keyframes leafSend{35%{transform:translate(-15vw,-16vh) rotate(-80deg)}to{transform:translate(23vw,-61vh) scale(.25) rotate(365deg);opacity:0}}
+#voyager:has(+ #sheet .oakwrite) #pilot,#ocean:has(.oakwrite) #pilot{visibility:hidden}
+@media(min-width:1140px){#sheet .sheet-in.tree{justify-self:end;margin-right:5vw}}
+@media(max-width:480px),(max-height:690px){
+ #sheet .tree>header{padding:7px 0 0}
+ #sheet .tree h2{font-size:24px}
+ #sheet .tree .sheet-scroll{padding-bottom:16px}
+ #sheet .leafPaper{padding:15px 15px 10px}
+ #sheet .leafPaper h3{margin:4px 0 9px;font-size:15px}
+ #sheet .leafHand{max-width:74px}
+ #sheet .oakwrite .dock{gap:5px;margin-top:6px}
+ #sheet .oakwrite p{margin:10px 0;font-size:12px}
+ #sheet .oakwrite .dock button:not(.wh-round){padding-inline:4px;font-size:14px;gap:3px}
+ #sheet .oakwrite .dock svg{width:17px}
+}
+@media(max-height:465px){
+ #sheet .oakwrite textarea{height:72px}
+ #sheet .leafFoot,#sheet .leafPaper small{display:none}
+ #sheet .oakwrite .dock{position:sticky;bottom:-14px;background:#0d3a3a;padding-block:4px}
+}

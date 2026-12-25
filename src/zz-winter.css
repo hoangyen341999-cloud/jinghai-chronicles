@@ -1,0 +1,88 @@
+/* Scene controls share the academy's type and bronze edging. */
+#rest.Alpine{--slope-ink:#0b3647;--slope-warm:#ffd28c;--slope-fg:#fffae8;--slope-ui:linear-gradient(132deg,#092e44f5,#165368ed)}
+#rest.shoreline{--slope-ui:linear-gradient(138deg,#162e37f7,#254b48ef)}
+#rest.Alpine .slopeMenu{background:var(--slope-ui);width:min(405px,45vw);border-radius:20px;border:1px solid #f7dc95aa;box-shadow:0 18px 62px #072a4a40,inset 0 0 0 4px #06233944,inset 0 0 0 5px #eed3ac35;padding:24px 21px;color:var(--slope-fg)}
+.slopeMenu>small:first-child{letter-spacing:.115em;font-size:13px;color:#f7d19b}
+.slopeMenu>small:last-child{font-size:12px;color:#f7dbaf}
+#rest .slopeMenu h2{font-size:clamp(25px,3.2vw,37px);font-weight:600;margin:10px 0 15px}
+#rest .slopeMenu .slopeLevels{gap:6px;margin:0 auto 13px}
+#ocean #rest .slopeLevels button{padding:0 13px;min-height:37px;flex:0 1 72px;font-size:15px;white-space:nowrap}
+#rest .slopeMenu .slopeHelp{font-size:13px;color:#fcdbaf;margin:8px auto 16px}
+#rest .slopeMenu .slopeTip{max-width:21em;text-wrap:balance;line-height:1.67;margin:0 auto}
+#rest .slopeMenu button{white-space:nowrap}
+#rest.Alpine .slopeSpeed,#rest.Alpine .slopeBonus{position:absolute;pointer-events:none;text-align:center;white-space:nowrap;border-radius:27px;background:#092e46dc;border:1px solid #d8f3ff6e;padding:7px 14px;color:white;font-size:13px;line-height:1.05;font-variant-numeric:tabular-nums}
+#rest.Alpine .slopeSpeed{left:50%;bottom:var(--btm);transform:translateX(-50%)}
+.slopeSpeed strong{font:600 22px var(--serif);vertical-align:baseline}
+.slopeSpeed span{display:inline-block;border-left:1px solid #e1f3ff77;margin-left:5px;padding-left:9px;color:#ffdc99;letter-spacing:.1em}
+#rest.Alpine .slopeBonus{left:50%;top:calc(var(--top) + 119px);transform:translateX(-50%);font-size:15px;background:#804d20de;color:#fff0b4}
+#rest.Alpine .slopeBonus:empty,.slopeMark:empty{display:none}
+#rest.Alpine .slopeTop>div,#rest.Alpine .slopeNext{font-variant-numeric:tabular-nums;border:1px solid #e2f6fa50}
+#rest.Alpine .slopeNext{font-weight:600;padding:9px 17px;font-size:15px;pointer-events:none;white-space:nowrap}
+#rest.Alpine .slopeNext.signal{background:linear-gradient(112deg,#ffe1a7,#efac5f);box-shadow:0 4px 22px #5d390859;color:#331c10;font-weight:700}
+.slopeMark{position:absolute;top:42%;pointer-events:none;font:500 38px/1 var(--serif);color:#fff7ce;padding:0 12px 7px;background:#0c394bd9;border:1px solid #ffe7ae84;border-radius:90px}
+.slopeMark.east{right:var(--side)}
+.slopeMark.west{left:var(--side)}
+#ocean .Alpine .slopeBrake button{padding:0 15px;min-width:64px}
+#ocean .Alpine .slopeBrake button:not(.solid) svg{display:none}
+#ocean .Alpine .slopeBrake button:active,#ocean .Alpine .slopeKeys button:active{background:#0b7087;color:#fff4c6}
+@media(max-width:940px){
+ #ocean #rest .slopeLevels button{padding:0 9px;min-height:36px;font-size:14px}
+ #rest.Alpine .slopeMenu{padding:17px 15px}
+ #rest.Alpine .slopeSpeed{left:calc(var(--side) + 52px);top:calc(var(--top) + 3px);bottom:auto;transform:none}
+ #ocean .Alpine .slopeBrake button{font-size:15px;padding:0 10px}
+}
+@media(max-width:750px) and (orientation:portrait){
+ #rest.Alpine .slopeMenu{width:min(94%,413px);padding:13px 15px;max-height:53%}
+ #rest .slopeMenu h2{font-size:25px;margin:6px 0}
+ #rest .slopeMenu .slopeTip{font-size:13px;max-width:24em}
+ #rest .slopeMenu .slopeHelp{font-size:12px;margin:5px 0 9px}
+ #rest .slopeMenu .slopeLevels{margin-bottom:6px}
+ #ocean #rest .slopeLevels button{min-height:34px}
+ #rest.Alpine .slopeSpeed{left:50%;top:auto;bottom:calc(var(--btm) + 70px);transform:translateX(-50%);font-size:11px;padding:5px 11px}
+ #rest.Alpine .slopeSpeed strong{font-size:17px}
+ #ocean .Alpine .slopeBrake button{min-width:51px;font-size:14px;padding:0 10px}
+ #ocean .Alpine .slopeBrake,#ocean .Alpine .slopeKeys{gap:6px}
+}
+@media(max-width:370px){
+ #ocean #rest .slopeKeys button,#ocean #rest .slopeBrake button{padding:0 7px;min-width:45px;width:48px}
+ #ocean #rest .slopeLevels button{padding:0 6px}
+ #rest.Alpine .slopeMenu{max-height:56%}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #rest.Alpine .slopeMenu{width:46vw;padding:12px}
+ #rest.Alpine .slopeMenu h2{font-size:21px;margin:3px 0}
+ #rest.Alpine .slopeMenu p,#rest .slopeMenu .slopeHelp,#rest .slopeMenu .slopeLevels{margin:4px auto;font-size:13px;line-height:1.4}
+ #rest.Alpine .slopeMenu>small{font-size:11px}
+ #ocean #rest .slopeLevels button{min-height:31px;font-size:13px;padding:0 7px}
+ #ocean .Alpine .slopeBrake button,#ocean .Alpine .slopeKeys button{min-width:43px;height:43px}
+ #rest.Alpine .slopeNext{font-size:13px;padding:6px 12px;min-width:88px}
+ #rest.Alpine .slopeSpeed{top:calc(var(--top) + 5px);left:calc(var(--side) + 47px);font-size:12px;padding:6px 9px}
+ .slopeSpeed strong{font-size:16px}
+ #rest.Alpine .slopeBonus{top:calc(var(--top) + 88px)}
+}
+@media(min-width:751px) and (orientation:portrait){
+ #rest.Alpine{align-items:end;justify-items:center}
+ #rest.Alpine .slopeMenu{width:min(86%,530px);max-height:48%;margin-bottom:max(var(--btm),4vh)}
+}
+
+/* The replay switch replaces part of the existing score line. */
+#ocean #rest .slopeMenu>small:first-child:has(.slopeGhost){display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.04em}
+#ocean #rest button.slopeGhost,#ocean #rest button.slopeSplit{
+ border:1px solid #99e2db80;border-radius:20px;color:#d3f8f4;background:#063046ba;
+ font:600 13px/1.25 var(--sans);letter-spacing:0;box-shadow:none;padding:6px 11px;min-height:34px
+}
+#ocean #rest button.slopeGhost::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border:1px solid currentColor;transform:rotate(45deg)}
+#ocean #rest button.slopeGhost[aria-pressed=true]{color:#163843;background:#99e3d8}
+#ocean #rest button.slopeGhost[aria-pressed=true]::before{background:currentColor}
+#ocean #rest button.slopeSplit{position:absolute;top:calc(var(--top) + 58px);left:var(--side);background:#074154ed;border-radius:13px;display:grid;gap:3px;justify-items:center;min-width:74px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:7px 10px}
+#ocean #rest .slopeSplit small{color:#ffdf99;font-size:11px}
+#ocean #rest button.slopeSplit[hidden]{display:none}
+#ocean #rest button.slopeSplit:focus-visible,#ocean #rest button.slopeGhost:focus-visible{outline:2px solid #fbd48b;outline-offset:2px}
+@media(max-width:430px),(max-height:430px){
+ #ocean #rest .slopeMenu>small:first-child:has(.slopeGhost){font-size:12px;letter-spacing:0;gap:7px}
+ #ocean #rest button.slopeGhost{font-size:12px;padding:5px 9px;min-height:32px}
+ #ocean #rest button.slopeSplit{font-size:12px;min-width:63px;padding:6px 8px}
+}
+@media(max-width:380px){
+ #ocean #rest button.slopeSplit{top:calc(var(--top) + 112px)}
+}

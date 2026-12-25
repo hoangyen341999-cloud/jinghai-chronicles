@@ -1,0 +1,147 @@
+/* Sword wall. The middle of the top edge belongs to the world's clock. */
+.rpArena{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:#1a1b29;color:#fff0d4;touch-action:none;pointer-events:auto;user-select:none;-webkit-user-select:none;outline:0;font-family:var(--sans);--rpg:#ffdb94;--rpm:#abfff6;--rpInk:#131722;--rpx:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));--rpy:max(18px,env(safe-area-inset-bottom));--rpt:max(8px,env(safe-area-inset-top))}
+.rpArena canvas,.rpPanel{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rpArena button{padding:.65em 1em;min-height:40px;white-space:nowrap;color:#ffedcf;background:#141927c9;cursor:pointer;font-family:var(--serif);font-size:15px;letter-spacing:.05em;box-shadow:inset 0 0 0 1px #e6c89355;border:0;border-radius:3px;font-weight:650;touch-action:none}
+.rpArena .rpMain{background:linear-gradient(110deg,#f3ce8e,#ffe9b4 55%,#e9c589);color:#362322;box-shadow:inset 0 0 0 2px #f6dfa7,inset 0 0 0 3px #96602699}
+.rpArena button:hover,.rpArena button:focus-visible{filter:brightness(1.15);box-shadow:inset 0 0 0 1px var(--rpg),0 0 15px #ffdf8977;outline:none}
+.rpArena button:active{filter:brightness(1.2);transform:scale(.96)}
+.rpArena [hidden]{display:none!important}
+.rpPanel:has(.rpCard){display:flex;align-items:center;padding:calc(var(--rpt) + 42px) var(--rpx) var(--rpy) max(6%,var(--rpx));background:linear-gradient(90deg,#0e1121fa,#141224c9 24%,#15122270 39%,transparent 55%)}
+.rpCard{width:min(35vw,420px);max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#efcd8866 transparent;text-shadow:0 1px 4px #0e0d1d;touch-action:pan-y;padding:4px}
+.rpCard h2{font:600 clamp(42px,5.7vw,84px)/1.24 var(--serif);letter-spacing:.06em;color:#fff4d6;margin:12px 0 8px;white-space:nowrap}
+.rpCard h2:after{content:'';display:block;width:92%;height:1px;background:linear-gradient(90deg,#fff0b2,#ffd78a77 42%,transparent);margin-top:16px}
+.rpSilk{color:var(--rpg);font:600 15px/1.5 var(--serif);letter-spacing:.18em}
+.rpVerse{font:500 clamp(16px,1.45vw,23px)/1.65 var(--serif);margin:16px 0 30px}
+.rpCard p,.rpRecord{font-size:15px;line-height:1.85;color:#fff2e3;margin:12px 0;max-width:24em}
+.rpRecord{color:var(--rpg)}
+.rpSigns{display:flex;gap:6px;align-items:center}
+.rpSigns b,.rpList b{font:600 15px/1 var(--serif);color:#c6c3ca;letter-spacing:.15em;text-align:center}
+.rpSigns b{padding:10px 14px;box-shadow:inset 0 0 0 1px #d1c2ae44;border-radius:2px;background:#21223177}
+.rpCard .rpKnown{color:var(--rpm)}
+.rpSigns .rpKnown{box-shadow:inset 0 0 0 1px #acf3e9aa;background:#173b3dcc}
+.rpActions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.rpActions button{flex:auto}
+.rpActions .rpMain{font-size:18px;letter-spacing:.15em;flex-basis:100%}
+.rpList{border-left:1px solid #ffd08a77;padding-left:12px}
+.rpList p{font-size:14px;margin:4px 0}
+.rpArena[data-screen="help"] .rpCard h2{font-size:40px}
+.rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss]) .rpPanel{justify-content:center;padding-left:var(--rpx);background:#110e2099}
+.rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss]) .rpCard{width:min(92vw,430px);padding:24px;border:1px solid #ffddab55;background:#141824f7;box-shadow:0 14px 46px #09081388}
+.rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss]) h2{font-size:38px}
+.rpHit{position:absolute;inset:0;box-shadow:inset 0 0 9vmax #ff3e21b0;pointer-events:none}
+.rpPause,.rpWatch{position:absolute;right:var(--rpx);top:var(--rpt);display:flex;gap:7px}
+.rpWatch{top:calc(48px + var(--rpt))}
+.rpHead,.rpFoot,.rpPrompt,.rpHow,.rpHeart{position:absolute;left:50%;transform:translateX(-50%);text-shadow:0 1px 4px #000;pointer-events:none}
+.rpHead,.rpFoot,.rpPrompt,.rpHow{background:linear-gradient(90deg,transparent,#151626bd 10%,#161421e8 50%,#151626bd 90%,transparent);text-align:center}
+.rpHead,.rpFoot{width:min(45%,446px);padding:9px 3%;font:600 16px/1.3 var(--serif);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.rpHead{top:calc(40px + var(--rpt))}
+.rpFoot{bottom:var(--rpy);font-size:14px;letter-spacing:.05em}
+.rpPhase{font-size:14px;color:var(--rpg)}
+.rpArmor{margin-left:12px;color:#ffa987;display:inline-block;font-size:14px;letter-spacing:0;width:2.8em}
+.rpBar{height:6px;margin-top:5px;box-shadow:0 0 0 1px #ffe3b452;background:#070e18;transform:skewX(-26deg);overflow:hidden}
+.rpBar i{display:block;width:100%;height:100%;transform-origin:left center}
+.rpBoss{background:linear-gradient(90deg,#b82540,#ff885f)}
+.rpHp{background:linear-gradient(90deg,#18958d,#abfff6)}
+.rpBar:has(.rpCharge){height:3px}
+.rpCharge{background:var(--rpg)}
+.rpPrompt,.rpHow{top:calc(99px + var(--rpt));font-size:15px;letter-spacing:.08em;padding:7px 28px;color:#bbfff7;white-space:nowrap}
+.rpPrompt:empty{display:none}
+.rpWarning{color:#ffe8d3;background:linear-gradient(90deg,transparent,#671833c4 15%,#6f1c26eb,#671833c4 85%,transparent)}
+.rpWarning:after{content:'';display:block;height:2px;background:#ff996e;box-shadow:0 0 6px #ffa460;transform:scaleX(var(--left));margin-top:4px}
+.rpHow{top:auto;bottom:var(--rpy);color:#ffefce}
+.rpHeart{top:60%;pointer-events:auto}
+.rpHeart .rpMain{font-size:18px;line-height:1.4;padding:.8em 1.6em}
+.rpPad{position:absolute;bottom:var(--rpy);right:var(--rpx);display:flex;align-items:flex-end;gap:14px}
+.rpPad button{font:600 26px/1.2 var(--serif);color:#fee6c0;letter-spacing:.02em;border-radius:50%;width:70px;height:70px;padding:0;box-shadow:0 0 0 1px #f4cc89a8,inset 0 0 0 4px #0f1421,inset 0 0 0 5px #efc68566;background:radial-gradient(#2c334a,#0f1421db)}
+.rpPad [data-rp=attack]{width:88px;height:88px;color:#ffeba8;box-shadow:0 0 0 1px #f4cc89,inset 0 0 0 4px #372934,inset 0 0 0 5px #ffdb95;background:radial-gradient(#73454a,#25212ecc);font-size:34px}
+.rpPad [data-rp=special]{font-size:20px}
+.rpPad small{display:block;font:500 11px/1.25 var(--sans);color:inherit;margin-top:3px}
+.rpPad .rpBright{color:#173339;box-shadow:0 0 18px #a9fff7,inset 0 0 0 2px #1a595a;background:#adfff6}
+.rpPad .rpDim{filter:brightness(.53)}
+.rpWalk{position:absolute;bottom:calc(var(--rpy) + 15px);left:var(--rpx);color:#fff3de;text-shadow:0 1px 3px black;font-size:13px}
+.rpStick{display:none;width:106px;height:106px;position:absolute;bottom:calc(var(--rpy) + 34px);left:calc(var(--rpx) + 4px);border-radius:50%;background:#10142466;border:1px solid #ffda9688;box-shadow:inset 0 0 12px #121424}
+.rpStick i{position:absolute;inset:32%;border-radius:50%;background:#f9e1aec4;box-shadow:0 1px 8px #07121e55;pointer-events:none}
+.rpFinal{position:absolute;inset:0;display:flex;align-items:end;justify-content:center;padding-bottom:12vh;font:600 clamp(25px,4vw,62px)/1.4 var(--serif);text-shadow:0 2px 14px #381c18;pointer-events:none}
+.rpFinal button{position:absolute;right:var(--rpx);bottom:var(--rpy);pointer-events:auto}
+@media(any-pointer:coarse),(max-width:930px){
+ .rpWalk,.rpHow span{display:none}
+ .rpStick{display:block}
+ .rpPad{bottom:calc(var(--rpy) + 42px);width:156px;height:145px;display:block}
+ .rpPad button{position:absolute;width:58px;height:58px;bottom:0;font-size:23px}
+ .rpPad [data-rp=attack]{right:0;bottom:3px;width:75px;height:75px;font-size:29px}
+ .rpPad [data-rp=special]{right:19px;top:0;font-size:16px}
+ .rpPad [data-rp=dodge]{right:87px;bottom:8px}
+ .rpPad small{font-size:10px}
+ .rpFoot{bottom:env(safe-area-inset-bottom);width:min(390px,94%);padding:6px min(10%,40px);font-size:13px}
+ .rpHow{bottom:4px;font-size:12px}
+}
+@media(max-width:1000px){
+ .rpPanel:has(.rpCard){padding-left:var(--rpx)}
+ .rpCard{width:39vw}
+ .rpSigns b{padding:8px}
+ .rpActions{gap:6px}
+ .rpActions button{padding:.5em .62em;font-size:14px}
+ .rpCard p,.rpRecord{font-size:14px}
+}
+@media(max-aspect-ratio:1/1){
+ .rpPanel:has(.rpCard){align-items:flex-end;justify-content:center;background:linear-gradient(0deg,#111324 0%,#111324e8 25%,#161625ad 42%,transparent 72%);padding-left:var(--rpx)}
+ .rpCard{width:min(100%,440px)}
+ .rpCard h2{margin:6px 0}
+ .rpCard h2:after{margin-top:8px}
+ .rpVerse{margin:8px 0 13px;font-size:16px}
+ .rpCard p{margin:7px 0;line-height:1.55}
+ .rpSilk{font-size:12px}
+ .rpSigns b{padding:8px 12px;font-size:14px}
+ .rpActions{margin-top:12px}
+ .rpActions button{font-size:15px}
+ .rpHead{width:min(90%,430px);font-size:14px;padding:6px 9%}
+ .rpPrompt{top:calc(var(--rpt) + 90px);font-size:13px}
+ .rpArena[data-screen="help"] .rpPanel{background:#111324d9;align-items:center}
+ .rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss]) .rpPanel{align-items:center}
+ .rpPause button{font-size:13px;padding:0 .8em}
+}
+@media(max-height:600px){
+ .rpArena{--rpy:max(8px,env(safe-area-inset-bottom));--rpx:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .rpPanel:has(.rpCard){padding-top:calc(var(--rpt) + 6px)}
+ .rpCard{width:min(360px,43%);padding:4px}
+ .rpCard h2{font-size:32px!important;margin:4px 0}
+ .rpCard h2:after{margin-top:6px}
+ .rpSilk{font-size:12px;letter-spacing:.05em}
+ .rpVerse{margin:7px 0;font-size:13px}
+ .rpCard p,.rpRecord,.rpList p{font-size:12px;line-height:1.55;margin:6px 0}
+ .rpActions{gap:5px;margin-top:9px}
+ .rpActions button,.rpActions .rpMain{font-size:14px;padding:6px;min-height:34px}
+ .rpSigns b{font-size:12px;padding:7px}
+ .rpHead{width:min(40%,260px);font-size:12px;padding:4px 3%}
+ .rpArmor,.rpPhase{font-size:11px}
+ .rpPrompt{font-size:12px;padding:4px 9px;top:calc(73px + var(--rpt))}
+ .rpStick{bottom:var(--rpy);width:89px;height:89px}
+ .rpPad{bottom:var(--rpy);transform-origin:100% 100%;transform:scale(.86)}
+ .rpFoot{max-width:42%;padding:4px 3%;font-size:11px}
+ .rpBar{height:4px}
+ .rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss],[data-screen=help]) .rpPanel{padding-top:calc(var(--rpt) + 42px)}
+ .rpArena:is([data-screen=pause],[data-screen=need],[data-screen=loss]) .rpCard{padding:14px}
+}
+.rpShift{position:absolute;left:var(--rpx);top:calc(var(--rpt) + 50px);color:var(--rpg);background:#111629cc;font-size:14px;padding:9px 15px;pointer-events:none}
+.rpShift:empty{display:none}
+@media(max-width:800px){.rpShift{top:calc(var(--rpt) + 135px);font-size:13px}}
+@media(max-height:435px) and (min-width:490px){
+ .rpPrompt{left:var(--rpx);top:var(--rpt);transform:none;font-size:11px}
+ .rpShift{top:calc(var(--rpt) + 42px);left:var(--rpx);font-size:11px}
+}
+/* A single fatal contact. Gold is the last instant to deflect. */
+.rpOath{border-left:2px solid #e9705f;background:linear-gradient(90deg,#70163392,transparent);color:#ffddd3;font:500 14px/1.6 var(--sans);padding:8px 11px;letter-spacing:.025em}
+.rpOath b,.rpMeter b{color:#ffad92;font-family:var(--serif);letter-spacing:.14em}
+.rpMeter{display:flex;justify-content:center;gap:1.4em;align-items:center;white-space:nowrap}
+.rpArena .rpFoot .rpBar{height:5px;box-shadow:0 0 0 1px #ffde998c}
+.rpArena .rpCharge{background:linear-gradient(90deg,#d58644,#ffeca1)}
+.rpPrompt.rpReady{background:linear-gradient(90deg,transparent,#8e4418de 15%,#774115ef,#88491cd9 85%,transparent);color:#fff3b3}
+.rpPulse{position:absolute;left:50%;top:58%;pointer-events:none;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;width:62px;height:62px;font:600 29px/1 var(--serif);background:radial-gradient(#ffeaa7,#f6ac4c);box-shadow:0 0 26px #ffbd6e,0 0 0 1px #fff9ce,inset 0 0 0 3px #ffdd89,inset 0 0 0 4px #9f501e;color:#6f2c13}
+.rpPad button.rpFlash{background:#ffe498;box-shadow:0 0 18px #ffc06a,0 0 0 2px #fffaf0;color:#693010}
+.rpArena[data-screen=loss] .rpPanel{background:#1110244d}
+.rpFarewell{position:absolute;inset:0;display:flex;align-items:center;flex-direction:column;justify-content:center;padding-bottom:22vh;gap:10px;pointer-events:none;background:radial-gradient(ellipse at 50% 68%,transparent 10%,#1e102134 32%,#140f21de 85%);text-shadow:0 2px 8px #090a17,0 0 25px #101429}
+.rpFarewell strong{font:600 clamp(32px,5vw,72px)/1.35 var(--serif);color:#fff8e0;letter-spacing:.21em;text-indent:.21em}
+.rpFarewell small,.rpFarewell i{font:600 clamp(14px,1.35vw,21px)/1.55 var(--serif);color:#c2faf8;letter-spacing:.12em}
+.rpFarewell small{color:#ffce9f}
+@media(max-width:800px){.rpOath{font-size:13px;padding:6px}.rpPulse{width:42px;height:42px;font-size:22px;top:55%}.rpFarewell{padding-bottom:32vh}}
+@media(max-height:540px){.rpOath{padding:4px 5px;font-size:12px}.rpFarewell{gap:2px;padding-bottom:13vh}.rpMeter{gap:1em}.rpPulse{top:45%}}

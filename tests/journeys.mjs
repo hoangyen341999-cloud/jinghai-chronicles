@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {chromium} from 'playwright'
+fs.mkdirSync('tmp',{recursive:true})
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--mute-audio']})
+const errors=[]
+try{
+ const p=await b.newPage({viewport:{width:1440,height:900},hasTouch:true})
+ p.setDefaultTimeout(12000)
+ p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)}).on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+ const sel=k=>p.locator('[data-a="'+k+'"]:visible:not([inert] *)').first()
+ const click=k=>sel(k).click(),sw=k=>p.locator('[data-sw="'+k+'"]').click()
+ const press=k=>p.keyboard.press(k)
+ const wait=fn=>p.waitForFunction(fn,null,{timeout:29000})
+ const shot=async(k,ms=450)=>{
+  await p.waitForTimeout(ms)
+  await p.screenshot({path:'tmp/path-'+k+'.jpg',quality:95,animations:'disabled'})
+  console.log(k,await p.evaluate(()=>{let w=lens.world;return [lens.mode,w.trek.mode,w.trek.pose,w.trek.goal,w.trek.height,w.trek.range]}))
+ }
+ await p.goto(new URL('../dist/沧澜书院.html#qa',import.meta.url).href)
+ await click('start');await p.waitForSelector('.sweeping');await click('stop')
+ await shot('entry');await press('v');await shot('roam')
+ assert.equal(await p.locator('[data-a="motion/sword"]').count(),0)
+ await click('direct/sword')
+ await sw('exam');await sw('test')
+ for(let i=0;i<14;i++){
+  await wait(()=>document.querySelector('[data-page=result],.swActions button[aria-disabled=false]'))
+  if(await p.locator('[data-page=result]').count())break
+  const a=await p.locator('.swPrompt strong').innerText()
+  await press(({直刺:'j',横扫:'l',蓄势:'k',追击:'k'})[a])
+  await wait(()=>!document.querySelector('.swActions button[aria-disabled=false]'))
+ }
+ await shot('qualified')
+ assert.equal(await p.evaluate(()=>lens.s.modes.sword.qualified),true)
+ await sw('fly')
+ await wait(()=>lens.world.trek.mode==='sword')
+ await p.keyboard.down('Space');await wait(()=>lens.world.trek.height>=17);await p.keyboard.up('Space')
+ await p.keyboard.down('w');await shot('sword',1010);await p.keyboard.up('w')
+ await p.waitForTimeout(1250)
+ const h=await p.evaluate(()=>lens.world.p.y)
+ await p.waitForTimeout(2000)
+ assert.ok(Math.abs(h-await p.evaluate(()=>lens.world.p.y))<.3)
+ await press('b');await shot('pursuit',1000)
+ await wait(()=>lens.world.trek.aboard);await shot('back')
+ await click('tideSong')
+ await wait(()=>document.querySelector('[data-a=tideSong]')?.textContent==='停奏')
+ await p.waitForTimeout(1100);await click('tideSong')
+ await wait(()=>document.querySelector('[data-a=tideSong]')?.textContent==='听曲')
+ for(const pose of ['sit','lie','side','stand']){
+  await press('v');await click('motion/'+pose);await shot(pose)
+  assert.equal(await p.evaluate(()=>lens.world.trek.pose),pose==='stand'?'':pose)
+  assert.equal(await p.evaluate(()=>lens.world.trek.aboard),true)
+ }
+ await click('motion/wing');await wait(()=>lens.world.trek.air);await shot('depart')
+ await click('motion/land');await wait(()=>!lens.world.trek.air)
+ await p.reload();await click('start');await wait(()=>lens.mode==='world')
+ await press('v');await click('motion/sword');await wait(()=>lens.world.trek.mode==='sword')
+ await press('m');await click('hop/gate')
+ await press('Space');await press('Space');await wait(()=>lens.world.trek.air);await shot('wing',1270)
+ await p.keyboard.down('x');await wait(()=>!lens.world.trek.air);await p.keyboard.up('x')
+ await p.setViewportSize({width:390,height:844});await shot('small')
+ await sel('roam').tap();await shot('mobile')
+ await sel('motion/horse').tap();await shot('mounted')
+ await sel('roam').tap();await sel('motion/walk').tap()
+ const r=await sel('fly').boundingBox()
+ for(let i=0;i<2;i++)await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)
+ await wait(()=>lens.world.trek.air);await shot('mobileWing',950)
+ await sel('motion/whale').tap();await wait(()=>lens.world.trek.aboard)
+ await sel('roam').tap();await sel('motion/sit').tap();await shot('mobileBack')
+ await sel('tideSong').tap()
+ await wait(()=>document.querySelector('[data-a=tideSong]')?.textContent==='停奏')
+ for(const [width,height] of [[320,568],[568,320],[390,844]]){
+  await p.setViewportSize({width,height});await shot('song'+width)
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.deckOptions button')].map(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})),[true,true,true])
+ }
+ await wait(()=>document.querySelector('[data-a=tideSong]')?.textContent==='听曲')
+ await sel('view').tap()
+ await wait(()=>lens.idle==='view')
+ await sel('resume').tap()
+ await wait(()=>!lens.idle&&lens.world.trek.aboard)
+ assert.deepEqual(errors,[])
+ console.log('出师、御剑、升高、悬停、落鲸、四姿、降落、重载和竖屏双击通过')
+}finally{await b.close()}

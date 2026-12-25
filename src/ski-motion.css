@@ -1,0 +1,96 @@
+/* Snowfield. Leave the horizon clear from shoulder to shoulder. */
+#ocean #rest.snowfield .snowMenu{padding:22px 24px;background:linear-gradient(135deg,#081f35ee,#12384ae3);width:min(440px,46vw);backdrop-filter:blur(12px)}
+#ocean #rest.snowfield .snowMenu h2{margin:7px 0 15px}
+#ocean #rest .snowLines{gap:7px;margin-bottom:7px}
+#ocean #rest .snowLines button,#ocean #rest.snowfield .slopeLevels button{flex:1;padding:0 7px;gap:7px}
+#ocean #rest .snowLines b{font:500 .77em/1 var(--sans);font-variant-numeric:tabular-nums;opacity:.85}
+#ocean #rest .snowLines button:not(.solid),#ocean #rest.snowfield .slopeLevels button:not(.solid){background:#ffffff0f;border-color:#d2eef25c;color:#f0fcff;box-shadow:none}
+#ocean #rest .snowLines button:not(.solid):hover,#ocean #rest.snowfield .slopeLevels button:not(.solid):hover{background:#fff2c62f}
+#ocean #rest.snowfield .snowLaunch [data-a="race/start"]{min-width:52%}
+#ocean #rest .snowMenu .slopeTip{min-height:3.34em;display:grid;place-items:center;text-wrap:pretty}
+#ocean #rest .snowMenu .slopeHelp{font-size:13px;margin:8px 0 14px;line-height:1.5}
+#rest.snowfield.inSnow{background:radial-gradient(ellipse 53% 36% at 0 0,#08183189,transparent),linear-gradient(0deg,#04152940,transparent 21%)}
+#ocean #rest.snowfield .slopeTop{width:max-content;pointer-events:none}
+#ocean #rest.snowfield .slopeTop>div,#ocean #rest.snowfield .slopeSpeed{border:none;box-shadow:none;border-radius:0;background:transparent;color:#fffaf2;padding:0;min-width:0;text-shadow:0 1px 5px #0018329c,0 0 18px #04192ab0;text-align:left}
+#rest.snowfield .snowZone{display:block;font:500 clamp(24px,3.3vw,45px)/1.3 var(--serif);letter-spacing:.1em;padding-left:13px;border-left:2px solid #ffd996;margin:6px 0 10px}
+#rest.snowfield .snowZone small{display:block;font:500 12px/1.44 var(--sans);letter-spacing:.26em;margin-bottom:4px}
+#rest.snowfield .slopeTop b{display:block;font:500 14px/1.6 var(--sans);letter-spacing:.06em}
+#rest.snowfield .slopeTop i{position:relative;background:#12243d6e;margin-top:4px;height:2px}
+#rest.snowfield .slopeTop em{position:absolute;top:-1.5px;width:4px;height:5px;background:white;transform:translateX(-50%)}
+#rest.snowfield .slopeTop u{height:2px;background:#ffcf7b}
+#rest.snowfield .snowActions{position:absolute;right:var(--side);top:var(--top);display:flex;background:#0b213b9e;border-radius:35px;align-items:center}
+#ocean #rest.snowfield .snowActions button{border:none;background:none;color:white;box-shadow:none}
+#ocean #rest.snowfield .snowActions button:hover{background:#fffded36}
+#ocean #rest.snowfield .slopeSplit{top:calc(var(--top) + 139px)}
+#ocean #rest.snowfield .slopeNext,#ocean #rest.snowfield .slopeBonus{position:absolute;right:var(--side);left:auto;top:calc(var(--top) + 56px);transform:none;background:#071c349d;border:none;font-size:14px;line-height:1.4;font-weight:500;padding:6px 15px;min-width:0;box-shadow:none}
+#ocean #rest.snowfield .slopeNext.signal{background:#ffe9b4}
+#ocean #rest.snowfield .slopeNext:empty{display:none}
+#ocean #rest.snowfield .slopeBonus{top:calc(var(--top) + 96px);color:#ffe999}
+#ocean #rest.snowfield .slopeSpeed{left:var(--side);top:auto;bottom:calc(var(--btm) + 2px);font-size:13px;transform:none;font-family:var(--sans)}
+#ocean #rest.snowfield .slopeSpeed strong{font:350 clamp(30px,5.2vw,68px)/1 var(--sans);letter-spacing:-.05em}
+#ocean #rest.snowfield .slopeSpeed span{color:white;border-left:1px solid #ffdfac}
+#ocean #rest.snowfield .slopeKeys{left:auto;right:calc(var(--side) + 228px)}
+#ocean #rest.snowfield .slopeBrake,#ocean #rest.snowfield .slopeKeys{gap:6px}
+#ocean #rest.snowfield .slopeBrake button,#ocean #rest.snowfield .slopeKeys button{width:65px;min-width:0;padding:0;min-height:44px;height:47px;font-size:14px;border:1px solid #f1fcff77;color:white;background:#0b20397a;box-shadow:none}
+#ocean #rest.snowfield .slopeBrake svg{display:none}
+#ocean #rest.snowfield .slopeKeys button{width:48px}
+#ocean #rest.snowfield .slopeBrake button:is(:hover,:active),#ocean #rest.snowfield .slopeKeys button:is(:hover,:active){background:#0b2039cf}
+#ocean #rest.snowfield .slopeBrake [data-a="race/fire"]{color:#ffdc96;border-color:#ffdc96;background:linear-gradient(to top,#a57231 var(--charge),#0b20399c var(--charge))}
+#ocean #rest.snowfield.inSnow.clearView{background:transparent}
+#ocean #rest.snowfield.inSnow.clearView>*{display:none}
+@media(pointer:coarse),(max-width:850px){
+ #ocean #rest.snowfield .slopeKeys{left:var(--side);right:auto}
+ #ocean #rest.snowfield .slopeSpeed{bottom:calc(var(--btm) + 59px)}
+}
+@media(max-width:1010px){
+ #ocean #rest.snowfield .snowMenu{padding:15px}
+ #ocean #rest .snowLines button{font-size:14px;min-height:37px}
+ #ocean #rest .snowLines button svg{width:18px}
+}
+@media(orientation:portrait){
+ #ocean #rest.snowfield .snowMenu{width:min(94%,430px);padding:14px 16px;max-height:56%}
+ #ocean #rest.snowfield .snowMenu h2{margin:3px 0 8px}
+ #ocean #rest.snowfield .snowMenu .slopeHelp{font-size:12px;margin:4px auto 8px}
+ #ocean #rest.snowfield .snowMenu .slopeTip{min-height:0}
+ #ocean #rest.snowfield .snowLaunch button{min-height:40px}
+}
+@media(max-width:680px),(max-height:480px){
+ #ocean #rest.snowfield .snowMenu{padding:10px 12px}
+ #ocean #rest.snowfield .snowMenu .slopeHelp{font-size:12px;margin:3px 0 6px}
+ #ocean #rest.snowfield .snowMenu .slopeTip{min-height:0;line-height:1.5;font-size:13px}
+ #ocean #rest.snowfield .snowMenu h2{margin:2px 0 5px;font-size:23px}
+ #ocean #rest.snowfield .snowLines button{padding:0 5px;font-size:14px;min-height:33px;gap:5px}
+ #ocean #rest.snowfield .snowLines{margin-bottom:4px}
+ #ocean #rest.snowfield .slopeBrake button{width:53px}
+ #ocean #rest.snowfield .slopeKeys button{width:44px}
+ #ocean #rest.snowfield .snowZone{padding-left:9px;margin:3px 0 7px;font-size:21px}
+ #ocean #rest.snowfield .snowZone small,#ocean #rest.snowfield .slopeTop b{font-size:11px}
+ #ocean #rest.snowfield .slopeNext,#ocean #rest.snowfield .slopeBonus{font-size:12px;padding:5px 10px;top:calc(var(--top) + 51px)}
+ #ocean #rest.snowfield .slopeBonus{top:calc(var(--top) + 84px)}
+ #ocean #rest.snowfield .slopeSplit{top:calc(var(--top) + 96px)}
+}
+@media(max-height:375px) and (orientation:landscape),(max-width:350px) and (orientation:portrait){
+ #ocean #rest.snowfield .snowMenu{width:min(96%,322px);padding:8px}
+ #ocean #rest.snowfield .snowMenu .slopeTip{font-size:12px}
+ #ocean #rest.snowfield .snowMenu>small{font-size:11px}
+ #ocean #rest.snowfield .snowMenu h2{font-size:20px;margin:2px}
+ #ocean #rest.snowfield .snowLines button svg{display:none}
+ #ocean #rest.snowfield .slopeNext{max-width:48vw;text-wrap:balance}
+ #ocean #rest.snowfield .slopeBonus{top:calc(var(--top) + 105px)}
+ #ocean #rest.snowfield .snowLaunch button{min-height:34px;padding:0 10px;font-size:14px}
+}
+@media(max-height:375px) and (orientation:landscape){
+ #ocean #rest.snowfield .snowMenu{width:47vw}
+}
+
+
+#ocean #rest.snowfield .snowLaunch:has([data-a="race/look"]) button{font-size:14px;min-width:0;padding:0 13px}
+#rest.snowfield.snowPhoto{cursor:grab}
+#rest.snowfield.snowPhoto:active{cursor:grabbing}
+#rest.snowfield .snowLens{position:absolute;bottom:var(--btm);left:50%;transform:translateX(-50%);margin:0;padding:7px 16px;color:white;background:#0a294295;border-radius:22px;font-size:14px;pointer-events:none}
+#ocean #rest.snowPhoto.clearView>*{display:none}
+@media(max-width:740px),(max-height:430px){
+ #ocean #rest.snowfield .snowLaunch:has([data-a="race/look"]) button{padding:0 10px}
+ #ocean #rest.snowfield .snowLaunch:has([data-a="race/look"]) svg{display:none}
+}
+

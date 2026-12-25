@@ -1,0 +1,123 @@
+#sheet:has(.vaultScene){backdrop-filter:blur(13px) saturate(.7);background:#031220c2}
+.vaultScene{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,35%);grid-template-rows:auto minmax(0,1fr);width:min(1280px,95vw);height:min(820px,91dvh);max-height:930px;overflow:hidden;border-radius:20px;box-shadow:inset 0 0 0 1px #eabf7857,0 26px 80px #0109179c;background:linear-gradient(127deg,#0a2b3c 0%,#071b2a 60%,#0a2330);color:#ffeaca;--vial:clamp(20px,3vw,48px)}
+.vaultScene:before{content:'';position:absolute;inset:8px;border:1px solid #dec89632;pointer-events:none;z-index:2;border-radius:14px}
+.vaultScene header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;z-index:3;padding:16px 21px 0 var(--vial);font:600 clamp(14px,1.23vw,18px)/1.45 var(--serif);color:#ffdfaa;letter-spacing:.09em}
+.vaultScene header>div{display:flex;align-items:center;gap:13px}
+.vaultScene header i{width:34px;height:1px;background:linear-gradient(90deg,#b6915a67,#f4d597)}
+.vaultStage{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;position:relative}
+.vaultPane{position:relative;isolation:isolate;min-height:0;touch-action:none;user-select:none;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--hue) 19%,#0c2938),transparent 100%)}
+.vaultPane canvas{width:100%;height:100%;display:block;cursor:grab;position:absolute;inset:0}
+.vaultPane canvas:active{cursor:grabbing}
+.vaultGlyph{margin:auto;max-width:72%;max-height:90%;width:390px;aspect-ratio:1;filter:drop-shadow(0 0 32px #9af7dc38)}
+.vaultTools{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.3vw,37px);padding:0 16px clamp(15px,4vh,38px);z-index:1}
+.vaultTools span{display:flex;align-items:center;color:#abd3d7;white-space:nowrap;font-size:13px;font-weight:500}
+#ocean .vaultTools button{display:flex;align-items:center;justify-content:center;white-space:nowrap;gap:7px;min-height:42px;padding:5px 15px;border:1px solid #eac67969;color:#ffe0a8;border-radius:24px;font:600 15px var(--serif);background:#09263894}
+#ocean .vaultTools button:hover{background:#1c485ab8}
+.vaultTools svg{width:17px;height:17px}
+.vaultScene .vaultNotes{display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;min-height:0;padding:8px var(--vial) 40px 5px;gap:clamp(12px,2.1vh,24px);position:relative}
+.vaultScene .vaultNotes>*{flex:none}
+.vaultMeta{color:var(--hue);font-size:14px;letter-spacing:.13em;display:flex;align-items:center;gap:10px;font-weight:500}
+.vaultMeta i{display:block;width:8px;height:8px;background:var(--hue);transform:rotate(45deg);margin:0 7px 0 3px;outline:1px solid var(--hue);outline-offset:3px}
+.vaultNotes h2{font:500 clamp(40px,4.1vw,68px)/1.16 var(--brush);margin:0;letter-spacing:.1em;color:#ffdfa3;text-shadow:0 0 30px #ffc9843b}
+.vaultNotes p{font:500 clamp(15px,1.15vw,18px)/1.94 var(--serif);letter-spacing:.04em;color:#e3efeb;margin:0}
+.vaultEffect{border-block:1px solid #e4c28f40;padding:18px 0 20px;width:100%;position:relative}
+.vaultEffect h3{display:flex;gap:7px;font:600 15px/1.4 var(--sans);align-items:center;margin:0 0 8px;color:#edcb95;letter-spacing:.12em}
+.vaultEffect p{font:500 16px/1.72 var(--sans);color:#edfff6;letter-spacing:0}
+.vaultEffect svg{width:17px;height:17px}
+.vaultNotes footer{display:flex;gap:10px;padding-top:6px;flex-wrap:wrap}
+@media(max-width:1000px){
+ .vaultScene{grid-template-columns:minmax(0,1fr) minmax(275px,38%)}
+ .vaultScene .vaultNotes{padding-right:22px}
+ .vaultTools{gap:10px;padding-inline:0}
+ #ocean .vaultTools button{font-size:14px;padding-inline:10px}
+ .vaultTools span{font-size:12px}
+ #ocean .vaultNotes footer button{font-size:14px;gap:5px;padding-inline:12px}
+}
+@media(max-width:740px) and (orientation:portrait),(max-width:480px){
+ .vaultScene{width:100%;height:100%;max-height:none;border-radius:0;--vial:19px;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+ .vaultScene:before{inset:5px}
+ .vaultScene header{padding:var(--top) 14px 0 17px;letter-spacing:0}
+ .vaultScene header>div{gap:7px}
+ .vaultScene header i{width:16px}
+ .vaultTools{padding:0 0 6px;gap:8px}
+ #ocean .vaultTools button{font-size:13px;gap:4px;min-height:37px}
+ .vaultScene .vaultNotes{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;padding:6px var(--vial) var(--btm);max-height:44dvh}
+ .vaultMeta{grid-column:2;grid-row:1;font-size:12px;letter-spacing:0;gap:6px;justify-self:end}
+ .vaultNotes h2{grid-column:1;grid-row:1;font-size:33px;letter-spacing:.05em}
+ .vaultNotes p,.vaultEffect,.vaultNotes footer{grid-column:1/-1}
+ .vaultNotes p{font-size:14px;line-height:1.6}
+ .vaultEffect{padding:8px 0}
+ .vaultEffect h3{font-size:13px;margin-bottom:3px}
+ .vaultEffect p{font:500 14px/1.48 var(--sans)}
+ .vaultNotes footer{justify-content:center;padding:1px 0 0}
+ #ocean .vaultNotes footer button{flex:auto}
+}
+@media(max-height:520px) and (min-width:481px){
+ .vaultScene{width:100%;height:100%;border-radius:0;grid-template-columns:54% 46%;--vial:18px}
+ .vaultScene header{padding:7px 13px 0 16px}
+ .vaultScene .vaultNotes{padding:4px 18px 16px 4px;gap:9px}
+ .vaultNotes p,.vaultEffect p{font-size:13px;line-height:1.5}
+ .vaultNotes h2{font-size:29px}
+ .vaultMeta{font-size:12px}
+ .vaultEffect{padding-block:7px}
+ .vaultEffect h3{font-size:13px;margin-bottom:4px}
+ .vaultTools span{display:none}
+ .vaultScene .vaultTools{padding-bottom:12px}
+ #ocean .vaultTools button,#ocean .vaultNotes footer button{font-size:13px;padding-inline:9px;gap:3px;min-height:34px}
+ #ocean .vaultNotes footer button svg{display:none}
+}
+@media(max-width:350px){
+ .vaultNotes h2{font-size:28px}
+ .vaultTools span,.vaultMeta i{display:none}
+ .vaultScene .vaultNotes{gap:6px;padding-inline:16px}
+ .vaultNotes p,.vaultEffect p{font-size:13px}
+}
+@media(max-height:340px) and (min-width:481px){
+ .vaultScene .vaultNotes{gap:5px}
+ .vaultScene .vaultNotes footer{padding-top:0}
+ .vaultScene .vaultNotes .vaultEffect{padding:5px 0}
+}
+.vaultScene header .vaultReturn{display:flex;align-items:center;min-height:38px;padding:0 13px;margin-left:auto;margin-right:12px;border:1px solid #75ccc454;border-radius:22px;font:500 15px var(--sans);color:var(--hue);gap:6px}
+.vaultReturn svg{width:18px}
+.vaultEffect .vaultAlly{font-size:14px;color:#d8e8e4;margin-top:7px}
+.vaultAlly b{color:var(--hue);font-weight:600;white-space:nowrap}
+@media(max-width:740px),(max-height:420px){
+ .vaultScene header .vaultReturn{font-size:13px;padding:0 9px;margin-right:8px}
+ .vaultReturn svg{width:15px}
+ .vaultEffect .vaultAlly{font-size:13px;line-height:1.53;margin-top:4px}
+}
+@media(max-width:374px){
+ #ocean .vaultReturn svg,.vaultScene header>div>svg{display:none}
+ .vaultScene header{font-size:13px}
+ .vaultMeta{font-size:11px}
+ .vaultScene .vaultNotes{max-height:47dvh;gap:5px}
+ .vaultNotes p,.vaultEffect p,.vaultEffect .vaultAlly{font-size:12px;line-height:1.52}
+ .vaultEffect{padding-block:6px}
+}
+.vaultScene header>div,.vaultScene header .vaultReturn{white-space:nowrap;flex:none}
+@media(max-width:408px){
+ #ocean .vaultScene header>div>svg,.vaultScene header i{display:none}
+ .vaultScene header>div{gap:6px;letter-spacing:0;font-size:13px}
+ .vaultScene header>div>span{color:#a2d0c8}
+ .vaultScene header .vaultReturn{padding-inline:9px}
+}
+@media(max-width:349px){
+ .vaultScene header>div>span{display:none}
+ #ocean .vaultScene header>div>svg{display:block;width:18px}
+}
+@media(max-height:366px) and (min-width:481px){
+ .vaultScene .vaultNotes{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:safe center;gap:5px 7px}
+ .vaultNotes h2{grid-column:1;grid-row:1}
+ .vaultMeta{grid-column:2;grid-row:1;gap:4px;font-size:11px;letter-spacing:0;justify-self:end}
+ .vaultMeta i{display:none}
+ .vaultNotes>p,.vaultEffect,.vaultNotes footer{grid-column:1/-1}
+ .vaultEffect .vaultAlly,.vaultNotes p{font-size:12.5px;line-height:1.4}
+}
+#ocean .vaultTools:has([data-vault=outside]){gap:clamp(6px,1.3vw,19px)}
+.vaultPane canvas:focus-visible{outline:1px solid #ffda8d85;outline-offset:-9px}
+@media(max-width:920px){#ocean .vaultTools:has([data-vault=outside]) span{display:none}}
+@media(max-width:740px){#ocean .vaultTools:has([data-vault=outside]) button{font-size:13px;padding-inline:8px;gap:4px}}
+@media(max-width:350px), (max-height:530px) and (max-width:600px){
+ #ocean .vaultTools:has([data-vault=outside]) svg{display:none}
+ #ocean .vaultTools:has([data-vault=outside]) button{padding-inline:11px}
+}

@@ -1,0 +1,104 @@
+#excursions{position:absolute;left:var(--side);top:calc(var(--top) + 61px)}
+#ocean #excursions button{background:linear-gradient(153deg,#115064f7,#0b3549f4);font-size:16px;letter-spacing:.12em}
+#pilot.sweeping #excursions,#pilot:not(.inAir) #stepbar [data-a=down],#pilot.inAir #stepbar [data-a=reset],#pilot.onBack #stepbar [data-a=boost]{display:none}
+#pilot.inAir #stepbar [data-a=down]{background:#12384bef;touch-action:none}
+#pilot #stepbar [data-a=fly]{touch-action:none}
+#pilot.inAir .guidepost{opacity:.8}
+#pilot.inAir #wayfinding{max-width:unset}
+#ocean .airstrip div{display:flex;gap:9px;justify-content:center}
+#ocean .airstrip small{display:block;padding:5px 28px;margin:0 auto 7px;font:500 14px var(--sans);color:#fff3d5;white-space:nowrap;text-shadow:0 1px 4px #092833}
+.sheet-in.roam{width:min(94vw,774px)}
+#ocean .voyageScene{background-size:cover;background-position:50% 62%;padding:19px 24px;border-radius:13px;border:1px solid #a6e2e342}
+#ocean .voyageScene>span{font-size:12px;letter-spacing:.22em;color:#fcda94}
+#ocean .voyageScene h3{font-size:27px;margin:5px 0}
+#ocean .voyageScene p{margin:0;max-width:78%;color:#f5feff;text-shadow:0 1px 3px #082739}
+.rambleGrid{display:grid;gap:8px;grid-template-columns:1fr 1fr;margin:15px auto}
+#ocean .ramble{min-height:75px;display:flex;align-items:center;gap:15px;padding:10px 16px;text-align:left;font:600 18px var(--serif);letter-spacing:.07em;color:#fff3da;border-radius:11px;background:#4a9da328;border:1px solid #9bc9d329}
+#ocean .ramble small{display:block;margin-top:5px}
+#ocean .ramble svg{width:28px;color:#e6be77}
+#ocean .ramble:disabled{opacity:.48}
+#ocean .ramble:is(:hover,:focus-visible):enabled{background:#458a916e;border-color:#ffd589af}
+#ocean .ramble:first-child{background:linear-gradient(120deg,#983d2aab,#bd62385c)}
+#ocean .ramble:last-child{background:linear-gradient(120deg,#46697488,#47739a70)}
+.poseRack{display:flex;align-items:center;gap:8px;margin:9px 0}
+.poseRack strong{font:600 16px var(--serif);margin-right:auto;color:#ffdb9e}
+.poseRack button:disabled{opacity:.46}
+#ocean .newStudy{margin:0 0 13px}
+@media(max-width:720px){
+ #excursions{top:calc(var(--top) + 53px)}
+ #ocean #excursions button{font-size:15px;min-height:39px;padding:0 14px}
+ #ocean .ramble{min-height:75px;padding:9px;gap:8px;font-size:16px}
+ #ocean .ramble svg{width:21px}
+ #ocean .ramble small{font-size:12px;line-height:1.4}
+ #ocean .poseRack{gap:4px}
+ #ocean .poseRack button{padding:0 10px;font-size:14px}
+ #ocean .voyageScene{padding:12px 15px}
+ #ocean .voyageScene p{max-width:100%;font-size:13px}
+ #ocean .voyageScene h3{font-size:22px}
+}
+@media(max-width:510px){
+ #ocean .ramble{flex-direction:column;align-items:flex-start;gap:2px}
+ #ocean .ramble svg{width:18px}
+ #ocean .poseRack strong{font-size:13px}
+ #ocean .poseRack button{padding:0 9px}
+ #ocean .airstrip small{font-size:12px}
+}
+@media(max-width:360px){
+ #ocean .poseRack strong{display:none}
+ #ocean .poseRack{justify-content:center}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #ocean .airstrip small{margin-bottom:4px;font-size:12px;padding:2px 9px}
+ #ocean .airstrip div{gap:5px}
+ #ocean .airstrip div button{padding:0 10px;font-size:14px}
+ #ocean .ramble{min-height:50px}
+ #excursions{top:calc(var(--top) + 53px)}
+}
+
+#rest.Alpine{position:absolute;inset:0;pointer-events:auto;display:grid;align-items:center;justify-items:end;touch-action:none}
+.Alpine .slopeMenu{margin:var(--side);width:min(386px,45vw);border-radius:18px;max-height:94%;overflow:auto;touch-action:pan-y;background:linear-gradient(142deg,#092f44ee,#0b434ef0);box-shadow:0 13px 36px #122c4136;border:1px solid #ffe7b9ac;color:#fff3d5;padding:22px 23px;backdrop-filter:blur(9px);text-align:center}
+.slopeMenu>small{font:500 13px/1.5 var(--sans);color:#fcddab}
+.slopeMenu h2{font:500 32px var(--serif);letter-spacing:.12em;margin:12px 0}
+.slopeMenu p{font:500 15px/1.7 var(--sans);margin:12px 0;color:#e4faff}
+.slopeMenu>div,.slopeTop,.slopeKeys,.slopeBrake{display:flex;gap:9px;align-items:center;justify-content:center}
+.slopeMenu>div{margin-bottom:12px}
+.slopeTop{position:absolute;top:var(--top);left:var(--side);right:var(--side);justify-content:space-between}
+.slopeTop>div,.slopeNext{color:#fff3d5;padding:9px 18px;background:#06293fde;border-radius:28px;box-shadow:0 2px 10px #0b1c3640;text-align:center;min-width:175px}
+.slopeTop i,.slopeTop u{display:block;height:3px;border-radius:3px;background:#8dada44d;margin:4px 0 0}
+.slopeTop u{background:#ffd17f;width:0}
+.slopeKeys,.slopeBrake{position:absolute;bottom:var(--btm)}
+.slopeKeys{left:var(--side)}.slopeBrake{right:var(--side)}
+#ocean .slopeKeys button,#ocean .slopeBrake button{touch-action:none;min-width:63px;height:60px}
+#ocean .slopeKeys button svg{width:28px}
+.slopeNext{position:absolute;top:calc(var(--top) + 63px);left:50%;transform:translateX(-50%);min-width:112px;background:#114659dd}
+@media(max-width:750px) and (orientation:portrait){
+ #rest.Alpine{align-items:end;justify-items:center}
+ .Alpine .slopeMenu{width:94%;padding:12px 14px}
+ .slopeMenu h2{font-size:23px;margin:3px 0}
+ .slopeMenu p{font-size:13px;margin:6px 0}
+ .slopeMenu>div{margin-bottom:4px}
+ #ocean .slopeKeys button,#ocean .slopeBrake button{min-width:52px;height:52px;padding:0 12px}
+ #ocean .slopeBrake button svg{display:none}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .Alpine .slopeMenu{padding:12px 14px;width:47vw}
+ .slopeMenu p,.slopeMenu>div,.slopeMenu h2{margin:5px 0;font-size:14px}
+ .slopeMenu h2{font-size:22px}
+ #ocean .slopeMenu button{min-height:38px;padding:0 12px}
+ .slopeTop>div,.slopeNext{font-size:13px;padding:6px 11px}
+ .slopeNext{top:calc(var(--top) + 49px)}
+}
+@media(max-width:620px) and (min-height:480px){
+ body:has(#voyager:not([hidden])) #callout{top:calc(var(--top) + 102px)}
+}
+@media(max-width:640px),(max-height:450px){
+ #ocean .deckOptions div{gap:6px}
+ #ocean .deckOptions div button{font-size:14px;padding:0 10px;gap:5px;white-space:nowrap}
+}
+@media(max-width:360px),(max-height:380px) and (max-width:620px){
+ #ocean .deckOptions div button svg{display:none}
+}
+#pilot:not(.onBack) #stepbar [data-a=view],#pilot.onBack #stick{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ #pilot.onBack #wayfinding{bottom:calc(var(--btm) + 72px);max-width:96vw}
+}

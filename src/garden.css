@@ -1,0 +1,33 @@
+#ocean .sheet-in.quietGarden{width:min(94%,620px);background:radial-gradient(ellipse at 48% 45%,#2a695f55,transparent 70%),linear-gradient(144deg,#143f43,#0c2b39)}
+.quietArt{text-align:center}
+.quietArt>small{letter-spacing:.21em;color:#e7ba7c}
+.quietArt h3{margin-top:4px}
+.quietArt>p{max-width:30em;margin:9px auto 17px}
+.quietArt .dock{justify-content:center}
+.quietArt p[role]{color:#ffdfaa;min-height:24px;margin:15px 0;max-width:none}
+.jadeStage{isolation:isolate;position:relative;height:clamp(144px,30dvh,240px);overflow:hidden;border-radius:9px;background:radial-gradient(circle at 74% 37%,#fff7d8 0 22px,#efc77222 23px,transparent 68px),linear-gradient(#122d43,#497772 69%,#1f5360 69%,#062735)}
+.jadeStage::before,.jadeStage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.jadeStage::before{background:#094048;opacity:.7;clip-path:polygon(0 7%,6% 17%,9% 16%,10% 21%,14% 23%,21% 46%,23% 39%,26% 35%,32% 51%,41% 50%,57% 66%,70% 68%,82% 52%,87% 54%,92% 41%,95% 37%,100% 20%,100% 69%,0 69%)}
+.jadeStage::after{inset:69% 0 0;background:repeating-radial-gradient(ellipse 80% 26% at 50% 100%,transparent 0 12px,#96cbb522 13px 14px)}
+.threeBells{display:flex;justify-content:center;height:100%;gap:5%}
+.threeBells button{display:flex;flex-direction:column;align-items:center;gap:5px;color:#dcbd7f;height:100%;width:22%;justify-content:flex-start}
+.threeBells button:hover{color:#ffecaf}
+.threeBells svg{display:block;height:76%;max-width:100%;overflow:visible;transform-origin:50% 0;filter:drop-shadow(3px 6px 6px #03182489)}
+.threeBells button.accord svg{filter:drop-shadow(0 0 10px #ffdc6c95)}
+.threeBells span{font-size:14px;color:#fff7db}
+.threeBells button:active svg{transform:rotate(7deg)}
+.rainPond{position:absolute;inset:0}
+.rainPond .bamboo{position:absolute;inset:0;pointer-events:none;transform:rotate(8deg) scale(1.3)}
+.rainPond .bamboo i{position:absolute;left:22%;width:2.9%;height:100%;background:repeating-linear-gradient(0deg,transparent 0 57px,#b6cb78 58px 59px,#223818 60px),linear-gradient(90deg,#1f4a2c,#648846,#2b4829)}
+.rainPond .bamboo i:nth-child(2){left:16%;opacity:.49;transform:rotate(3deg)}
+.rainPond .bamboo i:nth-child(3){left:12%;opacity:.35;transform:rotate(-6deg)}
+.rainPond .groove{position:absolute;left:8%;right:8%;top:57%;height:3px;background:linear-gradient(90deg,transparent,#d9f4dc 8% 92%,transparent)}
+.rainPond .groove i,.rainPond .groove b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%}
+.rainPond .groove i{height:65px;border:2px solid #ffe09d;box-shadow:0 0 12px #ffb05388,inset 0 0 13px #ffdf9c5c}
+.rainPond .groove b{width:23px;height:23px;background:radial-gradient(circle at 32% 26%,white,#6de3d6 30%,#115061 62%,white);box-shadow:0 0 9px #8fffe7}
+.rainPond .groove b.ready{background:#fffada;box-shadow:0 0 17px 4px #f6ac48}
+.rainPond .drops{position:absolute;top:14%;left:0;right:0;display:flex;justify-content:center;gap:20px}
+.rainPond .drops b{width:15px;height:15px;border:1px solid #b1c8a6;border-radius:2px 90% 90%;transform:rotate(45deg)}
+.rainPond .drops .filled{background:#fbe2a1;box-shadow:0 0 12px #ffe6ab}
+@media(max-width:450px){#ocean .quietArt .dock{gap:6px}#ocean .quietArt .dock button{padding:0 10px;font-size:14px}}
+

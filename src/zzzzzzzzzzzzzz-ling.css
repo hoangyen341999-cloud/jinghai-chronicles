@@ -1,0 +1,79 @@
+/* 御灵岛 · 玉色缘笺 */
+#ocean .lingSign{
+ position:absolute;top:0;left:0;pointer-events:auto;white-space:nowrap;
+ color:#c9fff5;letter-spacing:.075em;background:linear-gradient(140deg,#104948e8,#112633e8);min-height:32px;
+ border:1px solid #b6f5d699;border-radius:4px 16px;padding:5px 12px;
+ font:600 15px var(--serif);box-shadow:0 4px 13px #00131c46
+}
+#ocean .lingSign:before{content:"";display:inline-block;width:6px;height:6px;border:1.4px solid currentColor;transform:rotate(45deg);margin:0 8px 2px 0}
+#ocean .lingSign.egg{color:#ffdeab}
+#ocean .lingSign.wild{color:#ffefca;font-size:14px}
+#ocean .lingSign:is(:hover,:focus-visible){border-color:#fff;background:#185458}
+#ocean:has(.lgPanel) #pilot{visibility:hidden}
+#sheet:has(.lgPanel){place-items:center end;backdrop-filter:none;background:linear-gradient(90deg,transparent 35%,#07182152)}
+#sheet :is(.lgPanel,.ling-book){
+ border:1px solid #c8ae77a8;box-shadow:0 18px 66px #00182366;
+ background:radial-gradient(ellipse at top left,#325f5dc9,transparent 66%),linear-gradient(145deg,#112c35f7,#112637fa 72%,#0c2031fc)
+}
+#sheet .lgPanel{width:min(434px,47vw);margin-right:clamp(12px,4vw,78px);backdrop-filter:blur(9px)}
+#sheet :is(.lgPanel,.ling-book)>header{padding:11px 0;margin:0 23px;justify-content:space-between;gap:8px}
+#sheet .lgPanel>header .pearl:not(.wh-round){padding:0 12px;color:#ffe4af;min-height:36px;font:500 16px var(--serif)}
+#sheet :is(.lgPanel,.ling-book) .sheet-scroll{padding:16px 24px 24px}
+#sheet .lgReveal small{font:500 15px var(--serif);color:#89e9dd;letter-spacing:.14em}
+#sheet .lgReveal h2{font:600 clamp(25px,2.3vw,36px) var(--serif);color:#ffedbf;letter-spacing:.1em;margin:6px 0 9px}
+#sheet .lgReveal p{font:500 17px/1.82 var(--serif);color:#fff6e6;letter-spacing:.035em;margin-bottom:20px}
+#sheet .lgBar,#sheet .lgActions,#sheet .lgAnimal footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#sheet .lgBar{gap:15px;margin-bottom:18px;color:#d6e8dd;font:500 14px var(--sans)}
+#sheet .lgCrystal{display:inline-flex;gap:6px;align-items:center;color:#fcd895}
+#sheet .lgCrystal svg{width:16px;height:16px}
+#sheet :is(.lgActions,.lgAnimal footer) button{font-size:15px;min-height:41px;padding:0 13px;gap:6px;flex:auto}
+#sheet .ling-book{width:min(970px,94vw)}
+#sheet .ling-book>.sheet-scroll>p{font:500 15px/1.74 var(--sans);color:#e8f7eb;margin:13px 0 7px}
+#sheet .ling-book small{font:500 14px/1.65 var(--sans);color:#b8d0ca}
+#sheet .lgGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+#sheet .lgAnimal{border:1px solid #cddfb138;padding:14px;display:flex;flex-direction:column;border-radius:14px;background:linear-gradient(135deg,#ffffff11,#051b2540)}
+#sheet .lgAnimal.lgOn{border-color:#facc83;background:linear-gradient(130deg,#f8bf6317,#ffffff0f)}
+#sheet .lgAnimal header{display:flex;align-items:center;gap:8px}
+#sheet .lgAnimal header svg{color:var(--tone);flex-shrink:0}
+#sheet .lgAnimal header small{color:var(--tone);margin-left:auto;white-space:nowrap}
+#sheet .lgAnimal h3{margin:0;color:#fff0d9;font:600 19px var(--serif)}
+#sheet .lgAnimal p{font:500 15px/1.6 var(--sans);color:#d8e6df;margin:12px 0 14px}
+#sheet .lgAnimal footer{margin-top:auto}
+#sheet .lgAnimal footer button{font-size:14px;min-height:38px;padding:0 8px}
+#sheet .lgAnimal footer button svg{width:16px;height:16px}
+@media(max-width:940px){
+ #sheet .lgGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sheet .lgPanel{width:min(415px,49vw)}
+ #sheet :is(.lgPanel,.ling-book) .sheet-scroll{padding:13px 18px 18px}
+ #sheet .lgReveal p{font-size:16px;line-height:1.65;margin:0 0 14px}
+ #sheet .lgActions button{padding:0 10px;font-size:14px}
+}
+@media(max-width:699px) and (orientation:portrait){
+ #sheet:has(.lgPanel){place-items:end center;background:linear-gradient(transparent 45%,#07182166)}
+ #sheet .lgPanel{width:min(97vw,495px);margin:0 0 4px;max-height:49dvh}
+ #sheet :is(.lgPanel,.ling-book)>header{padding:7px 0;margin:0 16px}
+ #sheet .lgBar{margin-bottom:10px;gap:10px;font-size:13px}
+ #sheet .lgReveal small{font-size:14px}
+ #sheet .lgReveal h2{margin:3px 0 8px}
+ #sheet .lgReveal p{margin:0 0 11px}
+ #sheet .lgActions button svg{width:16px;height:16px}
+ #ocean #wayfinding .lgStrip small{font-size:12px;padding:4px;letter-spacing:0;white-space:normal}
+ #ocean #wayfinding .lgStrip div{gap:5px}
+ #ocean #wayfinding .lgStrip button{padding:0 11px;min-height:42px;font-size:14px;gap:4px;letter-spacing:0;white-space:nowrap}
+ #ocean #wayfinding .lgStrip button svg{display:none}
+}
+@media(max-width:648px){
+ #sheet .lgGrid{grid-template-columns:1fr}
+}
+@media(max-height:475px) and (orientation:landscape){
+ #sheet .lgPanel{width:min(427px,49vw);max-height:96dvh;margin-right:10px}
+ #sheet .lgPanel>header{padding:4px 0;margin:0 16px}
+ #sheet .lgPanel .sheet-scroll{padding:9px 15px 14px}
+ #sheet .lgBar{margin-bottom:6px}
+ #sheet .lgReveal h2{font-size:22px;margin:4px 0 6px}
+ #sheet .lgReveal p{font-size:15px;line-height:1.55}
+ #sheet .lgActions button svg{display:none}
+ #ocean #wayfinding .lgStrip small{display:none}
+ #ocean #wayfinding .lgStrip button{padding:0 9px;font-size:13px}
+ #ocean #wayfinding .lgStrip button svg{display:none}
+}

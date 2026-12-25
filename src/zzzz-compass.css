@@ -1,0 +1,53 @@
+.seaChart .dialPin{display:flex;justify-content:center;align-items:center;gap:1px;font-size:clamp(13px,4.1cqw,16px);width:clamp(26px,11.1cqw,42px);height:clamp(26px,11.1cqw,42px);background:#092f3c;border:1.5px solid var(--sign);box-shadow:0 0 0 2px #062535ae}
+.seaChart .dialPin>span{font-size:.85em}
+.seaChart .mapCenter{position:absolute;left:50%;top:60.26%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:transparent}
+.seaChart .mapCenter:hover,.seaChart .mapCenter:focus-visible{box-shadow:0 0 23px 4px #f5cd88aa}
+@container (max-width:254px){.seaChart .dialPin>span{display:none}.seaChart .dialPin{font-size:15px}}
+#ocean .islandEntry b.twoChars{font:600 16px var(--serif);letter-spacing:0}
+#ocean .islandEntry.courseMenu{color:#ffd493}
+#ocean .chartFocus .dock{gap:5px}
+#ocean .chartFocus .dock button{padding:0 10px;font-size:14px;gap:4px}
+.chartPlace>small{margin-left:6px}
+.volumeHeading,.studyVolumes .volume>div:first-child{display:flex;align-items:baseline;gap:8px}
+.volumeHeading>small{margin-left:auto;color:#ffd394}
+.studyVolumes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+.studyVolumes .volume{text-align:left;border:1px solid #d5c38e3b;border-radius:10px;background:linear-gradient(140deg,#8cdaba15,#18364105);padding:12px 16px;color:#faedd0;transition:background-color .2s}
+.studyVolumes .volume:hover,.studyVolumes .volume:focus-visible{background-color:#89b69223;border-color:var(--ore)}
+.volume b,.volume em{color:var(--ore)}
+.volume b{font:700 20px var(--serif);letter-spacing:.06em}
+.volume span{font:600 17px var(--serif)}
+.volume em{margin-left:auto;font:500 14px var(--sans)}
+.volume small{display:block;margin:7px 0}
+.tenSteps{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tenSteps i{height:4px;border-radius:1px;background:#ffffff1c}
+.tenSteps i.won{background:var(--ore)}
+.tenSteps i.underway{background:linear-gradient(90deg,var(--ore) 50%,#ffffff1c 50%)}
+#ocean .aerialView.pearl{font-size:14px;padding:0 14px;min-height:34px;height:34px}
+@media(max-width:900px){
+ #ocean .islandEntry b.twoChars{font-size:14px}
+ .studyVolumes .volume{padding:10px}
+ .volume span{font-size:15px}
+ .volume b{font-size:17px}
+ #ocean .chartFocus .dock button{padding:0 8px}
+}
+@media(max-width:740px){
+ .studyVolumes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .studyVolumes .volume>div:first-child{gap:4px;flex-wrap:wrap}
+ #ocean .chartFocus .dock button svg{display:none}
+ #ocean .islandEntry b.twoChars{font-size:13px}
+ .listings>.islandEntry{min-width:0}
+ #ocean .islandEntry:nth-child(-n+2){font-size:14px;gap:4px}
+ .islandEntry:nth-child(-n+2)>svg{display:none}
+}
+@media(max-width:510px){
+ .volume span{order:2;flex-basis:100%;font-size:16px}
+ .studyVolumes .volume{padding:9px 8px}
+ .volume small{font-size:12px;letter-spacing:-.02em}
+ #wayfinding .splitRoad{gap:3px}
+ #wayfinding .directional{width:min(10.5vw,41px);height:min(10.5vw,41px);font-size:20px}
+}
+@media(max-width:375px){#ocean .islandEntry b.twoChars{font-size:12px}.chartPlace>small{display:block;margin-left:0}#ocean .chartFocus .dock button{font-size:13px;padding:0 7px}}
+
+.dialControls{display:flex;gap:7px}
+@media(max-width:700px) and (orientation:portrait){#wayfinding.junction:has([data-a=octave]){bottom:calc(var(--btm) + 62px)}}
+@media(max-height:460px){#wayfinding.junction:has([data-a=octave]) .splitRoad{display:none}#wayfinding.junction:has([data-a=octave]){bottom:calc(var(--btm) + 4px)}}

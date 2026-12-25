@@ -1,0 +1,253 @@
+.swordHall{--sand:#ffde8f;--sky:#092943;--safeT:max(15px,env(safe-area-inset-top));--safeB:max(18px,env(safe-area-inset-bottom));--safeX:max(17px,env(safe-area-inset-left),env(safe-area-inset-right));position:absolute;inset:0;background:#07355a;color:#fff8e5;outline:0;overflow:hidden;touch-action:none;font:500 16px/1.55 var(--sans)}
+.swordHall *{box-sizing:border-box}
+.swordHall :is(h1,h2,p,blockquote){margin:0}
+.swordHall :is(.swFront,.swGarden,.swGarden canvas){position:absolute;inset:0;width:100%;height:100%}
+.swordHall .swGarden{background-position:calc(50% - 13.5vh) 0;background-size:max(101%,240vh) auto;background-repeat:no-repeat;background-color:#0c3152}
+.swordHall .swFront{background:linear-gradient(180deg,#03132f76,transparent 28%,transparent 63%,#05182e91 83%,#051527dc)}
+.swordHall button{font:600 16px/1.45 var(--serif);position:relative;min-height:44px;display:inline-flex;gap:8px;align-items:center;justify-content:center;color:#fff7db;background:linear-gradient(130deg,#12394cee,#08283fff);padding:9px 17px;border-radius:26px;border:1px solid #b4dfeb65;box-shadow:inset 0 1px #fff2be14,0 3px 10px #01264e4f;transition:filter .16s,box-shadow .16s,transform .14s;letter-spacing:.04em}
+.swordHall button:active{transform:translateY(1px);filter:brightness(.91)}
+@media(hover:hover){.swordHall button:hover{filter:brightness(1.13);box-shadow:0 1px 12px #d7e6ff22,inset 0 0 0 1px #ffdf9e}}
+.swordHall button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.swordHall .swGold,.swordHall .swLit{background:linear-gradient(135deg,#fff2bd 9%,#f3c579);border-color:#ffebb4;color:#133947;box-shadow:0 3px 13px #1318254d,inset 0 0 0 3px #ffe4a2,inset 0 0 0 4px #b87d4159}
+.swordHall .swRound{width:44px;padding:0;gap:0}
+.swTop,.swTop>div,.swFoot,.swSelect,.swActions,.swInfo,.swGuide,.swTitle>span,.swGuide>div,.swLog,.swChoices>div{display:flex;align-items:center;justify-content:center;gap:10px}
+.swordHall .swTop{position:absolute;z-index:3;top:var(--safeT);left:var(--safeX);right:var(--safeX);justify-content:space-between;pointer-events:none}
+.swordHall .swTop button{pointer-events:auto}
+.swSR{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.swordHall .swTitle{position:absolute;top:6.8%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 3px 7px #001638ad}
+.swordHall .swTitle>span,.swordHall .swCard>small{display:flex;align-items:center;justify-content:center;gap:11px;font:600 14px/1.6 var(--serif);letter-spacing:.21em;color:var(--sand)}
+.swordHall .swTitle>span:before,.swordHall .swTitle>span:after,.swordHall .swCard>small:before,.swordHall .swCard>small:after{content:"";display:block;width:42px;height:1px;background:linear-gradient(to right,transparent,#f8cb79)}
+.swordHall .swTitle>span:after,.swordHall .swCard>small:after{transform:scaleX(-1)}
+.swordHall .swTitle h1{font:800 clamp(38px,6.8vh,80px)/1.38 "Kaiti SC",var(--serif);color:#fff5d6;letter-spacing:.23em;padding-left:.23em}
+.swordHall .swChoices{position:absolute;left:0;width:100%;bottom:max(var(--safeB),5.6%);text-align:center}
+.swordHall .swChoices p{color:#fff2c8;font:600 17px var(--serif);letter-spacing:.065em;text-shadow:0 1px 4px #000}
+.swordHall .swChoices>div{margin-top:18px;gap:14px}
+.swordHall .swChoices>div button{padding:14px 23px;border-radius:16px;min-width:160px;text-align:left;font-size:19px;gap:13px}
+.swordHall .swChoices>div svg{width:28px;height:28px}
+.swordHall .swChoices small{display:block;font:500 13px/1.6 var(--sans);opacity:.78;letter-spacing:.075em;margin-top:2px}
+.swordHall .swSword{color:var(--sand);border-color:#ffdfa5a6}
+.swordHall .swShade{position:absolute;inset:0;background:#0419348a;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:var(--safeT) var(--safeX) var(--safeB);backdrop-filter:blur(5px)}
+.swordHall .swCard{max-width:490px;width:100%;padding:26px 34px;border-radius:24px;border:1px solid #f8d593aa;box-shadow:0 14px 78px #01122e8f,inset 0 0 0 5px #082a43,inset 0 0 0 6px #f8ce7f47;background:radial-gradient(ellipse at top left,#205365,#0a2e46 68%);text-align:center}
+.swordHall .swCard h2{font:700 30px/1.4 var(--serif);letter-spacing:.1em;margin:7px 0 15px;color:#fff3d6}
+.swordHall .swCard p{font:500 15px/1.75 var(--sans);color:#d3eceb;margin-top:10px;text-wrap:pretty}
+.swordHall .swCard p b,.swordHall .swCard blockquote{color:var(--sand)}
+.swordHall .swFoot{margin:20px auto 0;flex-wrap:wrap}
+.swordHall .swGuide{margin:17px auto 10px;gap:7px;align-items:stretch}
+.swordHall .swGuide>div{flex:1;flex-direction:column;gap:3px;border-top:1px solid #e8d7af48;border-bottom:1px solid #e8d7af48;background:#f4fbff09;padding:10px 0;font-size:15px}
+.swordHall .swGuide svg{width:17px;height:17px;transform:rotate(90deg);opacity:.62}
+.swordHall kbd{font:500 13px/1.5 var(--sans);letter-spacing:0;display:inline-grid;place-items:center;width:27px;height:24px;border-radius:6px;border:1px solid #ffefce66;background:#0219278a;color:#fff3ce}
+.swordHall .swSelect{flex-wrap:wrap;margin-top:16px}
+.swordHall .swOpponents{display:grid;gap:8px;margin-top:18px}
+.swordHall .swOpponents button{justify-content:space-between;border-radius:13px;padding:13px}
+.swordHall .swOpponents b{color:var(--sand);font-size:18px}
+.swordHall .swOpponents span,.swordHall .swOpponents small{font:500 14px var(--sans)}
+.swordHall .swOpponents small{color:#96dabf}
+.swordHall .swInfo{position:absolute;top:var(--safeT);left:50%;transform:translateX(-50%);min-height:45px;font:600 17px/1.5 var(--serif);letter-spacing:.06em;white-space:nowrap;color:#ffedbc;text-shadow:0 2px 6px #06203a}
+.swordHall .swHp{display:flex;gap:24px;width:min(620px,62vw)}
+.swordHall .swHp>div{font:600 15px/1.7 var(--sans);color:#ffdf91;text-align:left;flex:1}
+.swordHall .swHp>div+div{text-align:right;color:#b3f8f7}
+.swordHall .swHp div div{background:#061f3e8a;border-radius:12px;height:9px;overflow:hidden}
+.swordHall .swHp i{display:block;height:100%;background:currentColor;border-radius:12px;box-shadow:inset 0 0 2px white;transition:width .22s}
+.swordHall .swHp>div+div i{margin-left:auto}
+.swordHall .swPrompt{position:absolute;top:13%;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;letter-spacing:.16em;text-shadow:0 2px 3px #0a2b43,0 3px 10px #00142b}
+.swordHall .swPrompt strong{white-space:nowrap;font:700 clamp(28px,4.8vh,56px)/1.3 var(--serif)}
+.swordHall .swPrompt small{font:600 14px var(--sans);letter-spacing:.05em}
+.swordHall .swBase{position:absolute;bottom:max(var(--safeB),3.4%);width:100%;text-align:center}
+.swordHall .swBase p{font:600 17px/1.55 var(--serif);letter-spacing:.05em;color:#fff7db;text-shadow:0 1px 5px #000}
+.swordHall .swTime{width:min(478px,84vw);margin:12px auto 18px;border-radius:20px;background:linear-gradient(90deg,#07243d 66%,#c58035 66%);height:8px;box-shadow:0 0 0 1px #fff4d780;position:relative}
+.swordHall .swTime i{height:100%;display:block;border-radius:20px;transform-origin:left;background:linear-gradient(90deg,#4ab5b7,#ffffd4);position:relative}
+.swordHall .swTime:after{content:"";position:absolute;top:-4px;left:66%;width:2px;height:16px;background:#ffe39f;box-shadow:0 0 5px #e67a12}
+.swordHall .swTime i:after{content:"";position:absolute;top:-2px;right:-6px;width:12px;height:12px;border-radius:50%;background:#fff9de;box-shadow:0 0 9px #f9bc59}
+.swordHall .swActions button{width:164px;gap:12px;padding:10px 14px;min-height:76px;justify-content:space-between;border-radius:18px;line-height:1.5;text-align:left;touch-action:manipulation}
+.swordHall .swActions b{font:700 30px var(--serif);border-right:1px solid #fad68b58;padding-right:11px}
+.swordHall .swActions small{font:500 12px var(--sans);display:block;opacity:.8}
+.swordHall .swActions button[aria-disabled=true]{opacity:.56;cursor:default}
+.swordHall .swActions button[aria-disabled=false]{box-shadow:inset 0 0 0 1px #ffebbf3d,0 3px 16px #00163260}
+.swordHall .swLit[aria-disabled=false]{outline:2px solid #ffd576;outline-offset:3px}
+.swordHall .swHp>div:not(:only-child){min-width:0}
+.swordHall .swLog{flex-wrap:wrap;gap:6px}
+.swordHall .swLog>span{background:#e7f9ff12;border-radius:50%;display:grid;position:relative;width:31px;height:31px;place-items:center;font:600 15px var(--serif)}
+.swordHall .swLog .sw-miss{color:#ffb6a3}
+.swordHall .swLog .sw-perfect{background:#fbe2a1;color:#173648}
+.swordHall .swLog sup{position:absolute;right:0;top:-5px}
+@media(max-width:795px){
+ .swordHall .swChoices>div button{min-width:132px;padding:10px 13px;gap:8px;font-size:17px}
+ .swordHall .swChoices>div svg{width:21px;height:21px}
+ .swordHall .swChoices>div{gap:9px}
+}
+@media(max-width:600px){
+ .swordHall{--safeX:max(10px,env(safe-area-inset-left));--safeT:max(10px,env(safe-area-inset-top));--safeB:max(12px,env(safe-area-inset-bottom))}
+ .swordHall button{font-size:14px;padding:7px 12px;min-height:41px}
+ .swordHall :is(.swTop,.swTop>div,.swFoot,.swSelect,.swActions){gap:6px}
+ .swordHall .swTop svg{width:18px}
+ .swordHall .swTitle{top:12%}
+ .swordHall .swTitle h1{font-size:36px}
+ .swordHall .swChoices{bottom:max(var(--safeB),4%)}
+ .swordHall .swChoices p{font-size:14px}
+ .swordHall .swChoices>div{display:grid;grid-template-columns:repeat(2,minmax(120px,155px));margin-top:12px;padding:0 12px}
+ .swordHall .swChoices>div button{padding:9px 11px}
+ .swordHall .swChoices small{font-size:12px}
+ .swordHall .swInfo{top:calc(var(--safeT) + 46px);font-size:15px}
+ .swordHall .swHp{width:90vw}
+ .swordHall .swPrompt{top:calc(var(--safeT) + 105px)}
+ .swordHall .swActions{padding:0 9px}
+ .swordHall .swActions button{justify-content:center;flex:1;max-width:145px;min-height:65px;font-size:16px;gap:8px;padding:8px 4px;white-space:nowrap;border-radius:13px}
+ .swordHall .swActions b{font-size:24px;padding-right:6px}
+ .swordHall .swActions kbd,.swordHall .swGuide kbd{display:none}
+ .swordHall .swBase p{font-size:15px;padding:0 8px}
+ .swordHall .swCard{padding:18px}
+ .swordHall .swCard h2{font-size:24px}
+ .swordHall .swCard p,.swordHall .swOpponents span{font-size:14px}
+ .swordHall .swOpponents button{letter-spacing:0;padding:10px}
+ .swordHall .swOpponents b{font-size:16px}
+}
+@media(max-height:545px) and (orientation:landscape){
+ .swordHall{--safeT:max(7px,env(safe-area-inset-top));--safeB:max(8px,env(safe-area-inset-bottom))}
+ .swordHall .swTitle{top:4%}
+ .swordHall .swTitle>span,.swordHall .swChoices small,.swordHall .swPrompt small,.swordHall .swActions b{display:none}
+ .swordHall .swTitle h1{font-size:31px}
+ .swordHall .swChoices{bottom:var(--safeB)}
+ .swordHall .swChoices>div{display:flex;margin:5px auto 0;padding:0 8px;gap:5px}
+ .swordHall .swChoices>div button{font-size:15px;min-width:0;gap:5px;padding:8px 15px;border-radius:18px}
+ .swordHall .swChoices p,.swordHall .swBase p{font-size:14px}
+ .swordHall .swSword{min-height:33px;padding:3px 12px}
+ .swordHall .swInfo{top:var(--safeT);min-height:34px}
+ .swordHall .swHp{width:57vw}
+ .swordHall .swPrompt{top:15%}
+ .swordHall .swPrompt strong{font-size:26px}
+ .swordHall .swTime{height:5px;margin:6px auto 8px;width:358px}
+ .swordHall .swActions button{min-height:43px;width:143px;padding:5px 10px;border-radius:12px;gap:6px;white-space:nowrap}
+ .swordHall .swActions span{display:flex;gap:8px;align-items:baseline}
+ .swordHall .swCard{max-width:614px;padding:15px}
+ .swordHall .swCard>small,.swordHall .swGuide kbd{display:none}
+ .swordHall .swCard h2{font-size:23px;margin:0}
+ .swordHall .swCard p{font-size:14px;margin:6px auto}
+ .swordHall .swGuide,.swordHall .swOpponents{margin-top:8px}
+ .swordHall .swGuide>div{flex-direction:row;padding:7px;gap:9px}
+ .swordHall .swGuide svg{transform:none}
+ .swordHall .swFoot{margin-top:9px}
+ .swordHall .swOpponents button{padding:6px 14px}
+}
+@media(prefers-reduced-motion:reduce){.swordHall *{transition:none!important}}
+
+/* Moonlit island and unrestricted movement */
+.swordHall .swChoices nav{display:flex;gap:14px;align-items:center;justify-content:center}
+.swordHall .swEnter{background:linear-gradient(180deg,#fef2c1,#eabf74);color:#192e3a;box-shadow:0 2px 21px #fbb4442a,inset 0 0 0 3px #ffe5a3,inset 0 0 0 4px #a2784ba6;border-color:#ffe1a6;min-width:205px;font-size:20px;padding:12px 27px;letter-spacing:.21em}
+.swordHall .swChoices>div button{min-width:134px;border-radius:9px;padding:9px 19px;font-size:17px;background:#082b42bb;backdrop-filter:blur(7px)}
+.swordHall .swChoices>div .swGold{color:#ffdf94;border-color:#ffe194ab;box-shadow:inset 0 0 0 2px #0d2f3b77}
+.swordHall .swChoices>div svg{width:23px;height:23px}
+.swordHall .swChoices>div{margin-top:14px;gap:10px}
+.swordHall .swChoices{bottom:max(var(--safeB),3.9%)}
+.swordHall .swChoices small{font-size:12px}
+.swordHall .swHow{text-align:left}
+.swordHall .swHow p{margin-top:6px;font-size:14px}
+.swordHall .swFieldLog{display:flex;gap:14px;font-size:14px;justify-content:center;margin-top:12px}
+.swordHall .swFieldLog b{display:block;font:700 22px var(--serif);color:var(--sand)}
+.swordHall[data-page=fight] .swFront{background:linear-gradient(180deg,#031327ac,transparent 24%,transparent 73%,#0515269c);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.swBars{display:flex;position:absolute;left:50%;transform:translateX(-50%);top:var(--safeT);gap:28px;width:min(51vw,640px);color:#ffdfa1;text-shadow:0 1px 4px #0d141e}
+.swBars>div{flex:1;font:600 17px var(--serif);letter-spacing:.09em}
+.swBars>div+div{color:#a9edfb;text-align:right}
+.swBars small{font:500 13px var(--sans);letter-spacing:0}
+.swBars i{display:block;height:7px;background:#031727bb;position:relative;margin-top:6px;box-shadow:0 0 0 1px #efdca34d}
+.swBars i:before,.swBars i:after{content:"";position:absolute;left:-2px;top:0;width:7px;height:100%;transform:rotate(45deg);background:currentColor}
+.swBars i:after{left:auto;right:-2px}
+.swBars i b{display:block;height:100%;background:currentColor;box-shadow:0 0 8px #ffeeae4d;transition:width .2s ease}
+.swBars>div+div i b{margin-left:auto}
+.swCoach,.swCall,.swLight{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 5px #051121,0 2px 9px #051121}
+.swCoach{top:calc(var(--safeT) + 49px);max-width:90vw;width:480px}
+.swCoach b{display:block;font:700 22px/1.65 var(--serif);letter-spacing:.1em}
+.swCoach span{font:500 15px/1.5 var(--sans)}
+.swLight{display:flex;gap:9px;top:calc(var(--safeT) + 24px)}
+.swLight i{width:10px;height:10px;border:1px solid #ffedb08a;background:#081626c9;transform:rotate(45deg)}
+.swLight i.lit{background:var(--sand);box-shadow:0 0 8px #ffe7ad}
+.swBars{gap:87px}
+.swCall{bottom:calc(var(--safeB) + 95px);font:700 21px/1.4 var(--serif);color:#ffe595;letter-spacing:.08em;white-space:nowrap}
+.swCall[data-tone=rose]{color:#ffb197}
+.swCall[data-tone=plain]{font-size:17px;color:#e8f7ff}
+.swFieldKeys,.swTech,.swStick{position:absolute;bottom:calc(var(--safeB) + 10px)}
+.swFieldKeys,.swStick{left:calc(var(--safeX) + 12px)}
+.swFieldKeys{font:500 13px var(--sans);opacity:.89;text-shadow:0 2px 4px #051527}
+.swFieldKeys span{display:block;font:600 16px/2.2 var(--serif);color:#fff6ce}
+.swStick{display:none;border-radius:50%;width:118px;height:118px;background:radial-gradient(#081f31b8 25%,#081f3133 65%);border:1px solid #f5dfab91;box-shadow:inset 0 0 0 4px #06203555;touch-action:none}
+.swStick i,.swStick b{position:absolute;inset:30%;border-radius:50%;border:1px solid #fff7c4aa;background:radial-gradient(#ffe9a8b8,#f6c27055);box-shadow:0 3px 10px #06213960}
+.swStick i{inset:13%;background:none;box-shadow:none;border:1px dashed #f9e6c75c}
+.swTech{right:calc(var(--safeX) + 10px);display:flex;align-items:end;gap:12px}
+.swordHall .swTech button{width:70px;height:70px;flex-direction:column;border-radius:50%;font-size:15px;font-weight:600;letter-spacing:.05em;gap:1px;line-height:1.35;touch-action:none;padding:2px;background:radial-gradient(circle at 48% 29%,#294859e3,#051a2aeb);border-color:#ffe299a1;box-shadow:inset 0 0 0 3px #062438ad,inset 0 0 0 4px #ffdf8e3b,0 3px 10px #0019338c}
+.swordHall .swTech i{display:flex}
+.swordHall .swTech button kbd{position:absolute;top:-7px;right:-2px;width:21px;height:21px;border-radius:50%;background:#092032}
+.swordHall .swTech [data-skill=cut]{order:4;width:83px;height:83px;border-color:#ffdf8e;color:#ffeca7}
+.swordHall .swTech [data-skill=cut] svg{width:29px;height:29px}
+.swordHall .swTech [data-skill=moon]{order:-1}
+.swordHall .swTech [data-skill=moon]:not(.swReady){color:#98aaba;border-color:#b1c6dc6b}
+.swordHall .swTech button:is(.swTeach,.swHolding){border-color:#fff09d;box-shadow:0 0 0 2px #f2bc64,0 0 18px #ffe19980}
+.swordHall .swTech button:is(.swReady,.swHolding){background:radial-gradient(#fff9ce,#dba75d);color:#172b35;box-shadow:0 0 18px #ffe19980}
+.swordHall .swTech .swSpent{background:conic-gradient(#06111ddc var(--cool),#205369df var(--cool));color:#aec9d3;border-color:#839699}
+@media(pointer:coarse),(max-width:800px){
+ .swordHall .swFieldKeys,.swordHall .swTech kbd{display:none}
+ .swordHall .swStick{display:block}
+ .swordHall .swTech{display:block;width:169px;height:157px}
+ .swordHall .swTech button{position:absolute;width:59px;height:59px;font-size:13px}
+ .swordHall .swTech button svg{width:20px;height:20px}
+ .swordHall .swTech [data-skill=cut]{right:2px;bottom:4px;width:78px;height:78px;font-size:16px}
+ .swordHall .swTech [data-skill=guard]{right:93px;bottom:7px}
+ .swordHall .swTech [data-skill=dash]{right:6px;bottom:90px}
+ .swordHall .swTech [data-skill=moon]{right:80px;bottom:79px}
+ .swordHall .swCall{bottom:calc(var(--safeB) + 175px)}
+}
+@media(max-width:710px){
+ .swordHall .swChoices>div button{min-width:0;padding:8px 12px;gap:7px;font-size:16px}
+ .swordHall .swCoach b{font-size:18px}
+ .swordHall .swCoach span{font-size:14px}
+ .swordHall .swBars{gap:58px}
+ .swordHall .swBars>div{font-size:15px}
+ .swordHall .swLight i{width:8px;height:8px}
+}
+@media(max-width:600px){
+ .swordHall .swChoices>div{gap:6px;margin-top:10px}
+ .swordHall .swEnter{min-width:146px;font-size:17px;padding:8px 13px;letter-spacing:.09em}
+ .swordHall .swBars{width:93%;top:calc(var(--safeT) + 48px)}
+ .swordHall .swLight{top:calc(var(--safeT) + 69px);gap:7px}
+ .swordHall .swCoach{top:calc(var(--safeT) + 91px)}
+ .swordHall .swCall{font-size:17px}
+ .swordHall .swStick{left:var(--safeX);width:106px;height:106px}
+ .swordHall .swTech{right:var(--safeX)}
+}
+@media(max-height:545px) and (orientation:landscape){
+ .swordHall .swEnter{min-width:151px;font-size:16px;padding:6px 14px;min-height:33px}
+ .swordHall .swChoices>div button{padding:8px 13px;font-size:15px;min-height:39px}
+ .swordHall .swChoices>div{margin-top:6px}
+ .swordHall .swChoices{bottom:var(--safeB)}
+ .swordHall .swBars{top:var(--safeT);width:54%;gap:60px}
+ .swordHall .swBars>div{font-size:14px}
+ .swordHall .swLight{top:calc(var(--safeT) + 19px);gap:6px}
+ .swordHall .swLight i{width:8px;height:8px}
+ .swordHall .swCoach{top:calc(var(--safeT) + 34px)}
+ .swordHall .swCoach b{font-size:16px;line-height:1.32}
+ .swordHall .swCoach span{font-size:13px}
+ .swordHall .swCall{bottom:calc(var(--safeB) + 5px);font-size:15px}
+ .swordHall .swStick,.swordHall .swTech{bottom:var(--safeB)}
+ .swordHall .swStick{width:96px;height:96px}
+}
+
+.swordHall .swOpponents .swMeet{border-color:#f6d59791;background:linear-gradient(90deg,#4c4133ac,#17445d)}
+@media(max-width:349px){
+ .swordHall .swCard{padding:14px 10px}
+ .swordHall .swOpponents span,.swordHall .swOpponents small{font-size:13px}
+ .swordHall .swCoach{top:calc(var(--safeT) + 77px)}
+ .swordHall .swCoach b{line-height:1.35}
+ .swordHall .swCoach span{font-size:13px}
+ .swordHall .swCall{bottom:calc(var(--safeB) + 144px)}
+}
+
+@media(max-width:360px){
+ .swordHall .swCard>small{font-size:12px;letter-spacing:.09em;gap:6px;white-space:nowrap}
+ .swordHall .swCard>small:before,.swordHall .swCard>small:after{width:24px}
+}
+@media(max-height:377px) and (orientation:landscape){
+ .swordHall[data-page=field] .swCard{padding:10px 15px}
+ .swordHall[data-page=field] .swOpponents{grid-template-columns:1fr 1fr;gap:6px}
+ .swordHall[data-page=field] .swOpponents button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:1px 6px;padding:6px 12px;min-height:52px}
+ .swordHall[data-page=field] .swOpponents span{grid-column:1/-1;grid-row:2;font-size:13px}
+ .swordHall[data-page=field] .swOpponents small{grid-column:2;grid-row:1;font-size:12px}
+}
+

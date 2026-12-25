@@ -1,0 +1,99 @@
+.ascEdition{position:absolute;z-index:3;right:var(--side);bottom:var(--btm);display:grid;justify-items:center;gap:7px;padding:10px 17px 12px;border:1px solid #ffe19f99;border-radius:16px;background:linear-gradient(105deg,#0a3747e6,#091e37d1);box-shadow:0 5px 22px #03223947;backdrop-filter:blur(8px)}
+.ascEdition small{font:600 13px/1.4 var(--serif);letter-spacing:.14em;color:#ffe6a2}
+#ascend{display:flex;align-items:center}
+#ascend button{display:flex;align-items:center;gap:7px;min-height:34px;font:600 17px var(--serif);letter-spacing:.09em;color:#fff5d8}
+#ascend button+button{padding-left:16px;margin-left:16px;border-left:1px solid #edd19473}
+#ascend svg{color:#ffdd8c;width:21px;height:21px}
+#ascend button:hover{color:#ffe093;translate:0 -2px}
+@media(max-aspect-ratio:1/1){
+ .ascEdition{width:max-content;right:50%;transform:translateX(50%);bottom:var(--btm);padding:5px 17px 6px;gap:0}
+ .ascEdition small{font-size:11px}
+ #ascend button{font-size:15px}
+ #title #voyage{bottom:calc(var(--btm) + 76px)}
+}
+@media(orientation:landscape) and (max-height:530px){
+ .ascEdition{padding:4px 11px;gap:0}
+ #ascend button{font-size:14px;min-height:31px}
+ .ascEdition small{font-size:10px}
+}
+.azCave{--azTone:#ffcf72}
+.azCave[data-scene=menu]:before{background:linear-gradient(90deg,#0e0916f5,#130e1dc9 22%,#100d1b30 47%,transparent 68%),linear-gradient(0deg,#150d208f,transparent 28%)}
+.azCave .azTools{z-index:2;pointer-events:none}.azTools button{pointer-events:auto}
+.azSaga{position:absolute;left:clamp(23px,5vw,130px);top:51%;transform:translateY(-50%);width:clamp(324px,29vw,475px);color:#fff3de}
+.azSaga header,.azLine,.azRules,.azScore,.azDrops,.azDrops>div,.azStone>div{display:flex;align-items:center}
+.azSaga header{font:600 15px var(--serif);gap:13px;letter-spacing:.12em;color:var(--azTone)}
+.azSaga header i{width:44px;height:1px;background:var(--azTone)}
+.azSaga h2{font:600 clamp(49px,min(6vw,8vh),100px)/1.35 "Kaiti SC",var(--serif);margin:10px 0 0;letter-spacing:.055em}
+.azSaga h2 small{font:600 18px Cinzel,var(--serif);letter-spacing:0;color:var(--azTone);margin-left:12px;white-space:nowrap}
+.azSaga p{font:500 clamp(14px,1.05vw,19px)/1.6 var(--serif);margin:0 0 3vh}
+.azFaces,.azSteps{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}
+.azFaces button,.azSteps button{background:linear-gradient(140deg,#282030e7,#0c101ee8);min-height:0;border-color:#ecc49154;padding:7px 1px;line-height:1.4;flex-direction:column;font-size:14px;gap:3px}
+.azFaces button{color:#fbe8c9;--t:var(--stone)}
+.azSteps button{--t:var(--azTone)}
+.azSaga button[aria-pressed=true]{color:var(--t);border-color:var(--t);background:linear-gradient(175deg,#16111e 2%,color-mix(in srgb,var(--t) 29%,#16111e));box-shadow:inset 0 -2px var(--t)}
+.azFaces .azEmblem{width:34px;height:34px;color:var(--stone);filter:drop-shadow(0 0 7px currentColor)}
+.azSteps{grid-template-columns:repeat(5,1fr);margin-top:11px}
+.azSteps small{font-size:11px;font-weight:500}
+.azRules{font-size:13px;color:#e8d4b5;margin:11px 0 0;justify-content:space-between}
+.azRules b{font-weight:500;color:#ffedc4}
+.azLine{color:var(--azTone);gap:6px;margin:2vh 0;font:600 15px var(--serif)}
+.azLine svg{width:24px;height:24px}
+.azSaga footer{font-size:13px;color:#ffe3b5;margin-top:1.7vh}
+.azSaga .azRow{display:grid;grid-template-columns:1.45fr 1fr .85fr;gap:7px}
+.azSaga .azRow button{min-width:0;padding:0 4px;min-height:47px}
+.azCave .azCard{width:min(515px,96vw);min-height:0;overscroll-behavior:contain}
+.azCave[data-scene=vault] .azCard{width:min(663px,96vw)}
+.azCave[data-scene=vault]{touch-action:pan-y}
+.azCave[data-scene=vault] button{touch-action:manipulation}
+.azScore{color:#ffe6bb;gap:12px;font-size:14px}
+.azScore b{color:#ffce72;letter-spacing:.1em;font-size:23px}
+.azDrops{gap:7px}
+.azDrops>div,.azStone{border:1px solid #dbbe9654;border-radius:7px;padding:12px 7px;background:#110c19a1}
+.azDrops>div{flex-direction:column;flex:1;color:var(--stone)}
+.azDrops svg,.azStone svg{color:var(--stone);width:35px;height:35px;filter:drop-shadow(0 0 6px currentColor)}
+.azGems{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.azStone{padding:13px}
+.azStone>div{gap:7px}
+.azStone b{color:var(--stone);font:600 18px var(--serif)}
+.azStone p{font-size:14px;margin:9px 0}
+.azStone small{color:#ddcdb6;font-size:13px;display:block}
+.azStone button{padding:5px 10px;font-size:13px;min-height:38px}
+.azStone button:disabled{opacity:.65;background:none}
+.azStone .azWorn{color:var(--stone);border-color:var(--stone)}
+.azGems+p{font-size:13px;color:#efdfc5;line-height:1.7}
+.azBoss strong small{margin:0 0 0 3px;color:var(--azTone)}
+.azBoss i{background:linear-gradient(90deg,#bc4935,var(--azTone))}
+.azFracture,.azImpact,.azSpoils{position:absolute;text-align:center;pointer-events:none;color:#ffdf8d;text-shadow:0 2px 6px #100216,0 0 7px #160916}
+.azFracture{right:var(--side);top:calc(var(--top) + 53px);font-size:14px}
+.azImpact{left:58%;top:36%;font:600 28px Cinzel,serif;font-style:italic}
+.azImpact.powerful{font-size:42px;color:#ffeda1}
+.azSpoils{left:0;right:0;bottom:9%;font-size:19px;background:linear-gradient(90deg,transparent 10%,#180c24bf 50%,transparent 90%);padding:16px 0}
+.azSpoils strong{display:block;font:700 clamp(28px,3.1vw,56px)/1.5 var(--serif);color:#fff1be;letter-spacing:.12em}
+@media(min-aspect-ratio:1/1) and (max-height:690px){
+ .azSaga{top:54%;left:4%;width:310px}.azSaga h2{font-size:43px;margin:4px 0}.azSaga p{margin-bottom:8px;font-size:13px}.azLine{margin:9px 0}.azFaces .azEmblem{width:25px;height:25px}
+}
+@media(max-aspect-ratio:1/1){
+ .azCave[data-scene=menu]:before{background:linear-gradient(#100e21b0,transparent 23%,transparent 44%,#10091acf 62%,#100b1cfc 99%)}
+ .azSaga{inset:0;transform:none;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:var(--btm);pointer-events:none}
+ .azSaga button{pointer-events:auto}.azSaga header{position:absolute;top:10%;font-size:13px}
+ .azSaga h2{position:absolute;top:13%;font-size:min(11vw,6.2vh);margin:0}.azSaga h2 small{font-size:15px}
+ .azSaga p{margin:0 0 8px;font-size:14px}.azSaga .azRow,.azSteps,.azRules,.azFaces{width:min(92vw,435px)}
+ .azFaces .azEmblem{width:24px;height:24px}.azFaces button,.azSteps button{font-size:13px;padding:5px 0}
+ .azSteps{margin-top:7px}.azRules{margin-top:6px}.azLine{margin:6px 0 9px;font-size:14px}
+ .azSaga .azRow button{min-height:43px}.azSaga footer{margin-top:9px;font-size:12px}
+ .azFracture{font-size:12px;top:calc(var(--top) + 57px)}
+ .azImpact{left:68%;font-size:23px}.azCard h2{font-size:25px}
+}
+@media(max-width:580px){.azGems{grid-template-columns:1fr}.azCard .azRow{gap:5px}.azCard .azRow button{font-size:13px;padding:0 8px}}
+@media(max-height:700px) and (orientation:portrait){
+ .azSaga p,.azSaga header,.azSaga footer{display:none}.azSaga h2{font-size:32px}.azFaces button{flex-direction:row;gap:2px}.azFaces .azEmblem{width:17px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .azSaga{top:56%;left:var(--side);width:clamp(245px,37vw,318px)}.azSaga p,.azSaga header,.azSaga footer,.azFaces .azEmblem{display:none}
+ .azSaga h2{font-size:32px;line-height:1.1;margin:0 0 10px}.azSaga h2 small{font-size:13px}
+ .azSaga .azRow button{font-size:13px;min-height:36px}.azSteps,.azRules{margin-top:6px}.azSteps,.azFaces{gap:3px}
+ .azSteps button,.azFaces button{font-size:12px;min-height:35px;padding:1px 0}.azSteps small{font-size:10px}
+ .azRules,.azLine{font-size:12px}.azLine{margin:3px 0 5px}.azLine svg{width:20px;height:20px}
+ .azFracture{font-size:11px;top:calc(var(--top) + 40px)}.azImpact{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.azImpact{margin-top:0!important}}

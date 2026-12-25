@@ -1,0 +1,36 @@
+.mirror .silkRow.cuts{border-bottom:1px solid #ddb67a52;padding-bottom:12px}
+.mirror .silk .cuts .silkPick{grid-template-rows:6px auto;gap:3px;min-height:52px;align-content:center;white-space:nowrap;font:600 15px var(--serif)}
+.mirror .cuts .silkPick::before{content:'';width:24px;height:5px;border-radius:100% 0 100% 0;transform:rotate(-8deg);background:linear-gradient(90deg,#b78547 0 16%,var(--satin) 17% 78%,#b78547 79%)}
+.mirror [data-a="pdress/sail"]{--satin:#325f6b}
+.mirror [data-a="pdress/han"]{--satin:#f4f9df}
+.mirror [data-a="pdress/tang"]{--satin:#ab3e2c}
+.mirror [data-a="pdress/rose"]{--satin:#ed9772}
+.mirror .silk .mantle{gap:8px}
+.mirror .silk .mantle .silkHat{border-radius:7px;min-height:33px;padding-inline:8px}
+#ocean .mirror .mantle .colorRack{display:flex;flex-wrap:nowrap;overflow:auto;min-width:0;touch-action:pan-x;scrollbar-width:thin}
+#ocean .mirror .mantle .colorRack button{width:34px}
+#ocean .mirror .mantle .colorRack button:before{width:22px;height:22px}
+@media(max-height:735px),(max-width:729px){
+ .mirror .silk .cuts .silkPick{min-height:39px;gap:2px;font-size:14px}
+ .mirror .silkRow.cuts{padding-bottom:3px}
+ .mirror .silk .mantle .silkHat{padding:4px 6px;font-size:13px}
+ .mirror .silk .mantle{gap:5px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .mirror .silkRow.cuts{padding-bottom:0;border:0}
+ .mirror .silk .cuts .silkPick{display:flex;justify-content:center;min-height:32px}
+ .mirror .silk .cuts .silkPick::before{display:none}
+ .mirror .silk .mantle .silkHat{min-height:31px}
+ #ocean .mirror .mantle .colorRack button{height:33px}
+}
+@media(max-height:376px) and (orientation:landscape){
+ .mirror .silk .silkRow .silkPick{min-height:32px}
+ #ocean .mirror .silk{top:57%;padding:9px;gap:4px}
+}
+@media(max-width:335px){
+ #ocean .mirror .silk{padding-inline:9px}
+ .mirror .silk .silkRow{gap:6px}
+ .mirror .silk .mantle{gap:4px}
+ .mirror .silk .cuts button{font-size:13px}
+ .mirror .silkRow.mantle label{font-size:13px}
+}

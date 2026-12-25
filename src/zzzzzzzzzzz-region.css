@@ -1,0 +1,41 @@
+.mr-work .mr-content{scroll-padding-top:43px}
+.mr-work .mr-packs.rf-tabs{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 10px;position:sticky;top:-3px;background:#fcf1dd;z-index:3}
+.mr-work .rf-tabs button{min-width:0;letter-spacing:.06em}
+.mr-work .rf-tabs button:nth-child(-n+2){border-color:#99713d85}
+.mr-work .rf-memo{margin:0 0 10px;color:#684c30;font:500 clamp(13px,1vw,16px)/1.55 var(--serif);text-align:center;white-space:normal}
+.mr-work .mr-content .mr-grid:is(.mr-pack-4,.mr-pack-5){grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(93px,1fr));gap:9px}
+.mr-work .rf.inscription{position:absolute;top:18%;right:7%;display:flex;flex-direction:row-reverse;gap:10px;align-items:flex-start;color:#ffedc8;pointer-events:none;z-index:1;text-shadow:0 2px 7px #032b39}
+.mr-work .rf.inscription span,.mr-work .rf.inscription b{writing-mode:vertical-rl;font:500 14px var(--serif);letter-spacing:.22em}
+.mr-work .rf.inscription span{padding:8px 4px;border-top:1px solid;border-bottom:1px solid}
+.mr-work .rf.inscription b{font:500 clamp(24px,2.6vw,41px) var(--serif);padding-top:23px;letter-spacing:.22em}
+.mr-work .mr-thumb[data-mr^='region/'] span{display:flex;align-items:center;justify-content:center;padding:18px 6px 6px;gap:9px;font-size:clamp(14px,1.24vw,19px);letter-spacing:.09em}
+.mr-work .mr-thumb[data-mr^='region/'] small{font-size:.8em;font-family:var(--sans);font-weight:500;letter-spacing:.13em;color:#ffe9a7;padding-right:8px;border-right:1px solid #ffedc277}
+@media(max-width:900px),(max-height:680px){
+ .mr-work .rf.inscription{right:4%;gap:4px}
+ .mr-work .rf.inscription span{font-size:12px}
+ .mr-work .rf-memo{font-size:12px;margin-bottom:6px}
+ .mr-work .mr-packs.rf-tabs{margin-bottom:6px}
+ .mr-work .mr-content .mr-grid:is(.mr-pack-4,.mr-pack-5){grid-template-rows:repeat(4,minmax(91px,1fr));gap:8px}
+}
+@media(min-width:721px) and (min-height:521px) and (min-aspect-ratio:10/11){
+ .mr-work .mr-thumb[data-mr^='region/'] span{width:max-content;height:100%;display:flex;flex-direction:column;gap:5px;padding:8px clamp(16px,1.7vw,30px) 8px 11px;font-size:clamp(14px,1.11vw,18px);background:linear-gradient(90deg,#102b33d9 40%,#152f3894 72%,transparent);font-family:var(--serif);letter-spacing:.03em}
+ .mr-work .mr-thumb[data-mr^='region/'] small{font:500 clamp(12px,.96vw,15px) var(--serif);letter-spacing:.13em;padding:4px 0;border-right:none;border-bottom:1px solid #ffe8ac94}
+ .mr-work .mr-thumb[data-mr^='region/'] img{object-position:center 52%;transform:translateX(6%) scale(1.11)}
+}
+@media(max-width:720px),(max-height:520px),(max-aspect-ratio:10/11){
+ .mr-work .mr-content .mr-grid:is(.mr-pack-4,.mr-pack-5){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(92px,1fr));gap:7px}
+ .mr-work .mr-thumb[data-mr^='region/'] span{font-size:13px;gap:3px;letter-spacing:0;padding:12px 1px 6px}
+ .mr-work .mr-thumb[data-mr^='region/'] small{font-size:11px;letter-spacing:0;padding-right:3px}
+ .mr-work .mr-thumb[data-mr^='region/'] svg{width:17px;height:17px;padding:1px;right:3px;top:3px}
+}
+@media(max-width:370px),(max-height:470px){
+ .mr-work .rf-memo{display:none}
+ .mr-work .rf.inscription{right:3%}
+ .mr-work .rf.inscription span{display:none}
+ .mr-work .rf.inscription b{font-size:18px}
+ .mr-work .mr-content .mr-grid:is(.mr-pack-4,.mr-pack-5){grid-template-rows:repeat(2,minmax(81px,1fr))}
+}
+@media(min-width:600px) and (max-aspect-ratio:10/11){
+ .mr-work .mr-thumb[data-mr^='region/'] span{font-size:16px}
+ .mr-work .mr-thumb[data-mr^='region/'] small{font-size:13px}
+}

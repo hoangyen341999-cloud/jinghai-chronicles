@@ -1,0 +1,12 @@
+node_modules/
+tmp/
+.DS_Store
+dist/*
+gallery/*.mp4
+gallery/*.zip
+*.行囊.json
+*行囊*.json
+.env
+.env.*
+*.pem
+*.key

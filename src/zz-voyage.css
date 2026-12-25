@@ -1,0 +1,130 @@
+/* The companion view uses the same sea, glass and gilt as the main HUD. */
+#ocean .alongside{background:linear-gradient(158deg,#a93924,#772e24);outline-color:#f8cb88aa;color:#fff6d1;font-size:16px;letter-spacing:.08em}
+#ocean .crossGate{padding:0 26px;min-height:48px;letter-spacing:.12em;font-size:17px;flex-direction:row-reverse}
+#ocean .crossGate svg{width:20px;color:#9f4e26}
+#ocean #courthud .wh-round,#ocean #stepbar .wh-round{outline:none;box-shadow:inset 0 0 0 1.3px #f5d59999,0 3px 10px #112e4140}
+#ocean #stepbar [data-a=fly]{outline:1px solid #d7ffe657;outline-offset:-5px;background:linear-gradient(155deg,#20898a,#063d53);color:#ffdf96}
+#ocean #stepbar [data-a=fly].lifting,#stick.sprint i{box-shadow:inset 0 0 0 2px #fff8de,0 0 25px #ffdb72;background:#e6ad65}
+#stick.sprint{border-color:#ffdc80;background:#2a4e5f7d}
+#ocean .guidepost{background:#092a39c4;box-shadow:0 2px 5px #06152230,inset 0 0 0 1px #ffefc378}
+#ocean .guidepost b{background:none}
+#ocean .guidepost:after{width:5px;height:5px;bottom:-6px}
+#ocean .guidepost:hover{background:#14333f}
+#ocean .mirror{position:absolute;inset:0;--ivory:#fffbeb;color:#fffbeb;pointer-events:none;background:linear-gradient(180deg,#10335132,transparent 16%,transparent 82%,#05264057)}
+.mirror header,.mirror header>div,.mirrorTabs,.mirror footer>div,.silkHeading,.silkRow,.silkRow>div{display:flex;align-items:center;gap:9px}
+.mirror header{position:absolute;top:var(--top);left:var(--side);right:var(--side);justify-content:space-between}
+.mirror header .mirrorTabs,.mirror .silk{background:linear-gradient(133deg,#143d50ee,#0a3543f2);border:1px solid #ffe3a8ac;box-shadow:0 10px 30px #06233838;backdrop-filter:blur(14px)}
+.mirror header .mirrorTabs{gap:2px;padding:4px;border-radius:40px;position:absolute;left:50%;transform:translateX(-50%)}
+.mirror .silkTab{border-radius:25px;padding:0 21px;min-height:40px;font:600 16px var(--serif);letter-spacing:.08em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mirror .silkTab svg{width:19px}
+.mirror [aria-pressed=true]:not([data-a^="pcolor/"]){background:linear-gradient(130deg,#fff5d4,#ffcc84);color:#143a45;box-shadow:0 1px 5px #07283833}
+.mirror .silk{position:absolute;top:50%;right:max(var(--side),3.2vw);transform:translateY(-50%);width:clamp(310px,26vw,364px);border-radius:21px;pointer-events:auto;padding:21px;display:grid;gap:17px}
+.mirror .silkHeading{font:600 22px/1.4 var(--serif);color:#ffe2a1;letter-spacing:.1em}
+.silkHeading svg{width:25px}
+.silkHeading i{height:1px;flex:1;background:linear-gradient(90deg,#eed7a94a,#eed7a98f,#eed7a94a)}
+.mirror .silkHat{font:500 14px var(--sans);color:#ffedbf;letter-spacing:.04em;border:1px solid #ffdfa56b;border-radius:24px;padding:6px 11px}
+.mirror .silkRow{gap:13px}
+.mirror .silkRow label{color:#f4dca7;font:500 15px var(--serif);letter-spacing:.12em}
+.mirror .silkRow>div{gap:4px;flex:1}
+.mirror .silkPick{font:500 14px var(--sans);display:grid;place-items:center;min-height:39px;flex:1;background:#d9f2ff13;border-radius:10px}
+.mirror .silkPick:hover,.mirror .silkTab:hover,.mirror .silkHat:hover{background-color:#ffffff26}
+.mirror .silkRow .colorRack{flex-wrap:wrap;gap:0}
+.mirror .colorRack button{position:relative;border-radius:50%;width:39px;height:39px;flex:none;background:none}
+.mirror .colorRack button:before{content:"";width:25px;height:25px;border-radius:50%;background:var(--thread);box-shadow:inset 0 0 0 1px #ffefbd65,inset 0 1px 5px #ffe69822}
+.mirror .colorRack [aria-pressed=true]:before{box-shadow:0 0 0 2px #193849,0 0 0 4px #ffdf99}
+.mirror .colorRack [aria-pressed=true]:after{content:"";position:absolute;border:solid white;border-width:0 2px 2px 0;width:5px;height:10px;transform:translateY(-1px) rotate(45deg);filter:drop-shadow(0 1px 2px #153441)}
+.mirror footer{position:absolute;bottom:var(--btm);left:50%;transform:translateX(-50%);text-align:center}
+.mirror:has(.silk) footer{left:calc(50% - min(170px,21vw))}
+.mirror footer>div{justify-content:center}
+.mirror footer small{display:block;margin-top:7px;text-shadow:0 1px 3px #07273f;font:500 13px/1.5 var(--sans);white-space:nowrap;letter-spacing:.05em}
+@media(max-width:970px){
+ .mirror .silkTab{font-size:15px;padding:0 14px}
+ #ocean .mirror header [data-a=psnap] span{display:none}
+ #ocean .mirror header [data-a=psnap]{padding:0;width:44px}
+ .mirror .silk{right:var(--side);padding:15px}
+}
+@media(max-width:729px) and (orientation:portrait){
+ .mirror header .mirrorTabs{top:56px}
+ .mirror header>div{gap:7px}
+ .mirror .silkTab{font-size:15px;padding:0 clamp(12px,4vw,24px)}
+ .mirror .silkTab svg{display:none!important}
+ .mirror .silk{top:auto;bottom:calc(var(--btm) + 54px);left:50%;width:min(94vw,418px);transform:translateX(-50%);gap:6px;padding:11px 15px;border-radius:17px}
+ .mirror .silkHeading{font-size:17px}
+ .mirror .silkHeading svg{width:19px}
+ .mirror .silkHat{padding:6px 11px}
+ .mirror .silkRow label{font-size:14px}
+ .mirror .silkRow .colorRack{flex-wrap:nowrap;overflow:auto;min-width:0;touch-action:pan-x;pointer-events:auto;scrollbar-width:none}
+ .mirror:has(.silk) footer{left:50%}
+ .mirror:has(.silk) footer small{display:none}
+ #ocean .mirror footer .pearl:not(.wh-round){padding:0 14px;font-size:14px}
+ #ocean .alongside{padding:0 13px;gap:4px;font-size:15px}
+ #ocean .alongside svg{display:none}
+}
+@media(max-width:379px){
+ #ocean .alongside{padding:0 10px;letter-spacing:0}
+ #courthud>div{gap:4px}
+ #ocean .fate b{width:28px;height:28px}
+ #ocean .fate{padding-right:9px;gap:5px}
+ #ocean .mirror footer .pearl:not(.wh-round){padding:0 11px;gap:5px}
+ .mirror footer>div{gap:5px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .mirror .silk{top:55%;padding:11px 14px;width:min(45vw,310px);gap:5px}
+ .mirror .silkHeading{font-size:17px}
+ .mirror .silkTab{font-size:15px;min-height:35px;padding:0 13px}
+ .mirror .silkTab svg{display:none!important}
+ .mirror footer small{display:none}
+ .mirror footer>div{gap:5px}
+ #ocean .mirror footer .pearl:not(.wh-round){font-size:14px;padding:0 11px}
+ .mirror .silkRow .colorRack{flex-wrap:nowrap;overflow:auto;min-width:0;touch-action:pan-x;pointer-events:auto;scrollbar-width:none}
+ .mirror .silkRow{gap:7px}
+ .mirror .silkPick{min-height:35px}
+}
+@media(max-width:680px) and (orientation:landscape){
+ .mirror .silkTab{padding:0 9px}
+ #ocean .mirror header [data-a=resume]{font-size:0;gap:0;padding:0;width:44px}
+ .mirror .silkPick{font-size:13px}
+ .mirror .silk{padding:9px 12px}
+}
+@media(max-width:377px){
+ .mirror:has([data-a=pisle]) footer>div{gap:4px}
+ #ocean .mirror:has([data-a=pisle]) footer .pearl:not(.wh-round){padding:0 10px;font-size:13px}
+ #ocean .mirror:has([data-a=pisle]) footer button svg{width:16px}
+ #ocean .mirror:has([data-a=pisle]) footer button[data-a=pnear] svg{display:none}
+}
+@media(max-width:729px) and (max-height:735px) and (orientation:portrait){
+ .mirror header .mirrorTabs{top:48px;padding:3px}
+ .mirror .silkTab{min-height:33px}
+ .mirror .silk{padding:8px 13px;gap:3px;bottom:calc(var(--btm) + 48px)}
+ .mirror .silkHeading{font-size:15px}
+ .mirror .silkRow .silkPick{min-height:32px}
+ .mirror .silkRow .colorRack button{height:34px}
+ .mirror .silkHat{padding:5px 11px;font-size:13px}
+ #ocean .mirror footer .pearl{min-height:40px}
+}
+@media(min-width:730px) and (max-width:850px) and (orientation:portrait){
+ .mirror .silk{width:295px}
+ .mirror .silkRow{gap:7px}
+ .mirror:has(.silk) footer{left:calc(50% - 156px)}
+}
+
+#ocean .dyesample canvas{width:min(88%,280px);height:auto;aspect-ratio:1/1;justify-self:center;clip-path:polygon(28% 0,72% 0,82% 12%,99% 93%,88% 98%,76% 95%,62% 99%,49% 96%,36% 99%,21% 96%,8% 99%,1% 94%,18% 12%)}
+@media(max-width:740px){#ocean .dyesample canvas{max-width:154px}}
+.mirror .silkHeading .gearPlace,.mirror .useGear{display:flex;align-items:center;gap:8px}
+.mirror .silkHeading .useGear{font:600 17px var(--serif);color:#ffe6a6;letter-spacing:.05em;min-height:36px;border-radius:6px}
+.mirror .useGear:after{content:"↗";font:400 14px var(--sans)}
+.mirror .useGear:hover{color:#fff9e5}
+.mirror .colorRack{position:relative}
+@media(min-width:730px) and (min-height:561px){
+ .mirror .silkRow>.colorRack{max-height:120px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#f4ce8288 transparent;touch-action:pan-y}
+}
+@media(max-height:560px),(max-width:729px){
+ .mirror .silkHeading .useGear{font-size:15px;min-height:30px;gap:6px}
+ .mirror .useGear svg{width:19px}
+ .mirror .silkHeading{gap:7px}
+}
+@media(max-width:605px) and (orientation:landscape){
+ .mirror .silkHeading .useGear{font-size:14px;gap:3px}
+ .mirror .silkHat{font-size:13px;padding:5px 9px}
+ .mirror .useGear:after{display:none}
+}

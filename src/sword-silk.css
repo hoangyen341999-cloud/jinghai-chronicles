@@ -1,0 +1,103 @@
+.silkRow{display:flex;align-items:stretch;gap:5px}
+#ocean .silkRow .ramble{flex:1}
+#ocean .silkQuick{width:65px;display:grid;align-content:center;justify-items:center;gap:4px;border-radius:11px;background:linear-gradient(140deg,#236375,#174a60);border:1px solid #b9eaed4d;font:600 14px var(--sans);color:#d3fff8}
+#ocean .silkQuick svg{width:20px;height:20px;color:#ffda8f}
+#ocean .silkQuick:hover{border-color:#ffda8f}
+#ocean .sheet-in.silk{width:min(94vw,690px);background:radial-gradient(ellipse at 65% 4%,#164351,transparent 65%),linear-gradient(132deg,#0b2e42fa,#052432fc)}
+#ocean .silk .sheet-scroll{padding:15px 24px 20px}
+#ocean .silk>header{margin:0 24px;padding:12px 0 10px}
+#ocean .silk .silkVista{height:clamp(145px,26vh,219px);position:relative;isolation:isolate;overflow:hidden;border:1px solid #89bfce53;border-radius:14px;background-size:cover;background-position:center 49%;box-shadow:inset 0 4px 50px #02163755}
+.silkVista canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.silkVista>div{position:absolute;top:13px;left:17px;display:flex;align-items:center;gap:14px;pointer-events:none;text-shadow:0 1px 5px #021234}
+#ocean .silkVista b{font:700 24px var(--serif);color:#ffe8af;letter-spacing:.18em}
+.silkVista span{font-size:14px;font-weight:600;color:#e2f7ff}
+.silkVista [data-switch]{position:absolute;top:8px;right:12px;display:flex;align-items:center;gap:8px;border-radius:30px;font-size:13px;color:#f2ffff;min-height:37px;padding:4px 9px;background:#061e33b0;border:1px solid #eaffff36}
+.silkVista [data-switch] i{display:block;width:32px;height:18px;border-radius:18px;padding:2px;background:#59697a}
+.silkVista [data-switch] i:before{content:'';display:block;width:14px;height:14px;border-radius:50%;background:#fff}
+.silkVista [aria-checked=true] i{background:#208c87}
+.silkVista [aria-checked=true] i:before{margin-left:14px;background:#c4fff5}
+.silkStyles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.silkStyles button{min-width:0;display:grid;justify-items:center;place-content:center;gap:3px;padding:6px 0 8px;font:600 16px var(--serif);color:#dbeff2;border-radius:11px;background:#386d8a2b;border:1px solid #a4c8d42a}
+.silkStyles button svg{width:53px;height:27px;color:#98cfdc}
+.silkStyles [aria-pressed=true]{background:linear-gradient(#ffdf7e16,#f1c45420);border-color:#ffd78a;color:#ffe4ac}
+.silkStyles [aria-pressed=true] svg{color:var(--silk);filter:drop-shadow(0 0 5px var(--silk))}
+.silkColors,.silkSlider,.silkFooter,.silkFooter>div,.silkFooter [data-default]{display:flex;align-items:center}
+.silkColors{justify-content:space-between;margin:13px 0;gap:4px}
+.silkColors strong,.silkSlider span{font:600 15px var(--sans);letter-spacing:.05em}
+.silkColors button,.silkColors label{position:relative;min-width:0;height:42px;display:grid;place-items:center;flex:1;border-radius:8px;}
+.silkColors button:before,.silkColors label:before{border-radius:50%;display:block;content:'';width:27px;height:27px;background:radial-gradient(ellipse at 40% 10%,#fff5,transparent 56%),var(--tone);box-shadow:0 0 9px #001934}
+.silkColors [aria-pressed=true]:before{outline:2px solid #ffdc91;outline-offset:3px}
+.silkColors label{cursor:pointer;--tone:conic-gradient(#ea6665,#ffd664,#74f9c1,#69ceff,#c88bff,#ea6665)}
+.silkColors label svg{position:absolute;color:#062c40;width:18px;height:18px;pointer-events:none}
+.silkColors label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.silkColors label:focus-within{outline:2px solid #ffdc91}
+.silkSliders{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.silkSlider{min-width:0;gap:10px}
+.silkSlider input{flex:1;min-width:0;width:100%;accent-color:#76e8e5;margin:0;height:32px;cursor:pointer;touch-action:none}
+.silkSlider output{flex:none;min-width:52px;text-align:right;font:650 14px var(--sans);color:#ffdf98}
+.silkFooter{justify-content:space-between;border-top:1px solid #cbeaf02d;padding-top:13px;margin-top:14px;gap:5px}
+#ocean .silkFooter small{color:#c6dedc;font-size:13px}
+.silkFooter>div{gap:14px}
+.silkFooter [data-default]{white-space:nowrap;gap:6px;padding:0 4px;min-height:40px;font-size:14px;color:#def2ef}
+.silkFooter [data-default] svg{width:19px}
+@media(max-width:730px){
+ #ocean .silkQuick{width:48px}
+ #ocean .silkRow .ramble{gap:6px;letter-spacing:0}
+ #ocean .silkRow .ramble svg{display:none}
+ #ocean #wayfinding:has([data-a=silk]) .airstrip div{gap:6px}
+ #ocean #wayfinding:has([data-a=silk]) .airstrip button{padding:0 12px;font-size:14px;gap:4px;letter-spacing:0;min-height:41px}
+ #ocean #wayfinding:has([data-a=silk]) .airstrip svg{width:17px;height:17px}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #ocean #pilot.inAir #wayfinding:has([data-a=silk]){top:calc(var(--top) + 114px);bottom:auto}
+}
+@media(max-width:600px){
+ #ocean .silk>header{margin:0 13px;padding:9px 0}
+ #ocean .silk .sheet-scroll{padding:10px 12px 15px}
+ #ocean .silk .silkVista{height:clamp(136px,21vh,169px)}
+ .silkVista>div{left:12px;top:12px}
+ #ocean .silkVista b{font-size:19px}
+ .silkVista span{position:absolute;top:clamp(92px,calc(21vh - 45px),125px);font-size:13px;white-space:nowrap}
+ .silkVista [data-switch]{font-size:12px;right:6px;top:5px}
+ .silkStyles{gap:4px;margin-top:8px}
+ .silkStyles button{font-size:14px;gap:1px}
+ .silkStyles button svg{width:42px;height:24px}
+ .silkColors{gap:2px;margin:6px 0}
+ .silkColors button:before,.silkColors label:before{width:23px;height:23px}
+ .silkColors strong{display:none}
+ .silkSliders{grid-template-columns:1fr;gap:3px}
+ .silkSlider input{height:36px}
+ .silkFooter{margin-top:9px;padding-top:8px;flex-direction:column;gap:8px}
+ .silkFooter>div{justify-content:space-between;width:100%}
+ #ocean .silkFooter small{font-size:12px}
+}
+@media(max-width:510px){
+ .silkRow{flex-direction:column;gap:2px}
+ #ocean .silkRow .ramble{min-height:0;padding:7px 9px;gap:1px}
+ #ocean .silkRow .ramble small{margin-top:0}
+ #ocean .silkQuick{width:100%;min-height:37px;display:flex;align-items:center;justify-content:center;gap:5px}
+}
+@media(max-width:380px){
+ #ocean #wayfinding:has([data-a=silk]) .airstrip svg{display:none}
+ #ocean #wayfinding:has([data-a=silk]) .airstrip button{padding:0 13px}
+ #ocean .silkRow .ramble small{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #ocean .silk>header{padding:4px 0;margin:0 13px}
+ #ocean .silk>header h2{font-size:19px}
+ #ocean .silk .sheet-scroll{padding:8px 11px 12px}
+ #ocean .silk .silkVista{height:108px}
+ .silkVista>div{top:7px}
+ .silkVista span{position:static;font-size:12px}
+ .silkVista [data-switch]{top:3px;right:8px;min-height:31px}
+ #ocean .silkVista b{font-size:17px}
+ .silkStyles{margin-top:6px;gap:5px}
+ .silkStyles button{display:flex;align-items:center;gap:5px;padding:3px 0;font-size:14px}
+ .silkStyles button svg{width:35px;height:24px}
+ .silkColors{margin:3px 0}
+ .silkSliders{grid-template-columns:1fr 1fr;gap:22px}
+ .silkSlider input{height:29px}
+ .silkFooter{flex-direction:row;margin-top:4px;padding-top:6px}
+ .silkFooter>div{width:auto}
+ #ocean #wayfinding:has([data-a=silk]) .airstrip button{min-height:36px;padding:0 10px}
+}

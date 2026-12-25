@@ -1,0 +1,118 @@
+.azCave,.azCave canvas,.azPanel,.azShade,.azCave:before,.azCave:after{position:absolute;inset:0;width:100%;height:100%}
+.azCave{pointer-events:auto;touch-action:none;outline:none;color:#fff4d8;isolation:isolate;background:#140f21;overflow:hidden}
+.azCave:before,.azCave:after{content:"";pointer-events:none;z-index:1}
+.azCave:before{background:radial-gradient(ellipse at 50% 49%,transparent 39%,#1608207d 93%),linear-gradient(#130c22c2,transparent 17%,transparent 78%,#0c0817b3)}
+.azCave:after{background:radial-gradient(ellipse at center,transparent 56%,#c12200);opacity:var(--hurt,0)}
+.azCave[data-scene=menu]:before{background:linear-gradient(91deg,#120a1bf5,#140b1ec4 19%,transparent 50%),radial-gradient(ellipse at 58% 50%,transparent 41%,#10081875 93%)}
+.azPanel{z-index:2;text-shadow:0 1px 5px #100720;line-height:1.45}
+.azCave button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:43px;padding:0 16px;border-radius:5px;border:1px solid #f1c78b7a;background:#211421d1;color:#ffedcd;touch-action:none;font-weight:600}
+.azCave button:hover{border-color:#ffe09b;background:#48262d}
+.azCave button:active{translate:0 1px}
+.azCave svg{width:1.27em;height:1.27em}
+.azCave .azPrimary{background:linear-gradient(124deg,#ffefc1,#f5bd6a);color:#49201e;border:1px solid #fff8cf;box-shadow:inset 0 0 0 3px #ffe790,inset 0 0 0 4px #b97634c9,0 5px 24px #fb75252e;min-width:148px;font:900 18px var(--serif);letter-spacing:.13em;min-height:48px}
+.azCave .azTools{position:absolute;left:var(--side);right:var(--side);top:var(--top);display:flex;justify-content:space-between}
+.azTools button,.azCave .azPause{border-radius:90px;font-size:14px}
+.azIntro{position:absolute;left:6.2%;top:51%;transform:translateY(-50%);line-height:1.7}
+.azSign{font:600 16px var(--serif);letter-spacing:.26em;color:#ffd69c;display:flex;align-items:center}
+.azSign span{display:inline-block;width:60px;height:1px;background:#ffe0a9ad}
+.azName{font:700 clamp(56px,min(7.2vw,10.6vh),132px)/1.4 "Kaiti SC","STKaiti",var(--serif);letter-spacing:.065em;margin-left:-.055em;color:#ffefc7;text-shadow:0 4px 14px #a0391b}
+.azIntro p{margin:2px 0 3.6vh;font:600 clamp(15px,1.38vw,22px)/1.88 var(--serif);color:#fff3db}
+.azIntro small{margin:8px 0 16px;display:block;color:#ffddb6;font-size:14px}
+.azChoices,.azRow{display:flex;align-items:center;gap:10px}
+.azChoices{gap:0}
+.azCave .azChoices button{border-radius:0;min-width:80px;min-height:38px}
+.azCave .azChoices button+button{border-left:none}
+.azCave .azChoices .isOn{background:#993f28;border-color:#ffcb85;color:#fff4ce;box-shadow:inset 0 -2px #ebaf62}
+.azIntro .azRow button{min-height:50px}
+.azRank{margin-top:16px;font-size:14px;color:#ffcf89;letter-spacing:.04em}
+.azShade{display:grid;place-items:center;background:#0903126e;padding:12px}
+.azCard{width:min(450px,96vw);max-height:95vh;overflow:auto;background:linear-gradient(137deg,#2a1d28f8,#160e20f8);border:1px solid #efc28d8c;border-radius:12px;box-shadow:0 10px 90px #0c031cd9;padding:clamp(18px,3vw,34px);touch-action:pan-y}
+.azCard h2{font:700 31px var(--serif);margin:6px 0 16px}
+.azCard small,.azCard dt{color:#ffcb76}
+.azCard dl{display:grid;grid-template-columns:max-content 1fr;gap:12px}
+.azCard dd{margin:0}
+.azCard .azRow{margin-top:23px;flex-wrap:wrap;gap:8px}
+.azCard .azRow button{padding:0 12px;min-width:64px}
+.azCave .azPause{position:absolute;top:var(--top);right:var(--side)}
+.azBoss,.azWarn,.azHint{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.azBoss{top:var(--top);width:min(37vw,570px);font:600 23px var(--serif);text-shadow:0 2px 7px #170b1c,0 0 3px #170b1c}
+.azBoss small{font:600 14px var(--sans);margin-left:8px;color:#ffddac}
+.azBoss>div,.azVitals>div{height:10px;padding:1px;border:1px solid #ffe7a5a6;background:#180e1d;box-shadow:0 1px 8px #0e0215a1}
+.azBoss>div{margin-top:6px;position:relative}
+.azBoss>div:before,.azBoss>div:after{position:absolute;content:"";background:#ffcf79;width:7px;height:7px;top:0;transform:rotate(45deg);left:-4px}
+.azBoss>div:after{left:auto;right:-4px}
+.azBoss i,.azVitals i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,#d33525,#ffad57)}
+.azVitals{position:absolute;top:var(--top);left:var(--side);width:min(23vw,250px);font-size:15px}
+.azVitals b{float:right;color:#c9ffed}
+.azVitals>div{margin-top:5px}
+.azVitals>div:first-of-type i{background:linear-gradient(90deg,#338e9b,#92ffe9)}
+.azVitals>div:last-of-type{border:0;height:5px}
+.azVitals>div:last-of-type i{background:#ffdc8e}
+.azWarn{bottom:calc(var(--btm) + 36px);padding:7px 22px;font:700 19px var(--serif);background:linear-gradient(90deg,transparent,#47141bdd 15%,#47141bdd 85%,transparent)}
+.azWarn:empty,.azHint:empty{display:none}
+.azWarn:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#ffce67;transform:scaleX(var(--cast));box-shadow:0 0 8px #ff8955}
+.azHint{bottom:var(--btm);font-weight:600;background:#130c1cba;padding:4px 12px;border-radius:22px}
+.azSkills,.azStick,.azKeys{position:absolute;bottom:var(--btm)}
+.azKeys{left:var(--side);font-size:14px}
+.azKeys b{letter-spacing:.1em;font-weight:600;color:#ffe5aa}
+.azStick{display:none;left:var(--side);width:114px;height:114px;border:2px solid #ffe2ad96;border-radius:50%;background:#291423b8;align-items:center;justify-content:center}
+.azStick i{background:#ffe6b8b3;border:2px solid #fff4d7;width:43%;height:43%;border-radius:50%}
+.azSkills{right:var(--side);display:flex;align-items:end;gap:9px;--d:clamp(64px,5.68vw,84px)}
+.azSkills .azSkill{width:var(--d);height:var(--d);border-radius:100%;flex-direction:column;gap:0;background:radial-gradient(#472129,#1c101f);border:1px solid #ffd09e;font-size:14px;white-space:nowrap;line-height:1.21;box-shadow:0 0 0 3px #241122cc,0 0 0 4px #e49a6259}
+.azSkill svg{height:1.68em;width:1.68em;color:#ffe3a4}
+.azSkill kbd{font:600 12px var(--sans);color:#ffe3a4}
+.azSkills .azattack{width:calc(var(--d)*1.22);height:calc(var(--d)*1.22);font-size:16px;background:radial-gradient(#a55134,#581d21);border-color:#fffac9}
+.azSkills .azspecial{background:radial-gradient(#408c95,#193543);box-shadow:0 0 16px #8decff}
+.azSkills .isOff{box-shadow:none;border-color:#bcbbc66b;color:#d7dbe9;background:#191223db}
+.azSkill.isOff svg{color:#b4b5c4}
+@media(pointer:coarse){
+ .azStick{display:flex}.azKeys,.azSkill kbd{display:none}
+}
+@media(max-width:930px){
+ .azSkills{--d:59px}
+ .azVitals{font-size:13px}
+ .azIntro{left:4.8%}
+ .azStick{width:99px;height:99px}
+}
+@media(max-aspect-ratio:1/1){
+ .azCave[data-scene=menu]:before{background:linear-gradient(#170f20b3,transparent 28%,transparent 57%,#160b19ef 79%)}
+ .azIntro{inset:0;transform:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:var(--btm);pointer-events:none}
+ .azIntro button{pointer-events:auto}
+ .azIntro .azName{position:absolute;top:11%;font-size:min(8.4vh,16vw)}
+ .azIntro .azSign{display:none}
+ .azIntro p{font-size:14px;margin:0 0 10px;text-align:center;line-height:1.5}
+ .azIntro small{margin:4px 0 8px}
+ .azRank{margin-top:6px;font-size:12px}
+ .azTools button{min-height:38px;padding:0 13px}
+ .azBoss{width:57vw;top:var(--top);font-size:20px}
+ .azVitals{top:calc(var(--top) + 49px);width:40vw}
+ .azCave .azPause{min-height:39px;padding:0 11px;font-size:13px}
+ .azSkills{display:grid;grid-template-columns:54px 66px;gap:6px;--d:53px}
+ .azSkills .azspecial{grid-row:1;grid-column:2}
+ .azSkills .azSkill{font-size:13px}
+ .azSkills .azattack{font-size:15px}
+ .azWarn{bottom:auto;top:calc(var(--top) + 93px);font-size:16px}
+ .azHint{bottom:auto;top:calc(var(--top) + 136px);font-size:13px}
+ .azStick{display:flex}
+ .azKeys,.azSkill kbd{display:none}
+ .azCard{font-size:14px}
+}
+@media(max-height:690px) and (orientation:portrait){
+ .azIntro p{display:none}
+}
+@media(max-height:570px) and (orientation:landscape){
+ .azIntro{top:55%;left:4%}
+ .azIntro .azSign,.azIntro p,.azKeys,.azSkill kbd{display:none}
+ .azName{font-size:48px}
+ .azIntro .azRow button{min-height:42px}
+ .azRank{font-size:12px;margin-top:7px}
+ .azIntro small{margin:6px 0}
+ .azTools button,.azCave .azPause{min-height:34px;font-size:13px}
+ .azSkills{--d:51px;gap:6px}
+ .azSkills .azSkill{font-size:13px}
+ .azStick{width:78px;height:78px}
+ .azWarn{bottom:var(--btm);font-size:15px}
+ .azHint{top:20%;bottom:auto;font-size:13px}
+ .azBoss{font-size:17px}
+ .azCard{font-size:14px}
+}

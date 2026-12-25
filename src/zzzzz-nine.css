@@ -1,0 +1,117 @@
+.nineWays{display:flex;gap:12px;margin:0 auto 16px;width:100%}
+#ocean .nineWays button{border:1px solid #e2bc7a77;border-radius:12px;min-height:63px;display:flex;align-items:center;gap:14px;text-align:left;justify-content:center;font:700 21px/1.28 var(--serif);letter-spacing:.09em;color:#ffe4aa;flex:1}
+#ocean .nineWays button:hover{box-shadow:inset 0 0 20px #f9d9903d;filter:brightness(1.26)}
+.nineWays button:before{content:"";width:36px;height:36px;position:absolute;border:1px solid #fcdc9380;transform:translateX(-79px) rotate(45deg);border-radius:7px}
+.nineWays button small{color:#eee8d8;font:400 13px/1.55 var(--sans);display:block;letter-spacing:.015em}
+.nineWays .skyLift{background:linear-gradient(115deg,#136b80aa,#102848cc),radial-gradient(circle at 10% 10%,#65efff,#001728)}
+.nineWays .pitLift{background:linear-gradient(115deg,#9d391677,#25131caa),radial-gradient(circle at 12% 88%,#ca6830,#280e1b)}
+.tiltControl{padding:4px 0 10px;border-bottom:1px solid #eac4874f}
+.tiltControl button[aria-pressed=true],.skyPoem button[aria-pressed=true]{background:#edd297!important;color:#172530!important}
+#sheet .vTools{flex-wrap:wrap;gap:7px}
+#sheet .vTools button{padding-inline:11px}
+#sheet .tripVerse{background:linear-gradient(145deg,#1d6c73,#104352);color:#ffedc4;border:1px solid #f1cc84}
+#sheet .verseFold nav{gap:4px;flex-wrap:wrap}
+#sheet .verseFold nav button{font-size:16px;padding-inline:7px}
+.skyPoem,.skyPoem>canvas,.skyFlare,.skyHud{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.skyPoem{background:#112034;color:#fff3d8;isolation:isolate;font:500 16px/1.5 var(--sans);pointer-events:auto;touch-action:none;user-select:none}
+.skyPoem canvas{outline:none;cursor:grab}
+.skyPoem canvas:active{cursor:grabbing}
+.skyFlare{background:radial-gradient(ellipse,#fff9e1,#b3e8fa);opacity:0;pointer-events:none}
+.skyHud{pointer-events:none;background:linear-gradient(#02152685,transparent 20%,transparent 61%,#001827df);transition:opacity .21s}
+.skyPoem.quiet .skyHud{opacity:0}
+#pilot .skyPoem.quiet *:not(canvas){pointer-events:none}
+.skyTop,.skyActions,.skyDock,.skyTime,.skyPicks,.skyTabs,.skyStory{display:flex;align-items:center;justify-content:center;gap:10px}
+.skyTop{position:absolute;left:var(--side);right:var(--side);top:var(--top);justify-content:space-between;align-items:flex-start}
+.skyBadge{font-size:15px;letter-spacing:.16em;text-align:center;text-shadow:0 2px 6px #000,0 1px 18px #061323;position:absolute;left:50%;transform:translateX(-50%);min-width:180px;max-width:54%;padding-top:7px}
+.skyBadge b{display:block;font:700 clamp(18px,1.8vw,26px)/1.7 var(--serif);letter-spacing:.15em}
+.skyBadge span{font-size:13px;letter-spacing:.21em}
+#ocean .skyPoem button{border:1px solid #d5e9d887;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:43px;padding:0 16px;box-shadow:0 4px 18px #0002;background:#082331bf;border-radius:28px;color:#fff5dc;pointer-events:auto;white-space:nowrap;font:600 15px/1.3 var(--sans)}
+#ocean .skyActions button:not(:first-child){width:44px;padding:0}
+#ocean .skyActions button:not(:first-child) span{display:none}
+#ocean .skyPoem button.skyPrime{background:#ffe3a7;color:#253038;border-color:#ffefcf}
+#ocean .skyPoem button:hover{filter:brightness(1.23);border-color:#ffdda0}
+.skyVerse{position:absolute;bottom:calc(15% + 44px);left:5%;right:5%;display:flex;align-items:center;justify-content:center;font:500 clamp(22px,2.25vw,37px)/1.6 var(--brush);text-shadow:0 1px 6px #102237,0 2px 12px #020b14;letter-spacing:.116em}
+.skyVerse span{display:inline-block;animation:verse-in .65s both}
+@keyframes verse-in{from{opacity:.2;transform:translateY(10px)}}
+.skyPoem[data-phase=up] .skyVerse{bottom:46%;font-size:32px;letter-spacing:.42em}
+.skyFoot{position:absolute;left:50%;width:min(1010px,94%);bottom:max(23px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;gap:14px}
+.skyTime{max-width:610px;width:96%;margin:auto}
+.skyTime input{appearance:none;pointer-events:auto;background:linear-gradient(90deg,#ffdb86 var(--pos),#fff5d949 var(--pos));height:4px;border-radius:3px;width:82%;margin:12px;cursor:pointer}
+.skyTime input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;transform:rotate(45deg);background:#ffdb86;border:2px solid #fff6cb;box-shadow:0 0 12px #c97729}
+.skyCount{min-width:50px;text-shadow:0 1px 3px #051422}
+.skyPoem[data-phase=atlas] .skyHud{background:linear-gradient(#00111d88,transparent 17%,transparent 42%,#0524359e 61%,#031626f7 100%)}
+.skyStory{justify-content:space-between;gap:20px;padding:0 7px;text-shadow:0 2px 5px #001422}
+.skyStory>div:first-child{flex:none}
+.skyStory small{letter-spacing:.24em;color:#ffdc9e}
+.skyStory h2{font:400 41px/1.16 var(--brush);letter-spacing:.13em;margin:4px 0 10px}
+.skyStory p{font:500 16px/1.5 var(--serif);margin:0}
+.skyPicks{display:flex;flex-wrap:wrap;max-width:555px;gap:8px;justify-content:flex-end}
+#ocean .skyPicks button{font:600 16px var(--serif);min-height:40px;padding:5px 14px;background:#041b2b99}
+.skyPick small{font:400 12px var(--sans);letter-spacing:0}
+.skyPick i{font:600 12px var(--serif);padding:2px;color:#ffd5a5;background:#aa3c16;border-radius:3px}
+.skyTabs{gap:5px;border-top:1px solid #c6d7d341;border-bottom:1px solid #c6d7d341;padding:9px 0}
+#ocean .skyTabs button{flex:1;background:none;padding:0 9px;border-color:transparent;box-shadow:none;border-radius:6px;font:600 17px var(--serif)}
+.skyTabs i{font:400 14px var(--serif);border:1px solid #fdcc826b;padding:3px;line-height:1;border-radius:50%}
+.skyTabs .lit i{background:#bb5434;color:#fff}
+.skyEarn{text-align:center;color:#ffda91;font:600 16px var(--serif);text-shadow:0 2px 6px #000}
+.skyEarn p{margin:9px 0 0;color:white}
+@media(max-width:890px){
+ .skyStory h2{font-size:29px}
+ .skyStory p,.skyPicks small{display:none}
+ .skyPicks{gap:5px}
+ #ocean .skyPicks button{font-size:14px;min-height:37px;padding:4px 11px}
+ #ocean .skyTabs button{font-size:15px;padding:0 2px;gap:4px}
+ .skyActions{gap:4px}
+ #ocean .skyActions button:first-child{width:43px;padding:0}
+ .skyActions button span{display:none}
+ .skyBadge{font-size:14px;max-width:42%}
+ .skyFoot{bottom:max(14px,env(safe-area-inset-bottom));gap:11px}
+}
+@media(max-width:650px){
+ #ocean .nineWays button{font-size:17px;letter-spacing:.04em;gap:6px}
+ .nineWays{gap:7px}
+ .nineWays button:before,.nineWays svg{display:none!important}
+ .nineWays button small{font-size:11px}
+ #ocean .skyTop>button{width:40px;padding:0}
+ #ocean .skyTop>button span{display:none}
+ #ocean .skyActions button,#ocean .skyActions button:first-child,#ocean .skyActions button:not(:first-child){min-height:38px;width:38px}
+ .skyBadge{top:43px;min-width:84%;font-size:15px;padding:4px}
+ .skyBadge b{line-height:1.33}
+ .skyBadge span{font-size:12px}
+ .skyDock{gap:5px}
+ .skyVerse{flex-direction:column;bottom:24%;font-size:clamp(18px,5.4vw,24px);line-height:1.65}
+ .skyVerse span{text-align:center}
+ #ocean .skyDock button{flex:1 0;min-width:0;padding:0 6px;font-size:14px;gap:4px}
+ #ocean .skyPoem[data-phase=travel] .skyDock button svg,#ocean .skyPoem[data-phase=end] .skyDock button svg{display:none}
+ .skyFoot{bottom:max(19px,env(safe-area-inset-bottom))}
+ .skyStory{display:block;padding:0}
+ .skyStory small{font-size:12px}
+ .skyStory h2{display:inline-block;margin:0 0 10px 12px}
+ .skyPicks{justify-content:flex-start;max-height:128px;overflow-y:auto;touch-action:pan-y;pointer-events:auto}
+ .skyTabs{gap:1px;padding:5px 0}
+ #ocean .skyTabs button{flex-direction:column;font-size:14px;gap:5px;min-width:0;padding:4px 2px}
+ .skyTabs i{font-size:12px}
+ #ocean .skyPoem[data-phase=atlas] .skyPrime{flex:1.8}
+ #ocean .skyPoem[data-phase=atlas] .skyPrime span{overflow:hidden;text-overflow:ellipsis}
+ .skyPoem[data-phase=atlas] .skyHud{background:linear-gradient(#00111d84,transparent 27%,transparent 44%,#052435b5 60%,#031626fc 100%)}
+}
+@media(max-height:525px){
+ .skyFoot{bottom:8px;gap:5px}
+ .skyStory{gap:10px}
+ .skyStory small,.skyBadge>span{display:none}
+ .skyStory h2{font-size:23px;margin:0}
+ .skyVerse{bottom:26%}
+ .skyTabs{padding:3px 0}
+ #ocean .skyTabs button{min-height:33px}
+ #ocean .skyPicks button{font-size:13px;padding:4px 7px;min-height:32px}
+ .skyBadge{top:0;min-width:0;max-width:45%;width:43%;padding:0;font-size:13px}
+ .skyBadge b{font-size:17px;letter-spacing:.03em}
+}
+@media(prefers-reduced-motion:reduce){.skyVerse span{animation:none}}
+.skyTime input{background-size:100% 4px;background-repeat:no-repeat;background-position:center}
+#ocean .skyTime input[type=range]{touch-action:none}
+#ocean .nineWays button:before{display:none}
+#ocean .nineWays button svg{width:35px;height:35px;color:#ffd892;padding:5px;border:1px solid #f3d589aa;border-radius:50%}
+.skyPick{max-width:100%}
+@media(max-width:400px){#ocean .skyTabs button{font-size:13px}#ocean .skyPicks button{font-size:13px}}
+

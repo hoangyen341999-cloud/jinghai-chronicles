@@ -1,0 +1,69 @@
+.echoSky{position:absolute;inset:0;color:#fff1cc;background:linear-gradient(#04183384,transparent 20%,transparent 51%,#0015304a 69%,#011224af);pointer-events:none}
+.echoSign{position:absolute;top:var(--top);left:var(--side);text-shadow:0 2px 7px #051527,0 1px 3px #06263b}
+.echoSign h2{margin:0;font:400 clamp(24px,3.8vw,50px)/1.1 var(--brush);letter-spacing:.08em}
+.echoSign b{display:inline-block;font:600 15px var(--serif);letter-spacing:.09em;padding-top:7px}
+.echoPage{position:absolute;pointer-events:auto;bottom:var(--btm);left:50%;transform:translateX(-50%);width:min(94%,900px);border-radius:17px;
+ border:1px solid #c4c8a89c;box-shadow:0 8px 30px #041b3499,inset 0 1px 16px #60deff18;
+ background:radial-gradient(ellipse at top,#175264e0,#081e33f2 75%);backdrop-filter:blur(13px);padding:clamp(12px,2.1vh,22px) clamp(13px,2.2vw,34px);touch-action:pan-y;max-height:79%;overflow:auto}
+.echoPage header,.echoPage header label,.echoPage header>div,.echoPage footer,.echoCaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.echoPage header>div{gap:4px}
+.echoPage label{min-width:0;max-width:100%}
+.echoPage select{width:min(38vw,360px);min-width:0;font:600 clamp(14px,1.5vw,19px) var(--serif);padding:6px;color:#ffedbb;background:transparent;border:0;border-bottom:1px solid #9bdcc650;cursor:pointer}
+.echoPage select option{background:#093449;color:#fff4cd}
+#ocean .echoPage header button{min-height:36px;padding:0 17px;box-shadow:none;background:none;outline:0;border:1px solid transparent}
+#ocean .echoPage header button[aria-pressed=true]{border-color:#ffde98b8;background:#daae5c2e;color:#ffda91}
+.echoBars{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,42px);margin:clamp(16px,2vh,28px) 0 27px}
+.echoPart{display:flex;align-items:center;gap:10px;--lamp:#ffd279;color:var(--lamp)}
+.echoPart+.echoPart{--lamp:#82f7e0}
+.echoPart b{writing-mode:vertical-rl;font:700 14px var(--serif);letter-spacing:.15em}
+.echoLines{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));flex:auto;height:clamp(94px,13vh,156px);background:repeating-linear-gradient(180deg,transparent 0,transparent calc(100% / 7 - 1px),#c4fffc29 calc(100% / 7 - 1px),#c4fffc29 calc(100% / 7));background-position-y:calc(100% / 14)}
+.echoLines>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.62;pointer-events:none}
+.echoNote{position:relative;color:var(--lamp);border-radius:5px}
+.echoNote:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#8de0ee26,transparent)}
+.echoNote i{width:12px;height:12px;position:absolute;left:50%;transform:translate(-50%,-50%) rotate(45deg);background:var(--lamp);box-shadow:0 0 11px currentColor,inset 0 0 3px #fff;border-radius:50%;border:1px solid #fff}
+.echoPart+.echoPart .echoNote i{border-radius:3px;width:10px;height:10px}
+.echoNote small{font:600 13px var(--serif);position:absolute;bottom:-19px;width:40px;text-align:center;left:calc(50% - 20px)}
+button.echoNote:hover{background:#ffd99429}
+.echoNote.isOn{background:#ffeaae29;box-shadow:inset 0 0 0 1px currentColor}
+.echoNote.isOn i{box-shadow:0 0 5px 2px currentColor,0 0 20px 4px currentColor;background:white}
+.echoCaption{font:500 14px/1.55 var(--sans);color:#e5e6d0}
+.echoCaption span+span{color:#b8efe1}
+.echoPage footer{justify-content:center;margin-top:12px;flex-wrap:wrap}
+.echoPage footer button:disabled{opacity:.48}
+.echoOpen{position:absolute;bottom:var(--btm);left:50%;transform:translateX(-50%)}
+#pilot.atRest.calm #rest{visibility:hidden}
+@media(max-width:700px) and (min-height:540px){
+ .echoPage{padding:13px 14px 15px;width:min(96%,485px)}
+ .echoPage header{display:grid;grid-template-columns:1fr;gap:7px}
+ .echoPage label{justify-content:flex-start!important}
+ .echoPage select{flex:1;font-size:16px}
+ #ocean .echoPage header button{flex:1;min-height:34px}
+ .echoBars{grid-template-columns:1fr;gap:30px;margin:13px 0 24px}
+ .echoLines{height:clamp(64px,11vh,109px)}
+ .echoCaption{display:block;text-align:center;font-size:13px}
+ .echoCaption span{display:block}
+ .echoPage footer{gap:7px;margin-top:9px}
+ #ocean .echoPage footer button{padding:0 12px;min-height:40px;font-size:14px}
+ #ocean .echoPage footer:has([data-a=choir-feast]:not([hidden])) button{padding:0 10px}
+ .echoPage footer:has([data-a=choir-feast]:not([hidden])) svg{display:none!important}
+}
+@media(max-height:539px){
+ .echoPage{bottom:8px;padding:8px 14px;width:96%}
+ .echoBars{margin:6px 0 19px;gap:17px}
+ .echoLines{height:clamp(48px,17vh,90px)}
+ .echoPart{gap:5px}
+ .echoPage footer,.echoPage header{gap:5px}
+ .echoPage footer{margin-top:4px}
+ .echoCaption{font-size:12px;gap:5px}
+ #ocean .echoPage footer button,#ocean .echoPage header button{font-size:14px;padding:0 12px;min-height:34px}
+ .echoPage select{padding:2px;width:min(29vw,345px)}
+ .echoSign b{font-size:12px}
+ .echoNote i{width:8px;height:8px}
+ .echoNote small{bottom:-16px;font-size:12px}
+ .echoPage header label{gap:2px}
+}
+@media(max-width:380px),(max-height:539px) and (max-width:558px){
+ #ocean .echoPage button svg,#ocean .echoPage label svg{display:none}
+ #ocean .echoPage footer button,#ocean .echoPage header button{font-size:13px;padding:0 8px}
+ .echoCaption{font-size:12px}
+}

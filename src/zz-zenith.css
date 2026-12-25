@@ -1,0 +1,180 @@
+#excursions{display:flex;align-items:center;gap:7px}
+#ocean #excursions .wh-round{padding:0;min-width:40px}
+#pilot:not(.seaSurvey) #sight,#pilot.seaSurvey :is(#wayfinding,#excursions,#wmarks,#courthud),#pilot.seaSurvey #stepbar>div:first-child,#pilot.seaSurvey #stepbar :is([data-a=boost],[data-a=reset],[data-a=view]){display:none}
+#pilot.seaSurvey #stepbar{justify-content:flex-end}
+#sight{position:absolute;inset:0;box-shadow:inset 0 0 92px #061a2888;color:#fff8e6}
+#sight .lensNav,#sight .exposure{display:flex;gap:10px;position:absolute}
+#sight .lensNav{top:var(--top);left:var(--side)}
+#sight .exposure{bottom:calc(var(--btm) + 4px);left:50%;transform:translateX(-50%);align-items:center}
+#sight #focal{position:absolute;top:var(--top);right:var(--side);padding:7px 14px;border-radius:24px;background:#092b3ccf;font-variant-numeric:tabular-nums}
+#sight .reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(50px,12vmin,86px);aspect-ratio:1;border:1.6px solid white;opacity:.8;box-shadow:0 0 3px #000;clip-path:polygon(0 0,22% 0,22% 5%,78% 5%,78% 0,100% 0,100% 22%,95% 22%,95% 78%,100% 78%,100% 100%,78% 100%,78% 95%,22% 95%,22% 100%,0 100%,0 78%,5% 78%,5% 22%,0 22%)}
+#pilot.composed .reticle{border:3px solid #a9ffe5}
+#pilot.composed #sight [data-a=recenter]{background:#195346ed;color:#bbffe7}
+.sheet-in.proof .sheet-scroll{text-align:center}
+.sheet-in.proof img{max-height:54dvh;max-width:100%;aspect-ratio:auto;border-radius:5px;object-fit:contain}
+.portline{display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px;gap:7px;color:#ecce9e}
+.ephemera{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.ephemera article{display:flex;align-items:stretch;border-radius:10px;overflow:hidden;background:#143e4a;box-shadow:inset 0 0 0 1px #d6caa744}
+.ephemera article>:first-child{background:linear-gradient(#186d7a,#114358);width:37%;min-width:70px;display:grid;place-items:center;object-fit:cover}
+.ephemera article svg{width:44px;height:44px;color:#c2dccf}
+.ephemera aside{padding:12px 14px;flex:1}
+.ephemera aside b,.ephemera aside small{display:block}
+.ephemera aside b{font-size:19px;font-family:var(--serif);letter-spacing:1px;margin-top:5px}
+.ephemera aside p{font-size:14px;margin:6px 0 9px}
+.ephemera aside button svg{width:16px;height:16px;color:inherit}
+@media(max-width:720px){
+ .ephemera{grid-template-columns:auto}
+ #sight #focal{font-size:12px;top:calc(var(--top) + 51px);right:auto;left:var(--side)}
+ #sight .exposure{flex-direction:column;gap:6px}
+ #sight .exposure button{font-size:14px;padding:0 11px}
+}
+@media(max-width:500px){
+ #sight .exposure{flex-direction:row;left:var(--side);transform:none}
+ #sight [data-a=recenter]{position:absolute;bottom:48px;left:0}
+ #pilot.seaSurvey #stick{bottom:calc(var(--btm) + 103px)}
+}
+@media(max-height:485px){#sight .exposure{flex-direction:row}#sight #focal{top:var(--top);right:var(--side);left:auto}#pilot.seaSurvey #stick{bottom:var(--btm)}}
+
+
+.sheet-in.roam{width:min(94vw,1000px)}
+.compassText{display:flex;align-items:baseline;gap:18px;margin:0 0 12px}
+.compassText>span{font:600 20px var(--serif);letter-spacing:.16em;white-space:nowrap;color:#ffde96}
+#ocean .compassText p{margin:0;font-size:14px}
+.ports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.regionCard{border:1px solid #e4d3aa6b;border-radius:12px;background:linear-gradient(#224955,#143a44);overflow:hidden;text-align:center}
+#ocean .regionCard .regionTo{display:flex;position:relative;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:10px 13px;width:100%;aspect-ratio:1.38;background-size:cover;background-position:center;color:#fff5d7}
+.regionTo span{font:600 clamp(19px,1.88vw,24px) var(--serif);letter-spacing:.12em;text-shadow:0 1px 3px #072e46}
+.regionTo small{position:absolute;right:6px;top:6px;border-radius:32px;background:#092637d6;color:#ffefc5;display:flex;align-items:center;gap:6px;font:600 13px var(--serif);padding:6px 11px;box-shadow:0 0 0 1px #e8e0c475}
+.regionTo small svg{width:15px;height:15px}
+.regionCard>div{padding:7px 5px 9px}
+#ocean .embark{font-size:16px;min-height:41px;padding:0 17px;border:1px solid #f4d9a079;outline:none;gap:7px;box-shadow:none;color:#ffedc3;background:linear-gradient(138deg,#205460,#063242)}
+#ocean .embark:hover,#ocean .embark:focus-visible{background:#995038}
+#ocean .regionCard>div small{display:block;margin-top:5px;font:500 13px var(--sans);color:#c0dadd}
+#ocean .rambleGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+#ocean .rambleGrid .ramble{min-height:64px;padding:8px 13px;font-size:17px;gap:12px}
+#ocean .rambleGrid .ramble small{margin-top:4px;font-size:13px;letter-spacing:0}
+#ocean .rambleGrid .ramble svg{width:23px}
+#ocean .rambleGrid .ramble:first-child{background:#4a9da328}
+#ocean .rambleGrid .ramble:first-child:hover{background:#458a916e}
+@media(max-width:790px){
+ #ocean .ports,#ocean .rambleGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #ocean .regionCard .regionTo{aspect-ratio:1.9;padding:7px 10px}
+ #ocean .regionCard>div{padding:5px}
+ #ocean .regionCard>div small{display:none}
+ .regionTo span{font-size:18px}
+ .regionTo small{font-size:12px;padding:5px 7px}
+ #ocean .embark{min-height:40px;padding:0 11px;font-size:15px}
+ #ocean .rambleGrid .ramble{flex-direction:row;align-items:center;min-height:62px;padding:7px;gap:7px;font-size:16px}
+ #ocean .rambleGrid .ramble svg{width:19px}
+ #ocean .rambleGrid .ramble small{font-size:12px}
+ #ocean .compassText p{font-size:13px}
+ .compassText>span{display:none}
+}
+@media(max-width:395px){
+ #ocean .rambleGrid .ramble{flex-direction:column;align-items:flex-start;gap:0}
+ #ocean .rambleGrid .ramble svg{display:none}
+ .regionTo span{font-size:16px}
+}
+@media(max-height:500px) and (min-width:515px){
+ #ocean .ports{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #ocean .regionCard .regionTo{aspect-ratio:1.4}
+ #ocean .regionCard .regionTo span{font-size:15px}
+ #ocean .embark{font-size:14px;padding:0 7px}
+ #ocean .embark svg{display:none}
+}
+
+
+.seaChart{container-type:inline-size}
+.seaChart .islePin{width:clamp(25px,10.2cqw,36px);height:clamp(25px,10.2cqw,36px);font-size:clamp(14px,5.42cqw,18px)}
+.seaChart .shore{width:clamp(25px,9.4cqw,31px);height:clamp(25px,9.4cqw,31px)}
+
+
+.bayMusic{position:absolute;right:var(--side);top:calc(var(--top) + 54px)}
+#ocean .bayMusic .pearl{min-height:58px;font:500 13px/1.4 var(--sans);padding:7px 19px;letter-spacing:.05em;border-radius:16px;background:#0a3448ba;color:#b7ffef}
+#bellCue b{display:block;font:600 16px/1.6 var(--serif);color:#ffe6b5}
+@media(max-width:560px){
+ #ocean .bayMusic .pearl{min-height:42px;gap:3px;font-size:12px;padding:6px 11px}
+ #ocean .bayMusic .pearl svg{width:17px}
+ #bellCue b{font-size:14px}
+ .seaSurvey #sight #focal{top:calc(var(--top) + 56px)}
+ #pilot .bayMusic{top:var(--top)}
+ .seaSurvey #sight .lensNav button{padding:0 11px;font-size:14px;gap:4px}
+}
+@media(max-width:390px){
+ .seaSurvey #sight .lensNav{gap:6px}
+ .seaSurvey #sight .lensNav button svg,#ocean .bayMusic .pearl svg{display:none}
+ #ocean .bayMusic .pearl{padding:5px 8px}
+ .seaSurvey #sight .lensNav button{padding:0 9px}
+}
+@media(max-height:445px){.bayMusic{top:calc(var(--top) + 44px)}#ocean .bayMusic .pearl{font-size:12px;min-height:44px;padding:5px 10px}#bellCue b{font-size:14px}}
+
+
+#ocean #pilot:not(.inWater) #stepbar [data-a=swim]{display:none}
+#ocean #pilot.inWater #stepbar [data-a=swim]{touch-action:none}
+@media(max-width:520px){
+ #ocean #pilot.inWater #stepbar [data-a=swim]{display:none}
+ #ocean #pilot.inWater #stepbar [data-a=down]{display:inline-flex}
+}
+
+.stoneTip{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:4px 14px;background:#082534ce;color:#ffedae;border:1px solid #f2ca7c73;font-weight:600;letter-spacing:.1em;border-radius:23px;pointer-events:none}
+@media(max-width:520px){.stoneTip{bottom:29%}}
+@media(max-height:445px){.stoneTip{bottom:23%;font-size:13px}#ocean #pilot.inWater #stepbar [data-a=swim]{display:none}#pilot.inWater #stepbar>div{gap:6px}}
+
+
+.sheet-in.proof .dock{position:sticky;bottom:0;padding:7px 0;background:#0d3543f5;border-radius:12px;justify-content:center}
+.sheet-in.proof [data-a=keep]{order:-1}
+@media(max-width:600px){
+ #ocean .sheet-in.proof h2{font-size:16px}
+ .sheet-in.proof .sheet-scroll{padding:10px 12px}
+ .sheet-in.proof .dock{gap:6px;display:grid;grid-template-columns:1fr 1fr}
+ #ocean .sheet-in.proof .dock button{padding:0 6px;font-size:14px}
+ .sheet-in.proof .sheet-scroll img{max-height:41dvh}
+ .sheet-in.proof .dock [data-a=album]:last-child{grid-column:1/-1}
+}
+@media(max-height:425px) and (min-width:501px){
+ .sheet-in.proof .sheet-scroll{display:grid;grid-template-columns:50% 1fr;align-items:center;gap:0 10px;padding:10px}
+ .sheet-in.proof .sheet-scroll img{grid-row:span 2;max-height:57dvh;margin:auto}
+ .sheet-in.proof .sheet-scroll p{font-size:13px;line-height:1.4;margin:0}
+ #ocean .proof .dock button{padding:0 10px;font-size:13px;min-height:40px}
+}
+
+.treeConfirm{border-radius:11px;background:#9543313d;padding:10px 13px}
+.treeConfirm strong{display:block;width:100%;font:500 14px/1.6 var(--sans);color:#ffe1be}
+#ocean .treeConfirm .solid{background:#963f27;color:#fff7db}
+
+#ocean .crestTrip{font-size:16px;letter-spacing:.1em;color:#fff2c9;background:linear-gradient(140deg,#0c475af2,#102d44e8);box-shadow:0 1px 4px #09283155,inset 0 0 0 1px #ffda9385}
+@media(max-width:640px),(max-height:450px){
+ #ocean .covertools{gap:7px}
+ #ocean .covertools .crestTrip{font-size:14px;padding:0 13px;gap:6px}
+}
+@media(max-width:450px){#ocean .covertools .crestTrip{position:fixed;left:var(--side);top:var(--top)}}
+
+/* Small charts keep the selected destination and its actions together. */
+.chartPlace .choosePin{display:none}
+@media(max-height:730px),(max-width:680px){
+ .chartPlace .choosePin{display:inline-flex;align-items:center;gap:4px;float:right;min-height:42px;margin:-10px 0 -10px 6px;font-size:13px;line-height:1.25;color:#bce4dc}
+ .chartPlace .choosePin svg{width:16px;height:16px}
+ .chartPlace{line-height:24px}
+ .chartFocus p{clear:both}
+}
+@media(max-width:390px){
+ #ocean .chartFocus .dock button:is(.pearl,.solid){padding:0 9px;gap:5px}
+ #ocean .chartFocus .dock{gap:6px}
+}
+@media(max-width:350px){
+ #ocean .chartFocus .dock button svg{width:16px;height:16px}
+ #ocean .chartFocus .dock button:is(.pearl,.solid){padding:0 7px}
+}
+
+
+.sheet-in>header .returnGate{margin-left:auto;flex:none;display:inline-flex;align-items:center;color:#ffde9b;letter-spacing:.04em;font-size:14px}
+.returnGate svg{margin-right:6px;width:17px;height:17px}
+.sheet-in>header .returnGate+.wh-round{margin-left:0}
+@media(max-width:470px){
+ #ocean .sheet-in.chart>header{gap:clamp(6px,2.1vw,10px)}
+ .sheet-in.chart>header .returnGate span{display:none}
+}
+@media(max-width:375px){
+ .sheet-in.chart>header .returnGate svg{display:none}
+}
+

@@ -1,0 +1,30 @@
+#ocean .beastList{margin:18px 0;text-align:left}
+#ocean .beastList h3{display:flex;align-items:center;gap:10px;font-size:19px;color:#ffe4a6;margin-bottom:11px}
+#ocean .beastList h3 small{font:600 14px var(--sans)}
+#ocean .beastList>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ocean .beastList .beastCard{display:grid;grid-template-columns:40px 1fr auto;align-items:center;color:#f5ead2;padding:10px 12px;text-align:left;gap:9px;height:auto;border-radius:13px;background:#082c3757;box-shadow:inset 0 0 0 1px #ffdda139}
+#ocean .beastList .beastCard.pledged{background:linear-gradient(120deg,#3f908260,#031e2e52);box-shadow:inset 0 0 0 1px #7ee1ca63}
+#ocean .beastList .beastCard:hover{background-color:#4587845e}
+#ocean .beastList .beastCard svg{color:var(--sigil);width:39px;height:39px}
+#ocean .beastList .beastCard b{font:700 17px/1.45 var(--serif)}
+#ocean .beastList .beastCard small{display:block;font:500 13px/1.55 var(--sans);color:#d0e2dd;letter-spacing:0;margin-top:3px}
+#ocean .beastList .beastCard em{white-space:nowrap;font:600 14px var(--sans);color:var(--sigil)}
+@media(max-width:675px){
+ #ocean .beastList>div{grid-template-columns:1fr}
+ #ocean .beastList .beastCard{gap:7px;padding:9px 10px}
+}
+/* Keep the rider visible and leave the thumb joystick independent. */
+@media (max-width:600px) and (min-height:500px){
+ #ocean #pilot.inAir #wayfinding:has([data-a="motion/pulse"]){
+  bottom:calc(var(--btm) + 68px);left:auto;right:var(--side);transform:none;
+  width:min(256px,calc(100vw - 144px));max-width:unset
+ }
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip{width:100%}
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip small{font-size:12px;padding:4px;letter-spacing:0;white-space:normal}
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip div{gap:6px}
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip button{padding:0 11px;min-height:42px;font-size:14px;gap:4px;letter-spacing:0;white-space:nowrap}
+}
+@media (max-width:370px) and (min-height:500px){
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip button svg{display:none}
+ #ocean #wayfinding:has([data-a="motion/pulse"]) .airstrip small{font-size:11px}
+}

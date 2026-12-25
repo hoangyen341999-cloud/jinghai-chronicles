@@ -1,0 +1,5 @@
+#title #ling-start,#title #salon-open,#title #codex-open{display:flex;align-items:center;justify-content:center;width:max-content;gap:.62em;min-height:40px;margin:clamp(10px,1.7vh,23px) auto 0;padding:.4em 1.4em;border:1px solid #e5c8939c;background:linear-gradient(125deg,#0b2338e8,#132d3ed4);border-radius:100px;color:#ffe6b0;font:600 clamp(14px,1.16vw,19px)/1.4 var(--serif);letter-spacing:.085em;box-shadow:0 4px 13px #07162839;white-space:nowrap;backdrop-filter:blur(10px)}
+#title #salon-open:hover,#title #salon-open:focus-visible{background:#1a4054;color:#fff8d9;border-color:#ffeab7}
+@media(max-height:550px){#title #salon-open{padding:.2em .68em;min-height:32px;margin-top:6px;font-size:12px}}
+@media(max-width:600px){#title #salon-open{min-height:41px;margin-top:10px}}
+

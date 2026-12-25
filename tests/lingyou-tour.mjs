@@ -1,0 +1,92 @@
+import {chromium} from 'playwright'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader']})
+const out='tmp/check/';fs.mkdirSync(out,{recursive:true})
+try{
+ const mobile=process.argv.includes('--mobile')
+ const p=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:864},isMobile:mobile,hasTouch:mobile,offline:true,deviceScaleFactor:1})
+ const errors=[],clock=p.clock
+ p.on('pageerror',e=>{console.log(e.stack.slice(0,420));errors.push(e.message)})
+ p.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,320));errors.push(m.text().slice(0,175))}})
+ const cdp=await p.context().newCDPSession(p)
+ const now=Date.now()
+ await clock.install({time:new Date(now)});await clock.pauseAt(new Date(now+521))
+ await p.goto(pathToFileURL('dist/剑气长城-v5.4.0.html').href+'#qa')
+ await p.waitForFunction(()=>window.lens&&!document.querySelector('#start').disabled,null,{polling:70,timeout:15000})
+ await p.evaluate(()=>{Object.assign(lens.s,{quality:'lite',muted:true,started:true})})
+ const tick=async(n=1,ms=67)=>{for(let i=0;i<n;i++)await clock.fastForward(ms)}
+ const click=async(id,key='watch')=>{await p.evaluate(([k,v])=>{
+  const a=[...document.querySelectorAll('[data-'+k+'="'+v+'"]')].find(b=>b.offsetWidth&&!b.disabled)
+  if(!a)throw Error('missing '+k+' '+v+' '+JSON.stringify(lens.siege))
+  a.click()
+ },[key,id]);await tick(2)}
+ const see=async id=>{
+  await tick(3)
+  const buf=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:90,fromSurface:true})).data,'base64')
+  fs.writeFileSync(out+(mobile?'m-':'')+id+'.jpg',buf)
+  console.log(id,await p.evaluate(()=>JSON.stringify([lens.siege?.phase,lens.siege?.line,lens.idle,lens.siege?.clock,lens.s.modes.siege.known])))
+ }
+ const set=async a=>{await p.evaluate(x=>lens.s.modes.siege.elapsed=x,a);await tick(2)}
+ const mr=x=>click(x,'mr'),tr=x=>click(x,'tr'),cl=x=>click(x,'clay')
+ const range=async(sel,value)=>{await p.evaluate(([sel,value])=>{
+  const b=document.querySelector(sel);b.value=value
+  for(const k of ['input','change'])b.dispatchEvent(new Event(k,{bubbles:true}))
+ },[sel,value]);await tick(3)}
+ await click('mirror','a');await tick(12);await see('landing')
+ await mr('figure');await mr('gender/1');await mr('build/0');await tick(7);await see('slim')
+ await mr('gender/0');await mr('build/3');await tick(7);await see('strong')
+ await mr('clay');await tick(5);await cl('egg');await see('egg')
+ await range('[data-clay-range=base]',86)
+ await cl('raise')
+ const b=await p.locator('.cyCanvas').boundingBox()
+ await p.mouse.move(b.x+b.width*.512,b.y+b.height*.52);await p.mouse.down()
+ for(let i=0;i<7;i++){await p.mouse.move(b.x+b.width*(.51+.002*i),b.y+b.height*(.51+i*.006));await tick(1)}
+ await p.mouse.up();await see('clay');await cl('apply');await tick(4);await see('carved')
+ await mr('tress');await tr('style/0');await tr('angle/2');await range('[data-range=length]',89)
+ await range('[data-range=density]',84);await range('[data-range=stiff]',17);await tr('dye/6');await tick(9);await see('hair')
+ await tr('cut');await tr('zone/2');await tr('snip');await see('cut');await tr('apply')
+ await mr('figure');await mr('angle/1');await tick(9);await see('custom')
+ const shape=await p.evaluate(()=>lens.course.face)
+ assert.equal(shape.body.gender,0)
+ assert.equal(shape.body.shoulder,92)
+ assert.equal(shape.clay.base,86)
+ assert.ok(shape.clay.d.length>0)
+ assert.ok(shape.tress.trim.some(n=>n<100))
+ await mr('undo');await mr('redo')
+ assert.deepEqual(await p.evaluate(()=>lens.course.face),shape)
+ await mr('save');await tick(5)
+ assert.equal(await p.evaluate(()=>lens.mode),'title')
+ assert.equal(await p.evaluate(()=>lens.s.modes.siege.elapsed),0)
+ await click('start','a');await tick(3);await see('world')
+ await click('book');await click('battle');await see('rampart')
+ await click('start','rp');await tick(17,100);await see('combat')
+ await tick(15,100);await see('fell')
+ assert.equal(await p.evaluate(()=>lens.siege.fallen),true)
+ await tick(17,100);await see('ghost')
+ assert.equal(await p.evaluate(()=>lens.idle),'')
+ const eye=()=>p.evaluate(()=>lens.s.modes.siege.fallen.cam)
+ const old=await eye()
+ await p.keyboard.down('w');await p.keyboard.down('Space');await tick(6,100);await p.keyboard.up('w');await p.keyboard.up('Space')
+ const later=await eye();assert.ok(old.z-later.z>4&&later.y-old.y>4)
+ for(const k of ['m','t','j','h','Escape','v','v','q','c','b','e'])await p.keyboard.press(k)
+ await tick(3)
+ assert.equal(await p.evaluate(()=>[lens.idle,lens.modal,lens.siege.panel].join('')),'')
+ await click('forge','soul');await see('forge');await p.evaluate(()=>lens.save())
+ await p.reload();await p.waitForFunction(()=>window.lens&&!document.querySelector('#start').disabled,null,{polling:70,timeout:15000})
+ await click('start','a');await tick(6)
+ assert.equal(await p.evaluate(()=>lens.siege.fallen),true)
+ assert.deepEqual(await p.evaluate(()=>lens.s.modes.visage.face),shape)
+ await see('restore')
+ await click('wait','soul');await see('wait');await click('skip','soul');await tick(7);await see('sky')
+ await set(1475);await see('eclipse')
+ await set(1507);await see('dimming');await set(1537);await see('last')
+ await set(1579);await see('dust')
+ await set(1590);await tick(9,2000)
+ assert.equal(await p.evaluate(()=>lens.s.modes.siege.outcome),'lost')
+ assert.equal(await p.locator('[data-watch=echo]').count(),0)
+ await click('restart');await tick(4);await see('fresh')
+ assert.equal(await p.evaluate(()=>lens.siege.fallen),false)
+ assert.deepEqual(errors,[])
+}finally{await browser.close()}

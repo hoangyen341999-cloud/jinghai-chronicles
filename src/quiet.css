@@ -1,0 +1,28 @@
+/* Give the constellation and the sightline to the horizon their own space. */
+#rest .veil{position:absolute;left:var(--side);top:var(--top);opacity:.79}
+#rest .inhale{left:17%;top:47%;width:min(23vw,29vh)}
+#rest .inhale b{font-size:clamp(18px,2.3vw,27px)}
+#ocean .inhale small{bottom:-8vh;font:500 14px/1.5 var(--serif);padding:5px 12px}
+@media(max-aspect-ratio:1/1){
+ #rest .inhale{width:clamp(48px,9vh,96px);left:calc(50% - 91px);top:79%;background:radial-gradient(#0b2b3cc7,transparent)}
+ #rest .inhale b{font-size:16px;letter-spacing:.12em}
+ #ocean .inhale small{bottom:auto;left:calc(100% + 17px);text-align:left;font-size:14px;color:#ffeccc}
+}
+@media(max-width:450px){
+ #rest .veil{top:calc(var(--top) + 50px);width:37px;min-height:37px}
+}
+@media(max-height:470px) and (min-aspect-ratio:1/1){
+ #rest .inhale{top:46%;width:24vh;left:19%}
+ #ocean .inhale small{bottom:-13vh;font-size:12px;padding:4px 9px}
+}
+@media(max-height:670px) and (max-aspect-ratio:1/1){
+ #rest .inhale{top:76%;width:47px}
+ #ocean .inhale small{font-size:13px}
+}
+@media(max-width:375px){
+ #rest .inhale{left:calc(50% - 80px)}
+ #ocean .inhale small{font-size:12px;padding:4px 7px;left:calc(100% + 10px)}
+}
+@media(max-width:370px){
+ #stepbar .firstSteps,#wayfinding .firstSteps{font-size:12px;padding:5px 8px;letter-spacing:0}
+}
