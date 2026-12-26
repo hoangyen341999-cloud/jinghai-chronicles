@@ -115,31 +115,61 @@ export function mentorStage(scene,s,block){
  const light=new T.PointLight(0xffebce,0,4)
  scene.add(light)
  const pool=[],marks=document.querySelector('#wmarks')
- let focus=null,elapsed=0
- const eye=new T.Vector3()
- function closeUp(npc,q,cam){
-  const drift=.5+.5*Math.cos(PI*Math.min(elapsed/2.4,1))
-  const view=q.arrival.view+.105*drift
-  const nx=sin(view),nz=cos(view)
-  // Match the responsive dialogue panel. The horizontal and vertical shifts
-  // are expressed in camera-plane units so ultrawide and phone framing agree.
-  const portrait=innerWidth<710&&innerHeight>=innerWidth||innerWidth<560
-  const size=(portrait?1.18:1.12)+drift*.105,half=size*Math.tan(cam.fov*PI/360)
-  const sx=portrait?0:half*cam.aspect*Math.min(.47,520/innerWidth+.06)
-  const sy=portrait?.76*half:.252
-  npc.head.getWorldPosition(eye)
-  const y=q.y+Math.min(1.71,Math.max(1.47,eye.y))
-  const x=q.x+nz*sx,z=q.z-nx*sx
-  cam.position.set(x+size*nx,y+.05,z+size*nz)
-  cam.lookAt(x,y-sy,z)
-  light.position.set(q.x+nx*.94-nz*.31,y+.37,q.z+nz*.94+nx*.31)
+ let focus=null,speaker=null
+ const target=new T.Vector3(),eye=new T.Vector3()
+ const stacked=matchMedia('(max-aspect-ratio:1/1), (max-width:515px) and (min-height:450px)')
+ // Pick an unobstructed view once on arrival or resize. safeCamera shortens
+ // its input vector, so only use its result to rank angles, never to zoom in.
+ function conversationView(q,cam){
+  const upright=stacked.matches
+  const lens=Math.tan(cam.fov*PI/360)
+  const distance=1.9/(2*lens*(upright?.145:.215))
+  target.set(q.x,q.y+.98,q.z)
+  let best=-1,angle,height
+  // The snow gate and the lanterns are scenery, outside campusBounds.
+  const opening=q.id==='ski'?-.45:['li','math','music-aide'].includes(q.id)?1:0
+  for(const rise of [upright||q.id==='music'?2.8:1.65,3.35,4.1]){
+   for(const offset of [opening,0,.36,-.36,.72,-.72,1.1,-1.1,1.55,-1.55,2,-2,2.55,-2.55,PI]){
+    const yaw=q.arrival.view+offset
+    const dx=sin(yaw)*distance,dz=cos(yaw)*distance
+    eye.set(q.x+dx,target.y+rise,q.z+dz)
+    let clear=safeCamera(target,eye,block)
+    // The hills around 听潮阁 aren't in the architectural collision list.
+    for(let j=1;j<=16&&j/16<=clear;j++){
+     const f=j/16
+     if(floor(q.x+f*dx,q.z+f*dz,q.y)+.32>q.y+.25+f*(rise+.73)){
+      clear=(j-1)/16;break
+     }
+    }
+    if(clear>best){best=clear;angle=yaw;height=rise}
+    if(best===1)break
+   }
+   if(best===1)break
+  }
+  return {angle,height,distance,width:innerWidth,screen:innerHeight}
+ }
+ function frameSpeaker(q,cam){
+  if(q.viewpoint?.width!==innerWidth||q.viewpoint.screen!==innerHeight)q.viewpoint=conversationView(q,cam)
+  const {angle,height,distance}=q.viewpoint
+  const nx=sin(angle),nz=cos(angle)
+  target.set(q.x,q.y+.98,q.z)
+  cam.position.set(q.x+distance*nx,target.y+height,q.z+distance*nz)
+  cam.lookAt(target)
+  // Reserve the central strip beside the portrait, above the text on phones.
+  const upright=stacked.matches,lens=Math.tan(cam.fov*PI/360)
+  const x=upright?.81:innerWidth<=690?.392:innerWidth<1050?.425:.467
+  const y=upright?.19:.495
+  const yaw=Math.atan((2*x-1)*lens*cam.aspect)
+  cam.rotateX(Math.atan((2*y-1)*lens*cos(yaw)))
+  cam.rotateY(yaw)
+  light.position.set(q.x+nx*.94-nz*.31,q.y+1.94,q.z+nz*.94+nx*.31)
   light.intensity=s.night?1.75:.63
-  npc.group.rotation.y=atan2(q.x-cam.position.x,q.z-cam.position.z)+.09
  }
  function draw(cam,p,t,dt,view,still){
   light.intensity=0
-  elapsed=still?3:elapsed+dt
   const featured=focus||villagers[view?.talk]
+  speaker=featured
+  if(featured)frameSpeaker(featured,cam)
   const near=[]
   for(const q of cast){
    q.d=hypot(p.x-q.x,p.z-q.z,p.y-q.y)
@@ -177,13 +207,13 @@ export function mentorStage(scene,s,block){
    npc.group.rotation.y=atan2(q.x-p.x,q.z-p.z)
    const item=q.master||q.id==='plaza'||q.id==='shu'?'letter':q.id==='music'||q.id==='south'?'flute':'none'
    npc.step(t+q.profile.id*.249,0,0,dt,0,false,{item,reduced:still,expression:q===featured||q.master?'joy':'calm'})
-   if(q===focus)closeUp(npc,q,cam)
+   if(q===featured)npc.group.rotation.y=atan2(q.x-cam.position.x,q.z-cam.position.z)+.09
   }
  }
  function labels(project,occupied){
   for(const slot of pool){
    const q=slot.actor
-   if(!q||q.d>11.9||focus)continue
+   if(!q||q.d>11.9||speaker)continue
    const pt=project(q.x,q.y+2.04,q.z)
    const {x,y}=pt
    const top=innerHeight<475?(x<325?136:82):(x<360?161:104)
@@ -195,15 +225,15 @@ export function mentorStage(scene,s,block){
   }
  }
  return {draw,villagers,labels,
-  get focused(){return !!focus},
+  get focused(){return !!(focus||speaker)},
   get loading(){return focus&&!focus.ready},
   meet(id){
-   focus=visits.get(id);elapsed=0
+   focus=visits.get(id)
    prepare(focus)
    if(focus.aid)portraitImage(castByCode(focus.aid).id)
    return walkingView(focus,block)
   },
-  leave(){focus=null;light.intensity=0},
+  leave(){focus=speaker=null;light.intensity=0},
   clear(){for(const q of cast)q.tag?.remove()}
  }
 }

@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {verses,identify} from '../src/verse-book.js'
 import {landOf,lands,cuts,clipSeconds} from '../src/poem-lands.js'
-test('九天 · 42 篇只归入一重天，完整演绎所有文字',()=>{
- assert.equal(lands.length,9);assert.equal(verses.length,42)
+test('九天 · 原有 42 篇及新增诗词只归入一重天，完整演绎所有文字',()=>{
+ assert.equal(lands.length,9);assert.equal(verses.length,145);assert.equal(verses[41].title,'浣溪沙·游蕲水清泉寺')
  assert.deepEqual(lands.flatMap(l=>l.ids).sort((a,b)=>a-b),verses.map(q=>q.id))
  for(const l of lands){
   assert.ok(l.ids.length>1)

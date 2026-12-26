@@ -24,6 +24,7 @@ function tower(s,i){
  return '空位'+(possible.length?'，试数'+possible.join('、'):'')
 }
 function stone(s,i){
+ if(s.stoneText)return s.stoneText(s,i)
  const {board,last,turn,legal}=s.analysis
  if(board[i])return stones[board[i]]+(i===last?'，上一手':'')
  const permission=legal.includes(i)?stones[turn]+'可落':'不可落子'
@@ -118,7 +119,7 @@ export function createReader(canvas){
   canvas.setAttribute('role','application')
   canvas.setAttribute('aria-describedby',desc.id)
   const n=s.q.n
-  const action=s.id==='math'?'用数字1到'+n+'造塔，0清空。':s.id==='li'?'回车落子，先连'+s.q.k+'子获胜。':'回车起笔或连线，只能横竖走。'
+  const action=s.instruction?'回车选子或落子。'+s.instruction:s.id==='math'?'用数字1到'+n+'造塔，0清空。':s.id==='li'?'回车落子，先连'+s.q.k+'子获胜。':'回车起笔或连线，只能横竖走。'
   desc.textContent=n+'行'+n+'列。方向键选格。'+action+'R读本行，C读本列，Z撤回。按Tab移到按钮。'
   table.createCaption().textContent=title+'，当前局面'
   const body=table.createTBody()

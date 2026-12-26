@@ -17,7 +17,7 @@ export function createRound(index=0,seed=1,aspect=1.66){
  const g={index,seed,level,chapter,n,free,daily,units,rand,count,total,remaining:total,defeated:0,points:0,shots:0,combo:0,chain:0,perfect:0,parries:0,strikes:[],arrows:[],time:0,focus:1,slow:0,shield:0,cool:0,inv:0,life:4,done:false,autoguide:level<7,delay:0,events:[],aspect:clamp(aspect,.5,2.2),drift:0,serial:0}
  g.quiver=free?1e6:Math.ceil(total*(chapter===0?3:chapter===1?2.5:2.4))
  g.wind=level<=3?0:(rand()>.5?1:-1)*(chapter===0?3:4+rand()*9)
- for(let i=0;i<count;i++)spawn(g,i,.32)
+ for(let i=0;i<count;i++)spawn(g,i)
  return g
 }
 function spawn(g,slot,fade=0){
@@ -46,16 +46,24 @@ export function updateUnit(g,u){
   u.y+=u.slot===0?-.09:u.slot===1?.09:.035
  }
 }
-export function loose(g,x,y,charge=.6){
+export function loose(g,x,y,charge=.6,origin=null){
  if(g.done||g.delay>.01||g.quiver<1)return false
  const v=41+clamp(charge)*24
- const a={x:x*g.aspect,y,age:0,v,d:0,old:0,charge}
+ const a={x:x*g.aspect,y,age:0,v,d:0,old:0,charge,origin}
  g.arrows.push(a);g.delay=.228;g.quiver--;g.shots++
  return true
 }
 export function forecast(g,a,d){
  const t=d/a.v
  return {x:(a.x+g.drift*t*t*.5/(d*fovTangent))/g.aspect,y:a.y-(g.level===0?0:6.2*t*t)/(d*fovTangent)}
+}
+// Bridge the camera's off-axis arrow rest to the sight line before the
+// nearest possible target. From 11 m onward, draw exactly what hit tests use.
+export function flightPoint(g,a,d){
+ const q=forecast(g,a,Math.max(.001,d))
+ if(!a.origin||d>=11)return q
+ const t=clamp(d/11),lead=(1-t)**2
+ return {x:q.x+(a.origin.x-q.x)*lead,y:q.y+(a.origin.y-q.y)*lead}
 }
 export function absorb(g){
  if(g.done||g.cool>0||g.chapter<2)return false
@@ -65,14 +73,14 @@ export function focus(g){
  if(g.done||g.focus<.5||g.slow>0)return false
  g.focus-=.5;g.slow=1.26;return true
 }
-function hit(g,u,ratio,parry=false){
+function hit(g,u,ratio,parry=false,contact=u){
  let pts=ratio<.24?10:ratio<.49?8:ratio<.72?6:4
  let bonus=1+Math.min(g.combo,7)*.1
  g.points+=Math.round(pts*10*bonus)
  if(pts===10)g.perfect++
  if(!parry)g.focus=Math.min(1,g.focus+(pts>=8?.2:.1))
  g.defeated++;g.remaining--;g.combo++;g.chain=max(g.chain,g.combo)
- const old={x:u.x,y:u.y,depth:u.depth,pts,combo:g.combo,parry}
+ const old={x:contact.x,y:contact.y,depth:u.depth,pts,combo:g.combo,parry}
  g.events.push({kind:'hit',...old})
  g.units.splice(g.units.indexOf(u),1)
  if(parry)g.parries++
@@ -109,7 +117,7 @@ export function tick(g,dt){
    if(u.depth>a.d||u.depth<a.old||u.fade>.095)continue
    const d=forecast(g,a,u.depth)
    const ratio=hypot((d.x-u.x)*g.aspect,d.y-u.y)/u.r
-   if(ratio<1.08){hit(g,u,ratio);ok=true;break}
+   if(ratio<1.08){hit(g,u,ratio,false,d);ok=true;break}
    if(!a.closest||ratio<a.closest.ratio)a.closest={...d,ratio,dx:d.x-u.x,dy:d.y-u.y}
   }
   if(ok||a.d>35){

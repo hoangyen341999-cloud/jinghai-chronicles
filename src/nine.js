@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {icon} from './mark.js'
 import {lands,cuts,landOf,clipSeconds} from './poem-lands.js'
 import {verses} from './verse-book.js'
@@ -62,7 +63,7 @@ export function nine(root,s,api,pick){
   progress=land.i===8?.47:land.i===1?.62:.195
   badge.textContent='九天诗境　·　足迹 '+seals()+' / 9'
   poetry.innerHTML=''
-  const pills=land.ids.map(i=>`<button data-nine="play/${i}" class="skyPick">${passed(i)?'<i>印</i>':''}${verses[i].title.split('·')[0]}<small>${verses[i].author}</small></button>`).join('')
+  const pills=land.ids.map(i=>`<button data-nine="play/${i}" class="skyPick">${passed(i)?'<i>印</i>':''}${verses[i].title}${[8,65,143].includes(i)?' · '+verses[i].lines[0].slice(0,2):''}<small>${verses[i].author}</small></button>`).join('')
   bar.innerHTML=`<div class="skyStory"><div><small>第${land.num}重天</small><h2>${land.name}</h2><p>${land.story}</p></div>
   <div class="skyPicks">${pills}</div></div>
   <div class="skyTabs">${lands.map(l=>`<button data-nine="land/${l.i}" aria-pressed="${l===land}" class="${l.ids.some(passed)?'lit':''}"><i>${l.num}</i>${l.short}</button>`).join('')}</div>
@@ -98,6 +99,7 @@ export function nine(root,s,api,pick){
   const key='skyverse/'+poem.id,stamp=found(s,key,land.name+' · '+poem.title,'读过'+poem.author+'的《'+poem.title+'》，在第'+land.num+'重天留下了脚印。')
   if(seals()===9)found(s,'journey/nine','九天行者','从采莲江南到月下云阙，九重天都曾留下你的足迹。')
   api.save();api.sfx(stamp?'good':'tap')
+  if(stamp)celebrate('journey',land.name+' · '+poem.title,'九天足迹 '+seals()+' / 9',{small:true})
   bar.innerHTML=`<div class="skyEarn">${stamp?'收得诗印':'旧地重游'}　·　${seals()===9?'九天行者':'九天足迹 '+seals()+' / 9'}<p>${poem.note}</p></div>
   <div class="skyDock">${button('atlas','compass','九天')+button('play/'+poem.id,'reset','重游')+button('advance','wing',auto?'继续连游':'下一境','skyPrime')+button('read','book','原文')}</div>`
  }

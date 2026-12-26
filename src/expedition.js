@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {beastMenu} from './beastLore.js'
 import {art} from './images.js'
 import {btn,icon} from './mark.js'
@@ -6,6 +7,7 @@ import {caches,cache,recipes,owned,made,claim,closest,blows,suggest,forgeState,r
 import {zoneAt} from './regions.js'
 import {lanternRoute} from './pyrography.js'
 import {coats} from './mounts.js'
+import {drop} from './vault.js'
 const counter=(s,list,check)=>list.filter(c=>check(s,c.id)).length
 const places={sword:'剑屿',horse:'马岛',ski:'雪山',forge:'赤霄',palace:'龙宫'}
 const emblem={sword:'blade',horse:'horse',ski:'ski',forge:'sun',palace:'wave'}
@@ -46,7 +48,8 @@ export function expedition(s,api){
  function menu(){
   const gateway=(id,title,artwork,action)=>`<button type="button" class="wildGate" data-a="${action}" style="background-image:linear-gradient(0deg,#001422ed,transparent 68%),url('${art[artwork]}')"><b>${title}</b>${icon(emblem[id])}</button>`
   const top=`<div class="wildActions">
-   ${btn('party',api.party.id?'同游 '+api.party.id:api.player.name?'结伴同游':'注册与同游','user','pearl')}
+   ${btn('party',api.party.id?'同游 '+api.party.id:'好友同游','user','pearl')}
+   ${btn('vault','空间百宝箱','bag')}${btn('market','交易市场','sail')}
    ${btn('stable','马厩','horse')}${btn('direct/dye','千色坞','bloom')}${btn('direct/show','鲸海灯会','star')}
    </div><div class="wildGates">
     ${gateway('sword','照雪剑屿','celestialridge','hop/sword')}
@@ -108,6 +111,8 @@ export function expedition(s,api){
    const c=byHand()
    if(c&&claim(s,c.id,current(),!!w.submerged)){
     if(focus===c)focus=null
+    drop(s,c.sub?'pearl':c.place==='forge'?'ember':c.place==='ski'?'star':'wind',2,c.name)
+    drop(s,'coin',12,c.name)
     api.save();api.drawHud();api.open('treasury',c.id)
    }
   }
@@ -129,7 +134,7 @@ export function expedition(s,api){
   if(k==='strike'&&forgeState(batch,[...path,Number(id)])){
    path.push(Number(id));help=false;api.sfx('note',Math.min(10,forgeState(batch,path).heat));api.open('smelt')
   }
-  if(k==='quench'&&forge(s,batch,path)){const r=batch;batch=null;api.open('forge');api.reward('炼成 '+r.name+'　'+r.effect)}
+  if(k==='quench'&&forge(s,batch,path)){const r=batch;batch=null;api.open('forge');api.reward('炼成 '+r.name+'　'+r.effect);celebrate('journey','地火炼器',r.name+' · 炼成')}
  }
  return {menu,stable,act,compass,byHand,smelt,fireMenu,clear(){focus=null;dial.hidden=true}}
 }

@@ -1,14 +1,14 @@
 import {KEY} from './memory.js'
-const INDEX='lingqi-players-1',CURRENT='lingqi-selected'
+const INDEX='lingxiao-players-1',CURRENT='lingxiao-selected'
 export function nickname(raw){
  const n=typeof raw==='string'?raw.normalize('NFKC').trim():''
- return /^[\p{L}\p{N}_·-]{1,12}$/u.test(n)?n:''
+ return /^[\p{L}\p{N}_·-][\p{L}\p{M}\p{N}_·-]{0,11}$/u.test(n)?n:''
 }
 export const sameName=(a,b)=>a.toLowerCase()===b.toLowerCase()
 function decode(raw){
  if(raw===null)return []
  const v=JSON.parse(raw)
- if(!Array.isArray(v?.list)||v.list.length>24||!v.list.every(p=>p&&p.name&&typeof p.key==='string'&&(p.key===KEY||/^lingqi-v5-[a-f0-9]{24}$/.test(p.key))&&nickname(p.name)===p.name))throw Error('无法读取本机名册，已保留原记录')
+ if(!Array.isArray(v?.list)||v.list.length>24||!v.list.every(p=>p&&p.name&&typeof p.key==='string'&&(p.key===KEY||/^lingxiao-v5-[a-f0-9]{24}$/.test(p.key))&&nickname(p.name)===p.name))throw Error('无法读取本机名册，已保留原记录')
  return v.list
 }
 export function players(){

@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {advance,begin,rank,recordOf,settle,ambushes,stageNames} from './abyss-rules.js'
 import {keepers,ranks,select,refine} from './abyss-vault.js'
 import {choose,pack,outcome} from './abyss-pavilion.js'
@@ -46,7 +47,7 @@ export function abyss(root,state,api){
   run=null
   g=reset()
   el.style.setProperty('--azTone',keepers[boss].tone)
-  const tools=btn('exit',icon('back')+'回火山')+btn('relay','四兽连战')+btn('sound',icon(api.muted?'mute':'sound')+(api.muted?'开声音':'静音'))
+  const tools=btn('exit',icon('back')+'回火山')+'<button type="button" data-a="titan" class="azTitanWay">镇岳天隙</button>'+btn('relay','四兽连战')+btn('sound',icon(api.muted?'mute':'sound')+(api.muted?'开声音':'静音'))
   show('menu',choose(record,g,btn,tools))
  }
  function vault(){
@@ -109,6 +110,7 @@ export function abyss(root,state,api){
  }
  function result(){
   const win=g.done==='win',k=keepers[boss]
+  if(win)celebrate('abyss',k.name+' · '+ranks[g.tier].name,'碎玉 +'+g.loot.shards+'　灵火 +'+coins+(g.loot.gems?'　天珠 +'+g.loot.gems:''))
   const actions=run?(win&&boss<3?btn('continue','下一战 · '+keepers[boss+1].name,'azPrimary'):btn('relayStart','重开连战','azPrimary')):win?btn('next',g.tier===4?'下一位守将':'挑战下一阶','azPrimary')+btn('vault','灵玉匣'):btn('start','再试一剑','azPrimary')+btn('vault','换灵玉')
   const progress=rank(record)>g.lv?'剑心已升至 '+rank(record)+' 重，气血与剑气增强。':rank(record)<6?'再获 '+(6-record.embers%6)+' 灵火，剑心提升。':'剑心已至化境。'
   const why=ambushes[g.lastHit]

@@ -104,9 +104,9 @@ test('无法解析的本地档案和名册保留原始数据',()=>{
   assert.equal(book.save(),false)
   assert.equal(localStorage.getItem(KEY),v)
  }
- localStorage.setItem('lingqi-players-1','bad')
+ localStorage.setItem('lingxiao-players-1','bad')
  assert.throws(()=>enroll('山川'))
- assert.equal(localStorage.getItem('lingqi-players-1'),'bad')
+ assert.equal(localStorage.getItem('lingxiao-players-1'),'bad')
 })
 test('鲸海灯会保留四种旧花式，六种新花式均生成可播放的独立轨迹',()=>{
  assert.deepEqual(names.slice(0,4),['花火','流萤','心愿','星座'])

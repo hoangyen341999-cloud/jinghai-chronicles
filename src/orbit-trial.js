@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {paper} from './chart.js'
 import {found} from './memory.js'
 import {coupled} from './verse-book.js'
@@ -36,6 +37,7 @@ export function orbitTrial(sheet,s,api){
    s.dimension=false
    if(!api.save())api.toast('本机未能保存，请先导出行囊。')
    api.sfx('win')
+   celebrate('star','三星归北 · 高维空间','转动 '+moves+' 次　·　星环已合')
   }
   paint()
   root.querySelector('[data-rotate="'+i+'/'+k+'"]')?.focus({preventScroll:true})

@@ -10,11 +10,12 @@ const TAU=PI*2
 // width at shoulders, length, side drift, wave, shoulder locks [side, radius, length]
 const lengths={
  M01:[161,1040,-143,22,[[-1,22,680]]],
- M04:[159,891,143,31,[[1,25,565]]],
+ M04:[183,981,277,38,[[1,16,489],[-1,12,451]]],
  M05:[110,756,47,11,[]],
  M06:[152,810,31,23,[[1,27,704],[-1,13,454]]],
  M07:[126,1024,86,17,[[1,10,498]]],
  M09:[126,835,23,11,[]],
+ F03:[146,1356,23,34,[]],
  F01:[109,690,-24,21,[[1,56,700]]],
  F10:[151,1080,162,23,[[1,31,614]]],
  N01:[133,712,26,13,[]],
@@ -32,17 +33,18 @@ const lengths={
 // between tapered clumps keep the ends soft without alpha sorting or cards.
 export function downHair(style,{lock,spline,rng,noise,s}){
  const profile=lengths[style.name]
- if(!profile||!hasPlate(style.id))return false
+ if(!profile||(!hasPlate(style.id)&&style.name!=='F03'))return false
  const [width,length,sway,wave,front]=profile
  const pony=style.back==='pony',silk=wave>20
- const main=width>138?22:17,count=main+(silk?36:20)
+ const featured=['M04','N04','F03'].includes(style.name)
+ const main=featured?29:width>138?22:17,count=main+(featured?54:silk?36:20)
  for(let j=0;j<count;j++){
   const fly=j>=main
   const edge=fly?noise()*2:(j/(main-1)-.5)*2
   const k=abs(edge),x=width*edge+noise()*13,z=noise()*(fly?106:72)
   const lengthScale=1+.28*noise()-.13*k-(fly?.04:0)
   const end=-length*lengthScale
-  const plume=(fly?1.35:1)*sway*(1+.6*noise())
+  const plume=(fly?1.35:1)*sway*(1+.89*noise())
   const tip=x*1.27+plume+noise()*(fly?114:59)
   const top=pony?[[x*.13,191,66+z*.42],[x*.23,239,89+z*.62],[x*.41,212,162+z*.6]]:
    [[x*.4,184,72+z*.64],[x*.62,115,137-30*k+z*.51]]
@@ -58,11 +60,18 @@ export function downHair(style,{lock,spline,rng,noise,s}){
   const phase=rng()*TAU,crest=edge*1.71,span=fly?.32+1.12*rng():19+12*rng()
   lock(t=>{
    const p=q.getPoint(t),drift=s((t-.14)*1.9)*wave
+   if(style.name==='F03'){
+    const turn=(p.y+204)*.026+edge*.93
+    const height=s((-p.y-56)/272)
+    p.x+=drift*(.51*sin(23*t+crest)+.28*cos(27*t+phase))+height*(29*sin(turn)+13*cos(turn*1.31+phase))
+    p.z+=drift*(.36*cos(23*t+crest))+height*(26*cos(turn)+11*sin(turn*.95+phase))
+   }
+   if(style.name==='M04')p.x+=s((t-.23)*3)*max(0,edge)*167*sin(PI*t)
    p.x+=drift*(sin(t*11+crest)*1.02+.42*sin(23*t+phase)+.19*sin(35*t+phase))
    p.z+=drift*(.83*sin(11*t+crest+1.6)+.35*sin(t*21+phase))
    return p
   },t=>span*(.55+.45*s(t*4))*max(.004,1-pow(t,1.95))**.88,
-    {m:fly?3:6,n:fly?25:30,flat:fly?.76:.94,swing:(fly?.83:.59)+.11*rng(),value:fly?1.32:.59+.58*rng()})
+    {m:fly?3:featured?7:6,n:style.name==='F03'?(fly?52:68):featured?(fly?32:44):fly?25:30,flat:fly?.76:featured?.82:.94,swing:(fly?.83:.59)+.11*rng(),value:fly?1.32:.59+.58*rng()})
  }
  // Separate lightweight locks over the collar from the main cascade. The
  // negative swing code keeps these in front of the clavicle while running.
@@ -96,7 +105,7 @@ export function downHair(style,{lock,spline,rng,noise,s}){
 // A subtle crown of loose hairs breaks the helmet edge of the swept paths.
 // Different seeds are deliberate, so family resemblances do not copy wisps.
 export function wisps(style,{lock,comb,rng,noise,s}){
- if(!hasPlate(style?.id)||['official','sage'].includes(style.pin))return
+ if((!hasPlate(style?.id)&&style?.name!=='F03')||['official','sage'].includes(style.pin))return
  const loose=['swallow','dragon','ronin','frost','ocean','traveler','guard','flame'].includes(style.pin)
  const lift=loose?10:6
  for(let i=0;i<(loose?21:14);i++){
@@ -123,7 +132,7 @@ export function wisps(style,{lock,comb,rng,noise,s}){
 // The hinge is the earlobe. Both drops are one small batch that can swing
 // with footsteps and disappear when the player picks a different accessory.
 const earDesign={
- F02:[58,0xc03932,0x9f7038,'fire'],F04:[42,0x1881ba,0xcaa456,'blue'],
+ F03:[91,0xb5e0de,0xd7b780,'pearl'],F02:[58,0xc03932,0x9f7038,'fire'],F04:[42,0x1881ba,0xcaa456,'blue'],
  F05:[97,0xf7aa25,0xf1bb4f,'flower'],F08:[62,0xf0d9e5,0xdbc18f,'rose'],
  N02:[96,0xdd2f32,0xd09a43,'red'],N04:[43,0xb7ddee,0xcfdaeb,'ice'],
  N06:[56,0xc62326,0xd1a449,'red'],N09:[93,0xe5b25f,0xdbad59,'stars'],

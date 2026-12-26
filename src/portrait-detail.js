@@ -14,12 +14,35 @@ function pigment(f,id){
  const part=new T.Color(tint[id]||tintSet[id][1]),ink=new T.Color(f.tone),base=new T.Color(ref.tone)
  return '#'+part.multiply(ink).multiply(new T.Color(1/base.r,1/base.g,1/base.b)).getHexString()
 }
-function flesh(){
+export function flesh(){
  const mat=new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:14,specular:0x211311})
  mat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.vertexShader='varying vec3 skinPt;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   skinPt=position;`)
+  shader.fragmentShader='varying vec3 skinPt;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    float bounce=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);
    outgoingLight=outgoingLight*.67+diffuseColor.rgb*(.31+vec3(.18,.086,.041)*bounce);
+   vec3 pt=skinPt*1000.;
+   float speckle=fract(sin(dot(floor(pt*1.8),vec3(24.53,11.14,47.3)))*713.42)-.5;
+   float fade=1.-smoothstep(.6,2.8,length(fwidth(pt)));
+   outgoingLight*=1.+speckle*.069*fade;
+   if(pt.y>390.){
+    // The sternocleidomastoids trace the angle from the sternum to the
+    // mastoid, leaving room between them for the throat and sternal notch.
+    float h=(pt.y-398.)/220.,a=atan(abs(pt.x),6.-pt.z);
+    float path=.11+1.75*h;
+    float light=exp(-pow(abs((a-path)/.17),2.));
+    float shadow=exp(-pow(abs((a-path-.248)/.239),2.));
+    float underJaw=smoothstep(.39,.79,h);
+    float hollow=exp(-pow(abs(a/.263),2.)-pow(abs((h-.25)/.17),2.));
+    float bands=.038*cos(pt.y*.375+1.21*cos(a*2.4))*(1.-smoothstep(.01,.732,abs(h-.395)));
+    float throat=exp(-pow(abs(a/.321),2.)-pow(abs((h-.53)/.071),2.));
+    outgoingLight*=vec3(1.,.985,.967)*(1.+.134*light-.194*shadow-.235*underJaw-.27*hollow+.135*throat+bands);
+   }else{
+    float pink=smoothstep(.071,.25,diffuseColor.r-diffuseColor.g);
+    outgoingLight*=mix(vec3(1.),vec3(.974,.886,.875),pink);
+   }
    #include <opaque_fragment>`)
  }
  return mat
@@ -73,10 +96,10 @@ export function throat(torso){
   const t=j/52,y=.398+t*.22
   for(let i=0;i<n;i++){
    const a=2*PI*i/n,d=Math.min(a,2*PI-a)
-   const band=g(d-(.30+1.04*t),.176),hollow=g(d-.86,.32)
-   const w=.046+.073*(1-t)**4+.009*t**4+.0034*band-.0029*hollow-.0024*g(t-.5,.21)
-   const z=.045+.041*(1-t)**4+.012*t**4+.003*band+.0048*g(d,.32)*g(t-.46,.105)
-   const k=b.dot(w*sin(a),y,.001+.011*t-.003*g(t-.4,.27)-z*cos(a),0xffcba9,0,0,(.91-.25*hollow+.068*band-.19*g(d,.7)*g(t-.02,.22))*(.64+.41*exp(-((t-.26)**2)/.029)))
+   const band=g(d-(.11+1.75*t),.176),hollow=g(d-.41-1.51*t,.232)
+   const w=.042+.089*(1-t)**3+.009*t**4+.0045*band-.0037*hollow-.0024*g(t-.5,.21)
+   const z=.044+.048*(1-t)**3+.012*t**4+.0039*band+.0048*g(d,.32)*g(t-.46,.105)
+   const k=b.dot(w*sin(a),y,.001+.011*t-.003*g(t-.4,.27)-z*cos(a),0xffcba9,0,0,(.93-.31*hollow+.114*band-.19*g(d,.7)*g(t-.02,.22))*(.77+.43*exp(-((t-.42)**2)/.046)))
    if(j){const l=i===n-1?k-n+1:k+1;b.ix.push(k-n,k,l,k-n,l,l-n)}
   }
  }

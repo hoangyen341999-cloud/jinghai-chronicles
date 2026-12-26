@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {course,lessonInfo,phrase,lessons,nextBeat,maskFor,drumKey,drumBoth} from './muse-orchestra.js'
 import {theater} from './muse-stage.js'
 import {player} from './muse-player.js'
@@ -224,6 +225,7 @@ export function mount(host,ctx){
    if(count===5)ctx.discover('music-hall','丝竹金鼓','在听潮阁试过了五件乐器，接完了五段各有来处的短句。')
    store()
   }
+  if(!first)celebrate('music',title,(l.hidden?'听记':'跟奏')+' · '+l.notes.length+' 音',{small:true})
   stage.hot(-1);release();lesson=null;sound.ring('win')
   layout()
   const nextName=course[(a+1)%5].name
@@ -425,6 +427,7 @@ export function mount(host,ctx){
    if(mastery()>=6)ctx.discover('music-dawn','六阕天光','已有六首或六种难度的曲子练到了三颗星。')
    store()
   }
+  if(won&&slow)celebrate('music',t.name,'慢练 · 接住 '+correct+' / '+count,{small:true})
   if(won)sound.ring('win')
   const next=sheetIndex===shelf.length-1?'首曲':'下一曲'
   const transcribe=won&&!slow?button('transcribe','摘谱','pen') :''

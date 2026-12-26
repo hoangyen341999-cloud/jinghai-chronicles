@@ -9,7 +9,7 @@ export const smooth=t=>clamp(t)**2*(3-2*clamp(t))
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 export function dateKey(d=new Date()){return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
 const S=[
- ['li','礼','松下弈','与人对弈',null,null,null,'#9ddfc2','落子留一线，让对手接你的行或列。','三种下法，先看对方能去哪里。'],
+ ['li','礼','松下弈','与人对弈',null,null,null,'#9ddfc2','落子留一线，让对手接你的行或列。','六种棋法，解残局、会棋友，也能同席双人。'],
  ['music','乐','听潮阁','古乐与合奏',null,null,null,'#fdaeaf','筝、箫、编钟、琵琶与羯鼓，共谱一曲。','自己写的歌，可以在海上灯会听。'],
  ['archery','射','逐风台','引弓迎战',null,null,null,'#ffac74','算好风向和箭的下坠，一箭破阵。','高处的风旗会告诉你该往哪边瞄。'],
  ['ward','御','归潮阵','布塔守关',null,null,null,'#d2bcff','造塔、布阵，接住一浪高过一浪的潮。','试着留一手，等敌群聚到转角。'],

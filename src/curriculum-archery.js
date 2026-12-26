@@ -1,5 +1,6 @@
 import {volleys,targetAt,shot,aimPoint} from './curriculum-rules.js'
 import {clamp} from './atlas.js'
+import {touchSight} from './bow-sight.js'
 
 const tau=2*Math.PI
 const range=(c,x,y,r,color,edge,width=1)=>{
@@ -29,13 +30,23 @@ function target(c,t,r,lit){
  if(lit)range(c,0,0,r+16,null,'#ffeb94bd',5)
  c.restore()
 }
-function bow(c,x,y,nock){
- c.save();c.translate(360,465)
- c.rotate((x-360)*.00045);c.scale(nock?.86:1,1)
+// Construct the sight line once so string, shaft and first flight frame agree.
+export function courseRig(x,y,draw){
+ const angle=Math.atan2(x-360,Math.max(35,383-y))
+ const tilt=angle*.092,pull=draw?43:21
+ const reach=Math.min(99-pull,Math.max(25,Math.hypot(x-360,y-383)-50))
+ const at=d=>({x:360+Math.sin(angle)*d,y:383-Math.cos(angle)*d})
+ return {angle,tilt,pull,reach,tail:at(-pull),tip:at(reach)}
+}
+function bow(c,rig,draw,loaded){
+ const {angle,tilt,pull,tail,reach}=rig
+ const flex=draw?.89:1
+ c.save();c.translate(360,383);c.rotate(tilt);c.scale(flex,1);c.translate(0,72)
  const limb='M-275 -83Q-258 -62 -229 -81Q-154 -133 -61 -82Q-32 -69 0 -72Q32 -69 61 -82Q154 -133 229 -81Q258 -62 275 -83'
- const h=nock?1:-49
- path(c,`M-274 -83L0 ${h}L274 -83`,'#281d25aa',3)
- path(c,`M-274 -83L0 ${h}L274 -83`,'#fff1c4',1.3)
+ const mx=-Math.sin(angle-tilt)*pull/flex,my=-72+Math.cos(angle-tilt)*pull
+ const string=`M-274 -83L${mx} ${my}L274 -83`
+ path(c,string,'#281d25aa',3)
+ path(c,string,'#fff1c4',1.3)
  path(c,limb,'#42222a',19)
  path(c,limb,'#e8b656',15)
  path(c,limb,'#a64826',10)
@@ -51,10 +62,13 @@ function bow(c,x,y,nock){
  path(c,'M-46 -76 Q0 -67 46 -76','#133537',19)
  for(let j=-4;j<=4;j++)path(c,`M${j*10-3} -81l4 17`,'#c9aa76',3)
  c.restore()
- c.save();c.translate(360,nock?451:420);c.rotate(Math.atan2(y-420,x-360)+Math.PI*.5)
- path(c,'M0 6V-103','#2b2620',8);path(c,'M-1 6V-103','#dfb974',4)
- path(c,'M0 -125L-9 -97L0 -101L9 -97Z','#212a30',2,'#b4e8e1')
- for(let i=0;i<4;i++)path(c,`M-11 ${5-i*6}l11 -9l11 9`,'#922d27',5)
+ if(loaded)arrow(c,tail.x,tail.y,angle,pull+reach)
+}
+function arrow(c,x,y,angle,length){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(length/110,length/110)
+ path(c,'M0 1V-97','#2b2620',8);path(c,'M-1 1V-97','#dfb974',4)
+ path(c,'M0 -110L-9 -86L0 -90L9 -86Z','#212a30',2,'#b4e8e1')
+ for(let i=0;i<3;i++)path(c,`M-9 ${1-i*5}l9 -6l9 6`,'#922d27',4)
  c.restore()
 }
 function cross(c,x,y,color){
@@ -72,13 +86,23 @@ export function firing(ctx){
  const shots=volleys(n,phase)
  if(reduced)for(const a of shots){a.span=0;a.tilt=0}
  let i=0,bulls=0,time=0,misses=0,clock=0,loop=0,stamp=0,pointer=null,flight=null,feedback=null,freeze=false,finished=false
+ let magnifier=0
  const aim={x:360,y:212}
  brief(['开弓定准','读旗换风','追上靶影'][phase],'在画面中拖动准星，松手放箭。向上补偿坠落，迎风偏一点。'+(shots[0].span?'移动靶要瞄在前方。':''))
  field.innerHTML=`<div class="cu-shoot"><div class="cu-readout"><span></span><b></b><span></span></div>
  <canvas width="1440" height="880" tabindex="0" aria-label="射场。方向键瞄准，空格放箭"></canvas>
  <div class="cu-shoot-info"><span>刻度每格 20　·　方向键微调，空格发射</span><b></b></div></div>`
  const canvas=field.querySelector('canvas'),c=canvas.getContext('2d')
- c.scale(2,2);c.lineCap=c.lineJoin='round'
+ function resize(){
+  const ratio=clamp(canvas.clientWidth*devicePixelRatio/720,2,3)
+  canvas.width=Math.round(720*ratio);canvas.height=Math.round(440*ratio)
+  c.setTransform(canvas.width/720,0,0,canvas.height/440,0,0)
+  c.lineCap=c.lineJoin='round'
+  frame.redraw=true
+ }
+ const observer=new ResizeObserver(resize)
+ observer.observe(canvas)
+ resize()
  const q=()=>shots[i]
  const estimate=()=>aimPoint(q(),time)
  function update(){
@@ -93,7 +117,10 @@ export function firing(ctx){
  function paint(){
   const current=q(),t=flight?.t??time,centre=targetAt(current,t)
   const bg=images?.cape
-  if(bg?.naturalWidth)c.drawImage(bg,0,0,720,440)
+  if(bg?.naturalWidth){
+   const width=bg.naturalHeight*720/440
+   c.drawImage(bg,(bg.naturalWidth-width)/2,0,width,bg.naturalHeight,0,-36,720,440)
+  }
   else{c.fillStyle='#A5CCE0';c.fillRect(0,0,720,440)}
   const shade=c.createLinearGradient(0,0,0,440)
   shade.addColorStop(0,'#0a3a5936');shade.addColorStop(.6,'#9beaf130');shade.addColorStop(1,'#104e69d5')
@@ -103,7 +130,7 @@ export function firing(ctx){
   for(let x of [46,674]){
    path(c,`M${x} 61V387`,'#753b25',8);path(c,`M${x-2} 61V387`,'#ffd079',2)
    range(c,x,60,6,'#f4c474','#945b26',2)
-   const flow=current.wind*(1.12+Math.sin(t*3)*.08)||5,dy=current.wind?Math.cos(3*t)*7:42
+   const flow=clamp(current.wind*(1.12+Math.sin(t*3)*.08),-34,39)||5,dy=current.wind?Math.cos(3*t)*7:42
    path(c,`M${x} 70q${flow*.4} ${dy*.63} ${flow} ${dy}l-8 10l8 6q${-flow*.5} ${-dy*.4} ${-flow} ${-dy+7}Z`,'#ffd68b',1,'#c44f30')
   }
   if(current.span){
@@ -129,22 +156,31 @@ export function firing(ctx){
      path(c,`M${aim.x-4} ${aim.y+d}h8 M${aim.x+d} ${aim.y-4}v8`,'#fffed9',2)
     }
    }
+   const draw=pointer!==null
+   bow(c,courseRig(aim.x,aim.y,draw),draw,true)
+   if(magnifier&&draw)touchSight(c,canvas,aim.x,aim.y,720,440,magnifier)
    cross(c,aim.x,aim.y,'#fff2a8')
-   bow(c,aim.x,aim.y,pointer!==null)
   }else{
    const end=flight.result
    const fraction=Math.min(1,(flight.t-flight.start)/current.flight)
-   const trail=new Path2D('M360 410')
+   bow(c,courseRig(aim.x,aim.y,false),false,false)
+   const tip=flight.tip
+   const trail=new Path2D()
+   trail.moveTo(tip.x,tip.y)
    let x,y
    for(let k=1;k<=36;k++){
     const p=k*fraction/36
-    x=360*(1-p)+aim.x*p+current.wind*p*p
-    y=410*(1-p)+aim.y*p+current.drop*p*p-180*p*(1-p)
+    x=tip.x*(1-p)+aim.x*p+current.wind*p*p
+    y=tip.y*(1-p)+aim.y*p+current.drop*p*p-48*p*(1-p)
     trail.lineTo(x,y)
    }
    c.strokeStyle='#fce9aeaf';c.lineWidth=3;c.stroke(trail)
-   range(c,x,y,5,'#ffefbe','#7a3f20',2)
-   if(fraction===1){
+   if(!feedback){
+    const dx=aim.x-tip.x+2*current.wind*fraction
+    const dy=aim.y-tip.y+(2*current.drop+96)*fraction-48
+    const angle=Math.atan2(dx,-dy),length=flight.length*(1-fraction*.75)
+    arrow(c,x-length*Math.sin(angle),y+length*Math.cos(angle),angle,length)
+   }else{
     path(c,`M${end.x} ${end.y}l-13 29`,'#582619',4)
     path(c,`M${end.x-7} ${end.y+31}l-5 -6l-9 2`,'#ba532f',5)
    }
@@ -156,13 +192,15 @@ export function firing(ctx){
  }
  function fire(){
   if(flight||finished)return
-  flight={t:time,start:time,result:shot(q(),time,aim)}
-  feedback=null;update();play('wind')
+  const {tip,reach,pull}=courseRig(aim.x,aim.y,pointer!==null)
+  flight={t:time,start:time,result:shot(q(),time,aim),tip,length:reach+pull}
+  feedback=null;update();play('arrow',.86)
  }
  function landed(){
   feedback=flight.result
   if(feedback.hit){
-   play('hit')
+   play('impact',.78)
+   if(feedback.bull)play('good')
    if(feedback.bull)bulls++
    tell(feedback.bull?'正中靶心！':'穿靶，留心下一阵风。','good')
   }else{
@@ -203,12 +241,13 @@ export function firing(ctx){
   frame.redraw=true
  }
  canvas.onpointerdown=e=>{
-  if(flight||pointer!==null||e.button!==0)return
+  if(flight||pointer!==null||e.button!==0||!e.isPrimary)return
+  magnifier=e.pointerType==='touch'?720/canvas.getBoundingClientRect().width:0
   pointer=e.pointerId;canvas.setPointerCapture(pointer);move(e)
  }
  canvas.onpointermove=e=>{if(!flight&&(e.pointerId===pointer||e.pointerType==='mouse'&&pointer===null))move(e)}
- canvas.onpointerup=e=>{if(pointer===e.pointerId){move(e);pointer=null;fire()}}
- canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;frame.redraw=true}}
+ canvas.onpointerup=e=>{if(pointer===e.pointerId){move(e);fire();pointer=null;magnifier=0}}
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(pointer===e.pointerId){pointer=null;magnifier=0;frame.redraw=true}}
  const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
  frame.redraw=true
  tell('按住可调整，松开发射。'+(q().drop?'准星四周有刻度，偏一格就是 20。':'第一轮不计风和下坠，直接瞄靶心。'))
@@ -225,5 +264,5 @@ export function firing(ctx){
    aim.x=clamp(aim.x+8*x,5,715);aim.y=clamp(aim.y+8*y,5,435);frame.redraw=true;canvas.focus();return true
   }
   if(e.code==='Space'&&e.target.tagName!=='BUTTON'){fire();return true}
- },close(){cancelAnimationFrame(loop)}}
+ },close(){observer.disconnect();cancelAnimationFrame(loop)}}
 }

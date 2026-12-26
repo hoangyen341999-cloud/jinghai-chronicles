@@ -1,5 +1,8 @@
 import {lingHUD,lingBook,lingPanel,islandAction} from './ling-hall.js'
 import {onIsle} from './ling-rules.js'
+import {storyLink,storyPage,returnLamp} from './story.js'
+import {openIntro} from './yun-intro.js'
+import {chooseRoad} from './story-road.js'
 import {newFace} from './cast.js'
 import {portraitImage} from './portrait-atlas.js'
 import {directory,conversation} from './mentor-hall.js'
@@ -9,6 +12,7 @@ import {openSalon} from './portrait-salon.js'
 import {forest} from './forest.js'
 import {mirror} from './mirror.js'
 import {abyss} from './abyss.js'
+import {titan} from './titan.js'
 import {nine} from './nine.js'
 import {verseRoom} from './verse-room.js'
 import {orbitTrial} from './orbit-trial.js'
@@ -20,13 +24,16 @@ import {garden} from './garden.js'
 import {signsRevealed,revealHint} from './curriculum-rules.js'
 import {octants} from './compass.js'
 import {current} from './identity.js'
-import {fellowship} from './fellowship.js'
+import {fellowship,invitation} from './fellowship.js'
+import {vaultWindow} from './vault-window.js'
 import {expedition} from './expedition.js'
 import {portfolio,expose} from './album.js'
 import {region,regions,zoneAt} from './regions.js'
 import {mount as sword} from './sword.js'
+import {mount as mech} from './mech.js'
 import {swordSilk} from "./sword-silk.js"
-import {roamMenu,roamingHud} from './roam-menu.js'
+import {wingStudio} from './wing-studio.js'
+import {showRoam,roamingHud} from './roam-menu.js'
 import {academy} from './seminar.js'
 import {sing} from './whalecall.js'
 import {art} from './images.js'
@@ -41,6 +48,7 @@ import {siege} from './siege.js'
 import {rampart} from './rampart.js'
 import {createWorld} from './world.js'
 import {seaSound} from './muse-sea.js'
+import {foleyClips} from './foley-clips.js'
 import {mount as desk} from './desk.js'
 import {mount as music} from './muse.js'
 import {mount as archery} from './bow.js'
@@ -51,9 +59,13 @@ import {archive,mastery,found,report,summary,today,titles,degrees,rewards,savedD
 import {icon,btn,round,esc} from './mark.js'
 import {chart,learn,notes,prefs,paper} from './chart.js'
 import {wishTree,coloring,pauseOverlay,readBook,storeBook,maxBookBytes} from './haven.js'
+import {initLocale} from './locales.js'
+initLocale()
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
 const title=$('#title'),stage=$('#voyager'),canvas=$('#mountain'),pilot=$('#pilot'),sheet=$('#sheet'),play=$('#play'),callout=$('#callout')
-const runFx=titleFx($('#glint')),player=current(),book=archive(player.key),s=book.s,sound=seaSound(),im={}
+const runFx=titleFx($('#glint')),player=current(),book=archive(player.key),s=book.s,sound=seaSound(foleyClips),im={}
+const qa=location.hash==='#qa'
+let hasFace=!!s.modes.visage?.face
 if(!s.started&&!s.modes.visage?.face){
  s.modes.visage={face:newFace(16),slots:s.modes.visage?.slots||[]}
  s.bareCape=true
@@ -86,22 +98,36 @@ function notice(t,d=2900){
   rank=m.rank;sound.sfx('win');drawHud()
  }else toast(t,d)
 }
-const load=Promise.all(Object.entries(art).map(([k,src])=>{const a=new Image();a.src=src;im[k]=a;return a.decode()}))
+const load=Promise.all(Object.entries(art).map(async([k,src])=>{
+ for(let i=0;i<3;i++){
+  const img=new Image()
+  if(['starwar','lantern'].includes(k))img.fetchPriority='high'
+  img.src=src;im[k]=img
+  try{await img.decode();return}catch(e){
+   if(i===2||src.startsWith('data:'))throw e
+   await new Promise(ok=>setTimeout(ok,450*(i+1)))
+  }
+ }
+}))
 function fit(){
- const k='starwar'
+ const k=s.road==='peace'?'lantern':'starwar'
  if($('#paperSky').dataset.k!==k){
   $('#paperSky').style.backgroundImage='url("'+art[k]+'")';$('#paperSky').dataset.k=k
  }
 }
 const showTitle=()=>{
  fit()
- const shades=!!s.modes.siege?.fallen
- const enterLabel=shades?s.modes.siege.outcome==='lost'?'静观余烬':'灵体巡游':s.started?'重返山海':'启程守城'
+ const shades=!!s.modes.siege?.fallen||s.modes.siege?.outcome==='lost'
+ const peaceful=s.road==='peace'
+ $('.sqMotto').textContent=peaceful?'普通　·　五封海上来信':'魔族入侵　·　守住最后一盏灯'
+ const enterLabel=shades?s.modes.siege.outcome==='lost'?'静观余烬':'灵体巡游':s.started?'重返山海':peaceful?'启程游历':'启程守城'
  $('#start').textContent=enterLabel
  $('#start').setAttribute('aria-label',enterLabel)
  $('#start').disabled=false
- $('#ascend').innerHTML=shades?'<small>此生已尽　·　静看山海</small>':btn('mirror','照影造型','user','')+btn('fronts','十岛烽火','blade','')
- $('.covertools').innerHTML=btn('party','<span>'+esc(player.name||'注册玩家名')+'</span>','user','pearl playerGate','行者名册 · 注册与同游')+btn('trips','山海行游','compass','pearl crestTrip','山海行游 · 试剑、骑马、滑雪和潜水')+round('sound',s.muted?'mute':'sound',s.muted?'开启声音':'静音')+round('prefs','settings','设置与存档')
+ const tools=shades?'':btn('mirror','照影造型','user','')
+ $('#ascend').innerHTML=qa?tools+(shades?'':btn('fronts','十岛烽火','blade','')):
+  tools+btn('yunCast','重选人物','heart','')+btn('yunMode','切换模式','compass','')
+ $('.covertools').innerHTML=btn('party',(player.name?'<span translate="no">':'<span>')+esc(player.name||'注册玩家名')+'</span>','user','pearl playerGate','行者名册 · 注册与同游')+btn('trips','山海行游','compass','pearl crestTrip','山海行游 · 伏魔、机偶、翼坊与游学')+round('sound',s.muted?'mute':'sound',s.muted?'开启声音':'静音')+round('prefs','settings','设置与存档')
 }
 function resumeAudio(){sound.enable();sound.volume(s.volume);sound.mute(s.muted);sound.mix?.(s.mix||{})}
 sound.mute(s.muted);sound.volume(s.volume);sound.mix?.(s.mix||{})
@@ -110,13 +136,14 @@ function toggleMute(){
  if(!s.muted)resumeAudio()
  drawHud();save()
 }
-const worldMusic=()=>sound.scene(idle==='front'||idle==='abyss'||idle==='rampart'?'battle':idle==='rest'?'rest':s.night?'night':'world')
+const worldMusic=()=>sound.scene(idle==='front'||idle==='abyss'||idle==='arena'||idle==='titan'||idle==='rampart'?'battle':idle==='rest'?'rest':s.night?'night':'world')
 function dusk(){
  s.night=!s.night;worldMusic();sound.sfx('wind')
  if(!world){standby();canvas.style.backgroundImage='url("'+art[s.night?'moon':'cape']+'")'}
  drawHud();save()
 }
-const sentinel=siege(s,{
+const battleAPI={
+ home,qa,
  get world(){return world},get mode(){return mode},get idle(){return idle},get modal(){return modal},
  save,sfx:sound.sfx,get muted(){return s.muted},toggleMute,
  drift(){world?.stop();world?.trek.reset();sound.scene('night')},
@@ -124,13 +151,54 @@ const sentinel=siege(s,{
  startFront(q){rest('front',q)},
  startBattle(){rest('rampart')},
  detach(){if(modal)back();if(mode!=='world')exit();if(idle)resume();if(world?.first)observe();world?.stop()}
-})
+}
+const peacefulWatch={step(){},after(){},view:()=>({}),status:()=>null}
+let sentinel=peacefulWatch,campaign
+function road(value){
+ chooseRoad(s,value)
+ if(s.road==='siege'){
+  campaign??=siege(s,battleAPI)
+  sentinel=campaign
+  campaign.mount(true)
+ }else{
+  campaign?.mount(false)
+  sentinel=peacefulWatch
+ }
+}
+road(qa?'siege':s.road)
+function beginIntro(step){
+ title.hidden=true;modal='intro'
+ openIntro({
+  step,mode:s.road,muted:s.muted,face:s.modes.visage?.face,slots:s.modes.visage?.slots,started:s.started||hasFace,
+  onMusic:resumeAudio,onMute:toggleMute,
+  onCrew:/^https?:$/.test(location.protocol)?()=>{modal='';title.hidden=false;load.then(()=>{if(!modal&&mode==='title')open('party')}).catch(()=>toast('画卷载入失败，请刷新'))}:null,
+  onHome(){modal='';showTitle();title.hidden=false;$('#start').focus({preventScroll:true})},
+  onEnter({id,mode}){
+   modal=''
+   if(id!==null){
+    const face=newFace(id)
+    s.modes.visage={face,slots:s.modes.visage?.slots||[]}
+    s.bareCape=true;s.costume='sail'
+    portraitImage(id)
+    world?.fieldKit.hero.setFace(face)
+   }
+   road(mode)
+   start()
+  }
+ })
+}
 const active=()=>mode==='world'&&!modal&&!sentinel.busy
 let cancelLesson=null
 const party=fellowship(sheet,player,s,{
+ arena(){if(world?.first)observe();rest('arena')},
+ sfx:sound.sfx,updateMarket(){chestWindow.update()},
  save,toast,back,get world(){return world},get outside(){return mode==='world'&&!idle&&!sentinel.fallen},get inMenu(){return modal==='party'},
  begin(){back();start();open('party')},menu(){open('party')},refresh(){if(mode==='title')showTitle();else drawHud()},
  meet(q){back();world?.visit(q)}
+})
+const chestWindow=vaultWindow(sheet,s,player,party,{
+ save,toast,back,sfx:sound.sfx,get world(){return world},get started(){return mode==='world'},
+ refresh(){if(mode==='title')showTitle();else drawHud()}
 })
 const quest=expedition(s,{
  player,party,save,toast,back,open,drawHud,get world(){return world},dive(){observe('bay')},exitLens(){observe()},sfx:sound.sfx,
@@ -147,7 +215,7 @@ const targets=Object.fromEntries(field.map(a=>{
  return [a.id,node]
 }))
 const hand=()=>innerWidth<700||matchMedia('(pointer:coarse)').matches
-let nearTag='',introAt=0,awake=false
+let nearTag='',introAt=0,awake=false,firstRoam=false
 function drawHud(){
  awake=signsRevealed(s)
  world?.refreshDial()
@@ -155,11 +223,16 @@ function drawHud(){
  const m=mastery(s)
  $('#courthud').innerHTML=btn('learn',`<b>${m.rank}</b><span><strong>六艺谱</strong><small> · ${titles[m.rank-1]}</small><i><u style="width:${m.ratio*100}%"></u></i></span>`,'','fate','成长与六艺谱')+
  `<div>${world?btn('portrait','同行','user','pearl alongside','同行 · 换装与留影 C'):''}${round('night',s.night?'sun':'night',s.night?'切到白昼':'切到月夜')}${round('sound',s.muted?'mute':'sound',s.muted?'开启声音':'静音')}${round('prefs','settings','设置与玩法')}</div>`
- $('#excursions').innerHTML=btn('mentors','问学','book','pearl mentorGate','问学 · 岛主与六艺师徒 U')+btn('roam','行游','blade','pearl','行游 · 剑修、骑马与飞行 V')+(world?btn(party.id?'party':'discover','<span id="crewCount">'+(party.id?'同游 '+(party.members.length+1):'奇遇')+'</span>','bag','pearl','山海奇遇 · 寻宝、炼器与同游')+round('observe','camera','第一人称取景 Z'):'')
+ if(s.road==='peace')$('#courthud').insertAdjacentHTML('beforeend',storyLink(s))
+ $('#excursions').innerHTML=btn('mentors','问学','book','pearl mentorGate','问学 · 岛主与六艺师徒 U')+btn('roam','行游<kbd>V</kbd><span class="lxTip">点行游，战巨魔、斗机偶、试飞</span>','compass','pearl lxOpen','行游 · 伏魔、机偶、翼坊与游学 V','aria-haspopup="dialog"')+(world?btn(party.id?'party':'discover','<span id="crewCount">'+(party.id?'同游 '+(party.members.length+1):'奇遇')+'</span>','bag','pearl','山海奇遇 · 寻宝、炼器与同游')+round('observe','camera','第一人称取景 Z'):'')
  $('#stepbar').innerHTML=`<div>${btn('chart','舆图','map','pearl mapBtn')}${btn('notes','游记'+(pending(s).length?'<u>'+pending(s).length+'</u>':''),'book','pearl noteBtn')}</div>
  <div>${btn('swim','前游','wave','pearl','按住前游 W')}${round('reset','compass','视角回正')}${round('boost','wind','疾行')}${round('view','eye','静观鲸海 H')}${round('down','fall',world?.submerged?'按住下潜 X':'按住下降 X')}${round('fly',world?.submerged?'jump':'wing',world?.submerged?'按住上浮 · 空格':'轻点跳跃，双击起飞，长按上升')}</div>`
  if(lift!==null)bar.querySelector('[data-a=fly]')?.classList.add('lifting')
  nearTag='\u0001'
+}
+function refreshStory(){
+ const link=$('.yunQuest')
+ if(link)link.outerHTML=storyLink(s)
 }
 function spot(a,announce=true){
  if(a?.region){
@@ -239,6 +312,7 @@ function throughLens(){
  if($('#focal').textContent!==txt)$('#focal').textContent=txt
 }
 function hud(p,near,project,t,kite){
+ if(world)party.draw(p,t,world.first||!!idle||sentinel.fallen||mode!=='world')
  if(sentinel.fallen)return
  if(modal||idle)return
  const moving=!!p.way.length
@@ -251,9 +325,10 @@ function hud(p,near,project,t,kite){
  pilot.classList.toggle('onBack',trek.aboard)
  pilot.classList.toggle('seaSurvey',world.first)
  quest.compass()
- const chest=quest.byHand()
+ const chest=quest.byHand(),team=party.hud(p)
  if(world.first){throughLens();return}
  if(sweeping){tag='sweep';label=btn('stop','略过远眺','fast','pearl')}
+ else if(team){[tag,label]=team}
  else if(chest){tag='box'+chest.id;label=btn('unseal','开启'+chest.name,'bag','solid goInside')+'<small>'+chest.where+'　·　'+(hand()?'轻点开匣':'按 F 开匣')+'</small>'}
  else if(context){[tag,label]=context}
  else if(moving&&id){
@@ -268,7 +343,7 @@ function hud(p,near,project,t,kite){
  }else if(atCourt(p)){
   const here=atHall(p)
   tag='palace'+here+beyond(s)
-  label='<div class="airstrip"><small>云上宫阙　·　'+(here?'观星阁':'北行过桥，沿白玉阶登阁')+'</small><div>'+(here?btn('observatory','观星阁','spark','solid'):btn('walk/observatory','循阶登阁','wing','solid'))+btn('nine','时空之门','spark')+btn('verse/12','唐诗宋词','book')+'</div></div>'
+  label='<div class="airstrip"><small>云上宫阙　·　'+(here?'观星阁':'北行过桥，沿白玉阶登阁')+'</small><div>'+(here?btn('observatory','观星阁','spark','solid'):btn('walk/observatory','循阶登阁','wing','solid'))+btn('nine','时空之门','spark')+btn('verse/12','小学诗词','book')+'</div></div>'
  }else if(near?.tint&&s.found[near.id]){
   tag=near.id+'-meet'
   label=btn('meet/'+near.id,'<span>'+near.name+'　'+letter(near.id).who+'</span>','heart','solid goInside')+'<small>海上来信 · '+letter(near.id).title+'</small>'
@@ -301,6 +376,7 @@ function hud(p,near,project,t,kite){
  }else if(p.boat){tag='boat';label='<span class="firstSteps">泛舟 · 向远方的岛屿驶去</span>'}
  else if(!s.guide)tag=''
 
+ pilot.classList.toggle('lxFirst',firstRoam&&tag.startsWith('gate')&&performance.now()<introAt+6500)
  if(tag!==nearTag){nearTag=tag;nearEl.innerHTML=label;nearEl.classList.toggle('junction',tag.startsWith('plaza'))}
  const skillTime=$('#skillTime')
  if(skillTime){const v=trek.cooldown?'　'+trek.cooldown+'s':hand()?'':'　R';if(skillTime.textContent!==v)skillTime.textContent=v}
@@ -323,6 +399,7 @@ function hud(p,near,project,t,kite){
   const top=innerHeight<475&&innerWidth>innerHeight?(x<302?141:92):(x<354?163:105)
   if(!pt.visible||x<57||x>innerWidth-57||y<top||y>innerHeight-75||
     (Math.abs(x-innerWidth/2)<65&&y>innerHeight*.45&&y<innerHeight*.78)||
+    (trek.air&&Math.abs(x-innerWidth/2)<Math.min(innerWidth*.47,innerHeight*.4+50)&&y>innerHeight*.31&&y<innerHeight*.77)||
     (kite&&Math.abs(kite.x-x)<kite.r+61&&y>kite.y-.88*kite.r&&y<kite.y+1.25*kite.r+38)||
     occupied.some(o=>Math.abs(x-o.x)<111&&Math.abs(y-o.y)<48)||occupied.length>=(hand()?3:5)){
    el.hidden=true;continue
@@ -334,7 +411,7 @@ function hud(p,near,project,t,kite){
 function build(){
  if(world||bad)return
  try{
-  world=createWorld(canvas,im,s,{active,watches:sentinel.view,save,portal:k=>{if(active()&&!idle&&!world.first)rest(k)},clearPads,peers:()=>party.members,spatial:sound.spatial,inCourse:()=>separateMaps.includes(idle),discovery:(key,t,d)=>{if(found(s,'journey/'+key,t,d))save()},inspect:k=>rest('portrait',k),pickLeaf:at=>open('tree',at),spot,arrive,hud,dusk,play:sound.play,return:()=>rest('ride'),bonus:()=>rank-1,toast,sfx:sound.sfx})
+  world=createWorld(canvas,im,s,{active,watches:()=>sentinel.view(),save,portal:k=>{if(active()&&!idle&&!world.first)rest(k)},clearPads,peers:()=>party.members,spatial:sound.spatial,inCourse:()=>separateMaps.includes(idle),discovery:(key,t,d)=>{if(found(s,'journey/'+key,t,d))save()},inspect:k=>rest('portrait',k),pickLeaf:at=>open('tree',at),spot,arrive,hud,dusk,play:sound.play,return:()=>rest('ride'),bonus:()=>rank-1,toast,sfx:sound.sfx})
  }catch(e){
   console.error(e);bad=true
   stage.classList.add('flatonly')
@@ -349,6 +426,7 @@ function fitting(tryId){
  pilot.hidden=false;pilot.className='atRest'
  function leave(){
   tickIdle?.stop();tickIdle=null;idle=''
+  hasFace=!!s.modes.visage?.face
   world?.fieldKit.hero.setFace(s.modes.visage?.face)
   $('#rest').replaceChildren();pilot.className='';stage.hidden=true
   mode='title';title.hidden=false;showTitle();$('#start').focus({preventScroll:true})
@@ -362,7 +440,7 @@ function start(){
  const first=!s.started
  lastFrame=performance.now();started=true;rank=mastery(s).rank;mode='world';s.started=true;save()
  title.hidden=true;stage.hidden=false;pilot.hidden=false
- build();drawHud();introAt=performance.now()+9200;worldMusic()
+ build();firstRoam=first;drawHud();introAt=performance.now()+9200;worldMusic()
  canvas.focus({preventScroll:true})
  if(!world){standby();open('chart')}
  else{
@@ -378,6 +456,7 @@ function standby(){
  nearEl.innerHTML=btn('chart','展开舆图','map','solid goInside')+'<small>平面游览 · 从地名进入六艺</small>'
 }
 function back(){
+ if(modal==='dye')refreshStory()
  cancelLesson?.();cancelLesson=null
  if(modal==='proof')proof=null
  if(modal==='confirm')importing=null
@@ -392,7 +471,7 @@ function home(){
  sound.spatial?.(0,null)
  back()
  if(idle)resume()
- world?.stop();world?.save()
+ world?.stop();world?.save();save()
  mode='title';title.hidden=false;stage.hidden=true;showTitle()
  sound.scene('title')
 }
@@ -404,8 +483,9 @@ function toggleVeil(){
  else{clearTimeout(toastId);callout.classList.remove('show')}
 }
 canvas.addEventListener('click',()=>{if(pilot.classList.contains('calm'))toggleVeil()})
-const separateMaps=['front','rampart','mirror','course','abyss','nine','treeWood','mushroom']
+const separateMaps=['front','rampart','mirror','course','abyss','titan','arena','nine','treeWood','mushroom']
 function resume(){
+ if(idle==='ride')refreshStory()
  tickIdle?.stop?.()
  if(idle==='mirror')world?.fieldKit.hero.setFace?.(s.modes.visage?.face)
  if(separateMaps.includes(idle))world?.setSize()
@@ -422,6 +502,7 @@ function useGear(){
  else open(item==='letter'?'notes':'chart')
 }
 function rest(k,first){
+ if(s.road==='peace'&&['rampart','front'].includes(k))return
  if(sentinel.fallen)return
  if(k==='portrait'){clearTimeout(toastId);callout.classList.remove('show')}
  if((k==='choir'||k==='sky')&&book.allowed){clearTimeout(toastId);callout.classList.remove('show')}
@@ -447,12 +528,12 @@ function rest(k,first){
    tickIdle=guardIsland($('#rest'),s,first,{save,fall:sentinel.fall,sfx:sound.sfx,exit(){resume();sentinel.fronts(first.id)}})
   }catch(e){console.error(e);resume();toast('未能打开战场，请检查三维加速设置。')}
  }
- else if(idle==='rampart'||idle==='abyss'||idle==='nine'||idle==='mirror'){
+ else if(idle==='rampart'||idle==='abyss'||idle==='arena'||idle==='titan'||idle==='nine'||idle==='mirror'){
   clearTimeout(toastId);callout.classList.remove('show')
   const api={exit(){const fighting=idle==='rampart';resume();if(fighting)sentinel.leaveBattle()},
    get stage(){return sentinel.stage},get clues(){return sentinel.clues},get line(){return sentinel.line},win:sentinel.win,fall:sentinel.fall,look:world?.look,save,sfx:sound.sfx,toast,get muted(){return s.muted},toggleMute,read:id=>{resume();open('verse',id)}}
   try{
-   tickIdle=idle==='rampart'?rampart($('#rest'),s,api):idle==='mirror'?mirror($('#rest'),s,api):idle==='abyss'?abyss($('#rest'),s,api):nine($('#rest'),s,api,first)
+   tickIdle=idle==='arena'?party.battle($('#rest'),api,world.fieldKit):idle==='titan'?titan($('#rest'),s,api,world.fieldKit):idle==='rampart'?rampart($('#rest'),s,api):idle==='mirror'?mirror($('#rest'),s,api):idle==='abyss'?abyss($('#rest'),s,api):nine($('#rest'),s,api,first)
    if(!tickIdle.stop)tickIdle.stop=()=>tickIdle?.dispose?.()
   }catch(e){console.error(e);resume();toast('这处秘境未能打开。请试试轻盈画质。',3500)}
  }
@@ -486,6 +567,12 @@ function open(k,id){
  const scroll=k===modal&&k!=='chart'&&!['academy','mentors','audience','ling'].includes(k)&&!needsWarning?$('.sheet-scroll')?.scrollTop:0
  modal=k;sheet.hidden=false;stage.inert=title.inert=true
  switch(k){
+  case 'story':{
+   const page=storyPage(s,im)
+   sheet.innerHTML=page.html
+   sheet.querySelector('.yunPageArt').style.backgroundImage='url("'+page.image+'")'
+   break
+  }
   case 'ling-book':sheet.innerHTML=lingBook(s);break
   case 'ling':cancelLesson=lingPanel(sheet,s,id,world.ling);break
   case 'mentors':sheet.innerHTML=directory(s,id);break
@@ -499,6 +586,7 @@ function open(k,id){
    break
   }
   case 'party':party.menu();break
+  case 'vault':case 'market':cancelLesson=chestWindow.menu(k,id);break
   case 'verse':cancelLesson=verseRoom(sheet,s,id,{canTravel:!!world,save,unmute:toggleMute,sfx:sound.sfx});break
   case 'observatory':orbitTrial(sheet,s,{save,p:world?.p,sfx:sound.sfx,toast});break
   case 'treasury':cancelLesson=treasury(sheet,id,{sfx:sound.sfx});break
@@ -510,7 +598,13 @@ function open(k,id){
   case 'album':sheet.innerHTML=portfolio(s,world?.first);break
   case 'proof':sheet.innerHTML=proof.html;break
   case 'silk':cancelLesson=swordSilk(sheet,s,{save,sfx:sound.sfx,air:world?.trek?.mode==='sword',canFly:!!world});break
-  case 'roam':sheet.innerHTML=roamMenu(s,world?.trek,world?.p);break
+  case 'wings':cancelLesson=wingStudio(sheet,s,{save,sfx:sound.sfx,air:world?.trek.mode==='wing',apply(fly){
+   world.equipWings();nearTag=''
+   if(fly&&world.trek.mode!=='wing')motion('wing')
+   else {back();sound.sfx('good')}
+   toast(world.trek.wing.name+' · '+(world.trek.mode==='wing'?'长按上升，松开悬停':'已装备，双击起飞'),2200)
+  }});break
+  case 'roam':firstRoam=false;pilot.classList.remove('lxFirst');showRoam(sheet,s,world?.trek,world?.p);break
   case 'academy':cancelLesson=academy(sheet,s,id,{im,save,sound,finish(id,trial){const r=summary(s,id,trial);if(r.raised)notice('阅历提升');else drawHud();return r}});break
   case 'chart':chart(sheet,s,world?.p||origin,id,!world);break
   case 'learn':sheet.innerHTML=learn(s);break
@@ -519,7 +613,7 @@ function open(k,id){
    sheet.innerHTML=prefs(s,book.allowed,bad,book.conflict,book.unreadable)
    if(world?.look&&k==='prefs')cancelLesson=lookSettings(sheet,world.look)
    break
-  case 'meet':meet(sheet,s,id,im,{save,toast,sfx:sound.sfx,renew:()=>{drawHud();if(mastery(s).rank>rank)notice('一封新信')}});break
+  case 'meet':meet(sheet,s,id,im,{save,refreshStory,toast,sfx:sound.sfx,renew:()=>{drawHud();if(mastery(s).rank>rank)notice('一封新信')}});break
   case 'stars':stargaze(sheet,s,id,im,{save,sfx:sound.sfx,flat:!world,changed:()=>{rank=mastery(s).rank;drawHud()}});break
   case 'tree':
    cancelLesson=wishTree(sheet,s,{
@@ -536,7 +630,7 @@ function open(k,id){
    });break
   case 'confirm':sheet.innerHTML=paper(k,`<p>载入后，现有的进度和作品将被替换，树洞的留言保留。可以先下载当前行囊。</p><div class="dock">${btn('export','导出现有行囊','save')}${btn('confirm','确认载入','check','solid')}</div>`,'载入行囊');break
  }
- $('.sheet-scroll').scrollTop=scroll||0
+ if(k!=='meet')$('.sheet-scroll').scrollTop=scroll||0
  if(k==='roam'&&id==='poses'){
   const selected=sheet.querySelector('.poseRack .solid')
   selected?.focus({preventScroll:true})
@@ -596,14 +690,14 @@ function course(kind){
 function enter(id,advanced=false){
  if(sentinel.fallen)return
  clearTimeout(toastId);callout.classList.remove('show')
- const a=lookup[id],duel=id==='sword'
+ const a=lookup[id],duel=id==='sword'||id==='mech'
  if(!a&&!duel)return
  if(mode==='title'){back();start()}
  if(mode!=='world')return
  back();world?.stop()
  if(!world&&id==='tower'){open('chart');return}
  if(!s.visited.includes(id)){s.visited.push(id);save()}
- if(duel&&world){world.go('sword',true);spot(region('sword'))}
+ if(duel&&world){world.go('sword',true);spot(region('sword'),false)}
  if(!duel&&world&&(!world.near||world.near.id!==id||world.trek.mode||world.trek.pose))world.go(id,true)
  if(id==='rest'||id==='tower'){
   rest(id==='tower'?'ride':'rest')
@@ -628,9 +722,10 @@ function enter(id,advanced=false){
  }
  try{
   if(advanced)dispose=curriculum(host,api)
+  else if(id==='mech')dispose=mech(host,s,api,()=>{exit();enter('sword')})
   else if(duel)dispose=sword(host,{...api,modes:{visage:s.modes.visage},cape:s.cape,costume:s.costume,bareCape:s.bareCape,
    qualify(){s.modes.sword.qualified=true;found(s,'sword/first','剑印 · 凌云','试剑台出师，学会御剑飞行。');save()},
-   exit(k){exit();if(k==='fly'&&world&&s.modes.sword.qualified)motion('sword')}
+   exit(k){exit();if(k==='fly'&&world&&s.modes.sword.qualified)motion('sword');if(k==='titan'&&world)rest('titan');if(k==='mech')enter('mech')}
   })
   else if(id==='show')dispose=festival(host,s,im,api)
   else if(id==='music')dispose=music(host,api)
@@ -684,18 +779,22 @@ $('#ocean').addEventListener('click',e=>{
  const el=e.target.closest('button[data-a]')
  if(!el||el.disabled||el.closest('.oakwrite,.tintBox'))return
  const [key,param]=el.dataset.a.split('/')
+ if(s.road==='peace'&&['fronts','seal','rampart'].includes(key))return
+ if(mode==='title'&&(key==='yunMode'||key==='yunCast')){beginIntro(key==='yunMode'?'mode':'cast');return}
  if(mode==='title'&&key==='salon'){artRoom();return}
  if(mode==='title'&&key==='codex'){inspectGuest('N04',sentinel.fallen?null:fitting);return}
  if(mode==='world'&&sentinel.fallen)return
  if(mode==='title'&&key==='mirror'&&!sentinel.fallen){fitting();return}
  if(mode==='title'&&sentinel.fallen&&['trips','mirror','rampart'].includes(key)){back();start();return}
- if(mode==='title'&&!['party','switch','host','join','depart','salute','start','sound','prefs','back','export','confirm','import','retrySave','home','quality','guide','rain'].includes(key)){
+ if(key.startsWith('party-')){party.act(key,param);return}
+ if(mode==='title'&&!['party','vault','market','switch','host','join','depart','salute','start','sound','prefs','back','export','confirm','import','retrySave','home','quality','guide','rain'].includes(key)){
   back();start()
  }
  if(key.startsWith('ling-')){if(!sentinel.fallen)lingAction(key,param);return}
  switch(key){
   case 'start':start();break
   case 'party':open('party');break
+  case 'vault':case 'market':open(key,param);break
   case 'switch':case 'host':case 'depart':case 'salute':case 'follow':party.act(key,param);break
   case 'treasury':if(cache(param)&&owned(s,param))open('treasury',param);break
   case 'chapters':if(school.some(a=>a.id===param)){if(world?.first)observe();enter(param,true)}break
@@ -708,6 +807,8 @@ $('#ocean').addEventListener('click',e=>{
   case 'fronts':if(world)sentinel.fronts();break
   case 'rampart':if(world)sentinel.battle();break
   case 'mirror':if(world){if(world.first)observe();rest('mirror')}break
+  case 'mech':if(world?.first)observe();enter('mech');break
+  case 'titan':if(world){if(world.first)observe();rest('titan')}break
   case 'abyss':if(world){go('forge',true);rest('abyss')}break
   case 'nine':if(world){if(world.first)observe();rest('nine',param)}break
   case 'verse':open('verse',param);break
@@ -759,6 +860,25 @@ $('#ocean').addEventListener('click',e=>{
   case 'walk':case 'hop':go(param,key==='hop');break
   case 'mentors':case 'audience':if(world?.first)observe();open(key,param);break
   case 'seal':if(world)sentinel.speak(+param);break
+  case 'story':if(s.road==='peace'){if(world?.first)observe();open('story')}break
+  case 'storyVisit':{
+   if(s.road!=='peace'||!islandLetters(param))break
+   quest.clear()
+   const q=person(param),academy=world?.defense.academy
+   if(academy){
+    world.visit(academy.meet(param));academy.leave()
+    world.draw(.001)
+   }
+   spot(q.place,false);recordVisit(s,q);save()
+   open('meet',param)
+   break
+  }
+  case 'storyEnd':
+   if(returnLamp(s)){
+    quest.clear();world?.go('gate',true);world?.draw(.001)
+    save();drawHud();open('story');sound.sfx('whale')
+   }
+   break
   case 'meet':open('meet',param);break
   case 'stars':open('stars',param);break
   case 'overhead':
@@ -776,7 +896,19 @@ $('#ocean').addEventListener('click',e=>{
    canvas.focus({preventScroll:true});break
   case 'listen':sound.play(melody(s));toast('海上来信 · 听见来自群岛的旋律');break
   case 'newLeaf':open('tree','new');break
-  case 'direct':if(world?.first)observe();enter(param);break
+  case 'direct':{
+   if(world?.first)observe()
+   enter(param)
+   // Only the two named shortcuts should open a subroom. A saved painting
+   // or finished puzzle may keep the usual footer hidden, so use 选关 then.
+   const door=el.dataset.desk
+   if(door&&mode===param){
+    const target='[data-d="'+door+'"]'
+    if(!play.querySelector(target))play.querySelector('[data-d=choose]')?.click()
+    play.querySelector(target)?.click()
+   }
+   break
+  }
   case 'stop':world?.stop();canvas.focus();break
   case 'boost':world?.boost();canvas.focus();break
   case 'fly':world?.fly();canvas.focus();break
@@ -788,6 +920,7 @@ $('#ocean').addEventListener('click',e=>{
   case 'resume':resume();break
   case 'veil':toggleVeil();break
   case 'silk':open('silk');break
+  case 'wings':if(world)open('wings');break
   case 'lookBank':
    if(['0','1','2'].includes(param)){
     s.lookBank=Number(param);save()
@@ -840,24 +973,25 @@ sheet.addEventListener('change',async e=>{
  }catch{toast('行囊格式不符，原进度仍然保留。')}
 })
 window.addEventListener('keydown',e=>{
- if(modal==='salon'||mode!=='world'&&mode!=='title'||e.metaKey||e.ctrlKey||e.altKey)return
+ if(modal==='salon'||modal==='intro'||mode!=='world'&&mode!=='title'||e.metaKey||e.ctrlKey||e.altKey)return
  const key=e.code
  if(modal){
   if(key==='Escape'&&!e.isComposing){e.preventDefault();back();return}
   if(key==='Tab'){
-   const controls=$$('#sheet button:not(:disabled),#sheet input:not([hidden]),#sheet textarea')
+   const controls=$$('#sheet button:not(:disabled),#sheet input:not([hidden]),#sheet textarea,#sheet select:not(:disabled),#sheet summary').filter(el=>el.getClientRects().length)
    let i=controls.indexOf(document.activeElement)+(e.shiftKey?-1:1)
    if(i<0||i>=controls.length){e.preventDefault();controls[(i+controls.length)%controls.length].focus()}
   }
-  if(e.target.matches('textarea,input'))return
+  if(e.target.matches('textarea,input,select'))return
+  if(key==='KeyO'&&['vault','market'].includes(modal)){back();return}
   if(key==='KeyU'&&['mentors','audience'].includes(modal)){back();return}
-  if(key==='KeyV'&&modal==='roam'){back();return}
+  if(key==='KeyV'&&modal==='roam'){if(!e.repeat)back();return}
   if((key==='KeyM'&&modal==='chart')||(key==='KeyJ'&&modal==='learn'))back()
   return
  }
  if(e.repeat)return
  if(mode==='title'){if(key==='Enter'&&e.target.tagName!=='BUTTON')$('#start').click();return}
- if(['front','rampart','sky','mirror','abyss','nine','mushroom','treeWood'].includes(idle))return
+ if(['front','rampart','sky','mirror','abyss','titan','arena','nine','mushroom','treeWood'].includes(idle))return
  if(idle){
   if((idle==='ride'||idle==='rest')&&key==='KeyH'){
    toggleVeil();return
@@ -866,6 +1000,7 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(key==='KeyK'&&world){lingAction('ling-book');return}
+ if(key==='KeyO'){if(world?.first)observe();open('vault');return}
  if(key==='KeyU'){if(world?.first)observe();open('mentors');return}
  if(key==='KeyF'&&world&&quest.byHand()){quest.act('unseal');return}
  if(world?.first){
@@ -981,9 +1116,12 @@ function loop(ts){
  sound.adapt({mode,idle,modal,night:s.night,fallen:sentinel.fallen,lost:sentinel.lost,altar:sentinel.view().altar,
   flight:trek?.air,ride:trek?.mode,submerged:world?.submerged,court:world?.p&&atCourt(world.p)},dt)
 }
+if(qa||invitation())title.hidden=false
+else beginIntro('intro')
 fit();requestAnimationFrame(loop)
 load.then(()=>{
  showTitle();today(s)
+ if(invitation()&&mode==='title'&&!modal)open('party')
  const preheat=()=>{if(mode==='title'&&!world&&!bad&&!document.hidden&&!modal){build();world?.draw(0)}}
  setTimeout(()=>window.requestIdleCallback?requestIdleCallback(preheat,{timeout:1900}):preheat(),1250)
 }).catch(e=>{console.error(e);$('#start').textContent='画卷载入失败，请刷新'})

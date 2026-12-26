@@ -202,7 +202,7 @@ export function createWorld(element,id,api){
   if(s.art)return
   for(let i=0;i<n*n;i++){
    const prev=piecesByKey.get(i)
-   let v=id==='shu'?s.q.ends[i]:id==='math'?s.values[i]:s.analysis.board[i]
+   let v=id==='shu'?s.q.ends[i]:id==='math'?s.values[i]:Math.max(0,s.analysis.board[i])
    const key=id==='shu'?s.q.letters[i]:id==='li'?''+(s.analysis.last===i)+(s.analysis.win?.includes(i)??false):''+s.view+s.analysis.conflicts.has(i)+!!s.q.start[i]
    if(prev&&prev.value===v&&prev.k===key)continue
    if(prev){pieces.remove(prev.g);piecesByKey.delete(i)}
@@ -212,6 +212,7 @@ export function createWorld(element,id,api){
    const it=piecesByKey.get(i)
    it.n=n
    if(prev?.value===v||id==='shu')it.elapsed=1
+   if(!snap&&!reduced&&it.elapsed<1)s.animate?.(s,it,prev,unit)
   }
   // The next touch can arrive before the next render. New towers still
   // have identity world matrices until we update them explicitly.
@@ -244,10 +245,11 @@ export function createWorld(element,id,api){
   if(Math.abs(turn-aimTurn)<.001)turn=aimTurn
   arrange()
   for(let item of piecesByKey.values()){
-   if(item.elapsed<1){item.elapsed=min(1,item.elapsed+dt*3.3);changed=true}
+   if(item.elapsed<1){item.elapsed=min(1,item.elapsed+dt*(item.speed||3.3));changed=true}
    const u=item.elapsed,v=1-Math.pow(1-u,3),rise=id==='li'?.452:0
    item.g.position.y=faceLevel+(1-v)*rise+.044*sin(u*2*PI)
    item.hub.scale.y=(.21+.79*v)*item.scale
+   if(item.animate){item.animate(u,faceLevel);if(u===1)item.animate=null}
    if(item.token&&id==='math'){
     item.token.rotation.order='YXZ';item.token.rotation.y=turn
    }

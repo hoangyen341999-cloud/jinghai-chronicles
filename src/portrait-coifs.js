@@ -523,7 +523,7 @@ export function regalia(style,{b,gem,fabric,wire,mount,pearl,blossom}){
    const cx=acid?8:23,reach=acid?116:deer?72:88
    for(let j=0;j<2;j++){
     const k=j?primary:acid?0xef6754:gold
-    const p=t=>[s*(cx+reach*t+5*sin(t*17)),y+(j?86:50)*t+sin(4*t)*11,z+33*t+23*j]
+    const p=t=>[s*(cx+reach*t+5*sin(t*17)),y+(j?acid?47:86:acid?27:50)*t+sin(4*t)*11,z+33*t+23*j]
     wire(seq(19,p),seq(19,t=>2.1+(1-t)*(acid?4:6)),k)
     for(let i=0;i<5;i++){
      const [x,a,f]=p(.22+i*.176),r=i%2===0?1:-1
@@ -533,6 +533,18 @@ export function regalia(style,{b,gem,fabric,wire,mount,pearl,blossom}){
     }
    }
    if(acid){
+    for(let j=0;j<6;j++){
+     const ox=56+j*7,v=j*1.413
+     const fan=t=>[s*(ox+26*t+5*sin(11*t+v)),201+t*(47+11*sin(v))+3*sin(t*13),-74+29*t+sin(v)*12]
+     wire(seq(16,fan),seq(16,t=>4.16-2.8*t),j%2?0xe47668:0xf09787)
+     for(let k=1;k<5;k++){
+      const [x,y,z]=fan(.2*k),d=k%2===1?1:-1
+      const tip=[x+s*11*d,y+11+3*cos(v+k),z+4*d]
+      wire([[x,y,z],[x+s*9*d,y+4,z+4*d],tip],[2.4,2.1,1.37],0xef9085)
+      pearl(...tip,1.86,0xf7c9b2)
+     }
+    }
+    flowers(s*45,207,-95,15,0xffeace,white)
     flowers(s*86,202,-72,17,0xeac4b6,white)
     wire([[s*70,194,-78],[s*113,189,-60],[s*135,172,-58]],2,gold)
     droplet(s*135,172,-58,83,white)

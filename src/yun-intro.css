@@ -1,0 +1,238 @@
+#yunIntro{
+ --y-gold:#f6ce85;--y-cream:#fff6d5;--y-ink:#05162a;--y-cyan:#8adbd3;
+ --y-edge:max(2.35vw,env(safe-area-inset-right),env(safe-area-inset-left),15px);
+ --y-gap:max(2.5vh,env(safe-area-inset-top),10px);
+ --y-foot:max(4vh,env(safe-area-inset-bottom),14px);
+ position:fixed;inset:0;z-index:4800;isolation:isolate;overflow:hidden;
+ color:var(--y-cream);background:var(--y-ink);outline:none;letter-spacing:.09em;
+ font:600 clamp(14px,1.25vw,20px)/1.5 var(--serif);
+}
+#yunIntro button{letter-spacing:inherit;font:inherit;color:inherit;padding:0;border:0;background:none}
+#yunIntro button:focus-visible{outline:2px solid var(--y-cream);outline-offset:3px}
+#yunIntro svg{display:block;width:1.2em;height:auto;flex:none}
+#yunIntro :is(.yunCinema,.yunSky,.yunCast,.yunWash,.yunMode,.yunScene,.yunLight,.yunStill,.yunReal,.yunReal canvas){
+ position:absolute;inset:0;width:100%;height:100%;overflow:hidden;
+}
+#yunIntro img,.yunSky picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.yunLight{pointer-events:none;z-index:1}
+#yunIntro :is(.yunLeft,.yunRight){position:absolute;display:flex;align-items:center;gap:1.35em;top:var(--y-gap);z-index:4;font-size:clamp(14px,1.14vw,21px)}
+.yunLeft{left:var(--y-edge)}.yunRight{right:var(--y-edge)}
+#yunIntro :is(.yunLeft,.yunRight) button{display:flex;min-height:40px;align-items:center;gap:.4em;text-shadow:0 1px 4px #000,0 1px 8px #031420;filter:drop-shadow(0 2px 4px #00142e)}
+#yunIntro :is(.yunLeft,.yunRight) button:hover{color:var(--y-gold)}
+#yunIntro #yunMusic{position:relative;justify-content:center;width:40px;border:1px solid #ffe4a672;border-radius:50%;background:#000f2263}
+#yunMusic[aria-pressed=false]::after{content:'';position:absolute;background:currentColor;width:64%;height:1.5px;transform:rotate(47deg);box-shadow:0 1px 2px #001423}
+#yunIntro #yunSkip{letter-spacing:.15em}
+#yunIntro #yunSkip svg{width:1em}
+
+/* Three paintings form the horizon behind the moving lights. */
+.yunCinema{isolation:isolate}
+.yunSky{background:#082a49}
+.yunSky>*{will-change:transform,opacity}
+#yunIntro .yunSky>img:nth-child(2){object-position:43% 50%}
+#yunIntro .yunSky>img:last-child{object-position:66% 28%}
+.yunCinema::before,.yunCinema::after,.yunCast::after,.yunHero::after,.yunMode::before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+}
+.yunCinema::before{z-index:1;background:linear-gradient(180deg,#0311254a,transparent 18%,transparent 68%,#000b20b8),radial-gradient(ellipse at 47% 43%,transparent 55%,#000e2144)}
+.yunCinema::after{background:linear-gradient(100deg,#001931b0 0,#00192e5b 24%,transparent 44%);opacity:var(--y-brand)}
+.yunLogo{position:absolute;z-index:2;top:43%;left:17.4%;width:max-content;text-align:center;
+ font-size:min(10.6vw,17vh);pointer-events:none;filter:drop-shadow(0 2px 5px #002440a8) drop-shadow(0 6px 28px #00163580)}
+#yunIntro .yunLogo svg{width:1.23em;color:var(--y-gold);margin:auto}
+.yunBrand{font-size:.161em;line-height:1.6;letter-spacing:.65em;text-indent:.65em;color:var(--y-cream);margin-bottom:.5em}
+.yunWord,.yunWho strong,.yunRoad strong{position:relative;display:grid;font:400 1em/.83 var(--brush);grid-template-columns:repeat(2,.9em);transform:rotate(-7deg)}
+.yunWord span,.yunWho strong span,.yunRoad strong{
+ color:#ffefb7;color:transparent;background:linear-gradient(145deg,#fff6d5 11%,#fffbef 36%,#ffe6a3 62%,#e5b462 88%);
+ -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .013em 0 #8346259e);
+}
+.yunWord span,.yunWho strong span{padding:.2em;margin:-.2em}
+.yunWord span:nth-child(1){font-size:1.21em;transform:translate(-.08em,-.025em)}
+.yunWord span:nth-child(2){font-size:.89em;transform:translate(.21em,.185em)}
+.yunWord span:nth-child(3){font-size:.98em;transform:translate(.14em,.03em)}
+.yunWord span:nth-child(4){font-size:1.06em;transform:translate(.09em,.055em)}
+.yunWord b,.yunWho>span{
+ display:block;width:max-content;writing-mode:vertical-rl;color:#fff2c7;background:linear-gradient(130deg,#dd5433,#922a1a);
+ font:700 .13em/1.15 "Kaiti SC",var(--serif);letter-spacing:.12em;padding:.32em .15em .21em;
+ border:1px solid #ffdc9f;border-radius:12% 16% 7% 14%;box-shadow:0 0 0 2px #a82c18;
+}
+.yunWord b{position:absolute;bottom:.08em;left:-.46em;transform:rotate(4deg)}
+.yunLine{position:absolute;z-index:2;bottom:7%;left:0;width:100%;display:flex;gap:1.2em;align-items:center;justify-content:center;
+ color:#fff9e7;font:600 clamp(16px,1.75vw,32px)/1.5 var(--serif);letter-spacing:.23em;text-shadow:0 1px 3px #000,0 1px 10px #000}
+.yunLine::before,.yunLine::after,.yunRoad strong::before,.yunRoad strong::after{
+ content:'';width:3.8em;height:.42em;display:block;background:linear-gradient(to right,transparent,#ffe4a9);
+ clip-path:polygon(0 44%,88% 44%,94% 0,100% 50%,94% 100%,88% 56%,0 56%);
+}
+.yunLine::after,.yunRoad strong::after{transform:scaleX(-1)}
+.yunTime{height:2px;position:absolute;z-index:3;bottom:0;left:0;width:100%;transform-origin:left;background:linear-gradient(90deg,#e6ab5177,#ffdb8e 98%,white);box-shadow:0 0 10px #f2a338a8}
+
+/* Portrait plate on the left, twenty painted seals on the right. */
+.yunCast{background:linear-gradient(138deg,#001426,#082335 72%,#0e3c4d)}
+#yunIntro .yunWash{opacity:.4;mix-blend-mode:screen;mask-image:linear-gradient(to left,black,transparent 83%)}
+#yunIntro .yunWash img{object-position:88% center}
+.yunHero{position:absolute;left:0;top:0;width:60%;height:100%;mask-image:linear-gradient(to right,black 57%,#000d 69%,transparent 97%)}
+#yunIntro .yunStill img{object-position:50% 27%;animation:yunArrive .5s ease-out both}
+.yunHero::after{background:linear-gradient(180deg,#050f2361,transparent 18%,transparent 60%,#000f27df 94%,#04172b),linear-gradient(90deg,#04142d4a,transparent 25%)}
+.yunCast::after{background:linear-gradient(180deg,#04091d52,transparent 14%,transparent 86%,#00132744)}
+.yunBio{position:absolute;left:5.8%;bottom:8%;width:42%;z-index:2;pointer-events:none;text-shadow:0 1px 5px #000}
+.yunWho{display:flex;align-items:center;gap:.23em;font-size:min(6.9vw,11.8vh);animation:yunArrive .45s ease-out}
+.yunWho strong{grid-template-columns:repeat(3,.91em);line-height:1.1;text-shadow:none;transform:rotate(-5deg);filter:drop-shadow(0 3px 7px #002036)}
+.yunWho strong span:first-child{font-size:1.2em;transform:translate(-.13em,-.018em)}
+.yunWho strong span:nth-child(2){transform:translate(.03em,.09em)}
+.yunWho strong span:nth-child(3){transform:translateY(.04em)}
+.yunWho strong:has(span:nth-child(2):last-child){grid-template-columns:repeat(2,.91em)}
+.yunWho>span{font-size:max(12px,.145em);text-shadow:none;transform:rotate(3deg)}
+.yunTale{font-size:clamp(14px,1.21vw,22px);line-height:1.8;max-width:30em;letter-spacing:.105em;text-wrap:pretty}
+.yunTale b{color:var(--y-gold);margin-right:.85em}
+.yunTale b::after{content:' ·';margin-left:.45em}
+.yunBook{position:absolute;top:50%;left:74%;transform:translate(-50%,-50%);z-index:2;
+ display:flex;align-items:center;flex-direction:column;gap:min(4.4vh,2.6vw);
+ --y-size:min(6.35vw,10.8vh);--y-space:min(1.55vw,2.45vh)}
+.yunHeading{display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--y-cream);gap:.56em}
+#yunIntro .yunHeading svg{color:var(--y-gold);width:8.4em}
+.yunHeading strong{font-weight:500;letter-spacing:.4em;text-indent:.4em;font-size:min(2.32vw,4vh);white-space:nowrap;text-shadow:0 2px 7px #021328}
+.yunFaces{position:relative;display:grid;grid-template-columns:repeat(5,var(--y-size));gap:var(--y-space)}
+#yunIntro .yunFaces button{
+ position:relative;display:block;width:var(--y-size);height:var(--y-size);
+ border-radius:50%;background:#001d32;border:1px solid #fbe1a7aa;box-shadow:0 4px 14px #02111b88;
+ transition:transform .22s,box-shadow .25s;
+}
+#yunIntro .yunFaces button img{object-position:center 38%;border-radius:50%;opacity:.85;transition:opacity .2s}
+#yunIntro .yunFaces button:hover img,#yunIntro .yunFaces button[aria-pressed=true] img{opacity:1}
+#yunIntro .yunFaces button[aria-pressed=true]{
+ transform:scale(1.045);border-color:#fff6dc;box-shadow:0 0 0 2px #b88432,0 0 0 3px #fff9cf,0 0 18px #ffc965aa;
+}
+.yunFaces button[aria-pressed=true]::before,.yunFaces button[aria-pressed=true]::after{
+ content:'';position:absolute;inset:-8%;border:1px solid var(--y-gold);border-radius:100%;
+}
+.yunFaces button[aria-pressed=true]::after{inset:auto auto -10% 43%;width:14%;height:14%;transform:rotate(45deg);background:#fff7b9;border:1px solid #ad693a;box-shadow:0 0 8px #ffd471;border-radius:0}
+#yunIntro #yunKeep{position:absolute;left:0;bottom:calc(-1 * (var(--y-size) + min(3.1vh,2vw)));display:flex;align-items:center;flex-direction:column;justify-content:center;gap:2px;background:radial-gradient(#214954,#052537);font-size:max(10px,calc(var(--y-size) * .18));letter-spacing:.05em;color:var(--y-gold)}
+#yunIntro #yunKeep svg{width:36%}
+#yunIntro .yunGo{
+ --y-h:clamp(42px,min(4.75vw,7.9vh),86px);
+ width:calc(var(--y-h) * 5.25);height:var(--y-h);position:relative;
+ background:linear-gradient(105deg,#a56e3a,#ffe9ab 21%,#ffefc5 45%,#f8dc97 78%,#af7539);color:#402a1d;
+ font:700 calc(var(--y-h) * .37)/1 var(--serif);letter-spacing:.4em;text-indent:.4em;
+ clip-path:polygon(0 50%,6% 34%,8% 20%,11% 19%,14% 7%,42% 7%,50% 0,58% 7%,86% 7%,89% 19%,92% 20%,94% 34%,100% 50%,94% 66%,92% 80%,89% 81%,86% 93%,58% 93%,50% 100%,42% 93%,14% 93%,11% 81%,8% 80%,6% 66%);
+}
+#yunIntro .yunGo::before,#yunIntro .yunGo::after{content:'';position:absolute;inset:9% 3%;clip-path:inherit;background:#8f5c24;z-index:-1}
+#yunIntro .yunGo::after{inset:11% 3.8%;background:linear-gradient(100deg,#f1c16c,#fff1c3 46%,#e8b35b)}
+#yunIntro .yunGo:hover{filter:brightness(1.12)}
+#yunIntro .yunBook:has(#yunKeep:not([hidden])) .yunGo{margin-left:calc(var(--y-size) * 1.28);width:calc(var(--y-size) * 4.55)}
+@media(hover:hover){#yunIntro .yunFaces button:hover{transform:scale(1.075);border-color:#fff}}
+
+/* Day and night meet at the pass. */
+.yunMode{display:flex;isolation:isolate}
+#yunIntro .yunMode>button[data-yun-mode]{position:relative;flex:1;overflow:hidden;line-height:1.6;transition:flex .65s cubic-bezier(.2,.7,.23,1)}
+#yunIntro .yunMode>button[aria-pressed=true]{flex:1.22}
+#yunIntro .yunMode>button:focus-visible{outline-offset:-5px}
+.yunScene{background:#031025}
+#yunIntro .yunScene img{object-position:40% 50%;transition:filter .5s,transform .85s}
+#yunIntro [data-yun-mode=siege] img{object-position:72% 19%}
+#yunIntro [data-yun-mode][aria-pressed=true] img{transform:scale(1.05)}
+#yunIntro [data-yun-mode][aria-pressed=false] img{filter:saturate(.6) brightness(.68)}
+#yunIntro [data-yun-mode][aria-pressed=false]:hover img{filter:saturate(.85) brightness(.87)}
+.yunScene::after{content:'';position:absolute;inset:0;background:linear-gradient(#020e2766,transparent 20%,transparent 38%,#010c1cda 79%,#030e1d)}
+.yunMode::before{z-index:1;background:linear-gradient(0deg,#000f23bc,transparent 21%)}
+#yunIntro [data-yun-mode=siege]{border-left:1px solid #f8d289bb}
+.yunRoad{position:absolute;display:flex;align-items:center;flex-direction:column;inset:53% 0 auto;gap:.6em;text-shadow:0 1px 5px #000}
+#yunIntro .yunRoad svg{width:1.8em;color:var(--y-gold)}
+[aria-pressed=false] .yunRoad svg path{stroke-dasharray:62 50}
+[aria-pressed=false] .yunRoad svg{fill:#03122866}
+[aria-pressed=false] .yunRoad svg path:last-child{display:none}
+[aria-pressed=true] .yunRoad svg{filter:drop-shadow(0 1px 7px #ffae3d);fill:#b23b26}
+.yunRoad strong{display:flex;align-items:center;gap:.2em;font:400 min(5.7vw,9.5vh)/1.25 var(--brush);text-shadow:none;white-space:nowrap;transform:none}
+.yunRoad strong::before,.yunRoad strong::after{width:.75em;height:.085em}
+[aria-pressed=false] .yunRoad strong{color:#e8e7d8}
+#yunIntro #yunEnter{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(var(--y-foot) * 1.4)}
+.yunConfirm{
+ width:min(26em,92vw);max-height:92vh;padding:1.55em 1.35em .7em;
+ background:linear-gradient(155deg,#103c4b,#06182d);color:var(--y-cream);text-align:center;
+ border:1px solid #d5b477;border-radius:12px;box-shadow:0 16px 55px #0009;
+}
+.yunConfirm::backdrop{background:#020c1bc4}
+.yunConfirm h2{margin:0;font-size:1.35em;color:var(--y-gold)}
+.yunConfirm p{margin:1em 0 1.4em;line-height:1.8;letter-spacing:.045em;text-align:left}
+.yunConfirm b{color:var(--y-gold);white-space:nowrap}
+.yunConfirm>div{display:flex;gap:.8em}
+#yunIntro .yunConfirm button{flex:1;min-height:44px;padding:.6em .35em;letter-spacing:.04em}
+#yunIntro .yunConfirm>div button{border:1px solid #dfbf86;border-radius:6px}
+#yunIntro #yunRetain{color:#402a1d;background:linear-gradient(#fff1c3,#efc779)}
+#yunIntro #yunCancel{margin-top:.45em;min-width:6em}
+#yunIntro .yunConfirm button:hover{box-shadow:inset 0 0 0 1px var(--y-gold)}
+@keyframes yunArrive{0%{opacity:.45;transform:translateX(-1%)}100%{opacity:1;transform:none}}
+
+@media(max-aspect-ratio:11/10){
+ #yunIntro{--y-gap:max(1.6vh,env(safe-area-inset-top),8px);--y-foot:max(2.2vh,env(safe-area-inset-bottom),10px)}
+ .yunBio{bottom:10%;width:44%;left:4%}
+ .yunTale{font-size:13px}
+ .yunHero{width:58%;mask-image:linear-gradient(to right,black 65%,transparent 99%)}
+ #yunIntro .yunBook{--y-size:7vw;--y-space:1.8vw;left:76%}
+ .yunHeading strong{font-size:3vw}
+ .yunRoad{top:57%}
+ .yunRoad>span{font-size:1.8vw}
+}
+@media(max-aspect-ratio:9/10){
+ .yunLogo{top:22.7%;left:38%;font-size:min(19.8vw,9.1vh)}
+ #yunIntro .yunSky>img:nth-child(2){object-position:31% 50%}
+ .yunBrand{font-size:.18em}
+ .yunCinema::after{background:linear-gradient(180deg,#00192d80,transparent 40%)}
+ .yunLine{bottom:7.6%;font-size:clamp(13px,4vw,22px);letter-spacing:.055em}
+ .yunLine::before,.yunLine::after{display:none}
+ .yunHero{width:100%;height:66%;mask-image:linear-gradient(black 52%,#000e 70%,transparent 99%)}
+ #yunIntro .yunStill img{object-position:center 26%}
+ .yunHero::after{background:linear-gradient(#03102091,transparent 22%,transparent 42%,#01112bda 89%)}
+ .yunBio{width:90%;left:5%;bottom:41%}
+ .yunWho{font-size:min(13.5vw,7.3vh)}
+ .yunWho>span{font-size:clamp(10px,1.25vh,15px);writing-mode:horizontal-tb;padding:.1em .38em;font-weight:600;transform:rotate(-3deg)}
+ .yunTale{font-size:clamp(12px,min(3.65vw,1.81vh),21px);line-height:1.51;letter-spacing:.025em;max-width:none}
+ #yunIntro .yunBook{
+  top:auto;bottom:var(--y-foot);left:50%;transform:translateX(-50%);
+  --y-size:min(10.8vw,6.6vh);--y-space:min(2.25vw,1.48vh);
+  gap:min(3.8vw,1.74vh);
+ }
+ .yunHeading{flex-direction:row-reverse;gap:.2em}
+ #yunIntro .yunHeading svg{display:none}
+ .yunHeading::after,.yunHeading::before{content:'';display:block;width:16vw;height:1px;background:linear-gradient(to left,transparent,#e2c48b)}
+ .yunHeading::after{transform:scaleX(-1)}
+ .yunHeading strong{font-size:clamp(14px,2.1vh,24px);letter-spacing:.26em;text-indent:.26em;line-height:1.25}
+ .yunFaces{grid-template-columns:repeat(7,var(--y-size))}
+ #yunIntro .yunBook #yunKeep:not([hidden]){position:relative;inset:auto;font-size:clamp(9px,2.2vw,13px);line-height:1.12;color:var(--y-gold)}
+ #yunIntro #yunKeep svg{display:none}
+ #yunIntro #yunKeep span{max-width:2.2em}
+ #yunIntro .yunGo{--y-h:clamp(40px,6.83vh,78px)}
+ #yunIntro .yunBook:has(#yunKeep:not([hidden])) .yunGo{margin:0;width:calc(var(--y-h) * 5.25)}
+ .yunMode{flex-direction:column}
+ #yunIntro [data-yun-mode=siege]{border:none;border-top:1px solid #f8d289bb}
+ #yunIntro .yunScene img{object-position:24% 50%}
+ #yunIntro [data-yun-mode=siege] img{object-position:72% 39%}
+ .yunMode .yunScene::after{background:linear-gradient(#030a2466,transparent 32%,#01112907 48%,#000b21bc 96%),linear-gradient(80deg,transparent 23%,#001433b5 91%)}
+ .yunMode [data-yun-mode=siege] .yunScene::after{background:linear-gradient(transparent 43%,#030916ce 95%),linear-gradient(105deg,#000c22d9,transparent 66%)}
+ .yunRoad{inset:48% 3.7% auto 47%;transform:translateY(-50%);gap:1vh}
+ [data-yun-mode=siege] .yunRoad{inset:41% 46% auto 1%}
+ .yunRoad strong{font-size:min(8.7vw,5.95vh)}
+ .yunRoad>span{font-size:clamp(12px,3.35vw,20px);max-width:14em;letter-spacing:.03em;text-wrap:pretty}
+ .yunRoad br{display:block}
+ #yunIntro #yunEnter{bottom:var(--y-foot)}
+}
+@media(max-height:550px) and (min-aspect-ratio:9/10){
+ #yunIntro{--y-gap:5px}
+ #yunIntro :is(.yunLeft,.yunRight){font-size:12px}
+ #yunIntro #yunMusic{width:32px;min-height:32px}
+ .yunBio{bottom:5%}.yunTale{font-size:clamp(10px,2.85vh,14px);line-height:1.5}
+ .yunWho>span{font-size:9px}
+ .yunHeading{gap:0}
+ #yunIntro .yunHeading svg{display:none}
+ .yunBook{gap:4vh}
+ #yunIntro .yunGo{--y-h:10.8vh}
+ #yunIntro .yunRoad svg{width:1.3em}
+ .yunRoad{top:45%;gap:1vh}
+ .yunRoad>span{font-size:clamp(10px,2.95vh,16px)}
+ .yunLine{font-size:4vh}
+}
+@media(prefers-reduced-motion:reduce){
+ #yunIntro *,#yunIntro button{animation:none!important;transition:none!important}
+}
+.yunVersion{position:absolute;left:var(--y-edge);bottom:max(1.95vh,env(safe-area-inset-bottom),8px);z-index:2;font:500 clamp(11px,.91vw,17px)/1.5 var(--serif);letter-spacing:.13em;color:#ffefcecc;text-shadow:0 1px 5px #001834}
+@media(max-height:535px) and (min-aspect-ratio:9/10){
+ #yunIntro #yunKeep svg{display:none}
+ #yunIntro #yunKeep span{max-width:2.2em;line-height:1.1;font-size:clamp(8px,2.3vh,11px)}
+}

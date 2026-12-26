@@ -16,7 +16,7 @@ test('吟风台 · 全文、题名、每句与跟吟字数逐一对应',()=>{
   for(const [i,l] of q.lines.entries()){
    assert.ok(identify(l).some(m=>m.v===q&&m.cost===0))
    const {beats}=phrasing(l,i)
-   assert.equal(beats.length,l.length-1)
+   assert.equal(beats.length,plain(l).length)
    assert.ok(beats[beats.length-1].ms>beats[0].ms)
   }
  }

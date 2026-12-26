@@ -15,6 +15,9 @@ const cuts={
  B08:['ink',836,295,[91,211,155,339],[85,238,115,337],[110,230,123,326],[96,354,104,361],0x362f2a,0xc8b79b],
  B10:['veil',831,338,[119,221,162,339],[83,206,113,336],[90,217,103,333],[100,355,111,365],0xd8c3bc,0xb08ca7],
  F01:['train',834,306,[109,168,141,330],[92,221,115,326],[109,169,119,316],[97,353,104,361],0xb0946b,0xc79c54],
+ // No full-length scan exists for F03. Use the original sea-silk tile
+ // on independent panels, with a wide pleated underskirt and gold facing.
+ F03:['veil',854,349,[0,0,252,375],[20,13,201,286],[42,72,127,355],[120,112,160,181],0x65928a,0xd8bf8c],
  F02:['guard',699,293,[109,172,141,302],[81,228,113,282],[94,225,108,282],[134,322,143,350],0x402c2d,0xbd896a],
  F04:['tier',810,327,[87,171,137,336],[114,254,154,323],[113,237,124,308],[106,350,113,365],0x575061,0xf4e6c5],
  F05:['veil',805,372,[116,207,151,331],[87,185,107,316],[128,191,142,329],[129,351,136,356],0xa53720,0xf3b454],
@@ -24,7 +27,7 @@ const cuts={
  M01:['veil',833,388,[109,174,142,330],[82,219,114,336],[128,189,141,303],[87,354,94,365],0xece1cf,0xc1a778],
  M02:['armor',665,307,[88,171,143,276],[103,159,139,236],[132,174,149,240],[149,307,155,342],0x2f2527,0xba976d],
  M03:['split',678,295,[102,175,144,300],[116,207,149,289],[113,227,129,292],[93,325,98,351],0x432a22,0xb0834b],
- M04:['scale',730,339,[126,155,154,299],[90,181,117,292],[135,170,151,293],[83,311,90,344],0x1e393b,0xb1ac82],
+ M04:['scale',735,342,[130,157,154,297],[92,178,114,292],[130,157,154,297],[83,311,90,344],0x1e393b,0xb1ac82],
  M05:['wrap',820,309,[116,196,165,332],[92,214,123,330],[119,200,130,308],[91,351,98,361],0x593e2a,0xb7a67a],
  M06:['split',741,304,[109,172,132,310],[130,217,166,305],[135,183,149,225],[151,313,159,348],0x392322,0x8b6446],
  M07:['wrap',838,333,[102,187,157,345],[73,206,104,326],[119,172,139,342],[89,357,97,371],0x25334b,0xc0a361],
@@ -56,6 +59,21 @@ function loom(img,p,spec){
    const [x,y,X,Y]=spec[i+3]
    cx.drawImage(img,x*sx,y*sy,(X-x)*sx,(Y-y)*sy,u,v,U-u,V-v)
   })
+  if(p.code==='F03'&&cx.createLinearGradient){
+   const sea=cx.createLinearGradient(0,0,0,576)
+   sea.addColorStop(0,'#112847');sea.addColorStop(.53,'#24466d');sea.addColorStop(1,'#62898a')
+   cx.fillStyle=sea;cx.fillRect(0,0,320,576)
+   cx.globalAlpha=.84
+   cx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*.26,0,477,320,89)
+   cx.globalAlpha=1
+   for(let j=0;j<32;j++){
+    const fold=cx.createLinearGradient(j*10,0,j*10+10,0)
+    fold.addColorStop(0,'#0a183755');fold.addColorStop(.45,'#f1fcff16');fold.addColorStop(1,'#141e302e')
+    cx.fillStyle=fold;cx.fillRect(10*j,0,10.1,576)
+   }
+   cx.fillStyle='#c7af86'
+   for(const y of [475,565,571])cx.fillRect(0,y,320,2)
+  }
   map.needsUpdate=true
  }
  cx.fillStyle='#'+p.base.toString(16).padStart(6,'0')
@@ -81,7 +99,7 @@ function surface(batch,n,h,fn){
 function footwear(limb,mat,p,spec,place,hidden){
  const [kind,len]=spec,leather=spec[7],trim=spec[8],tall=len<785,combat=['armor','scale','guard'].includes(kind)
  const sole=tall?0x251d1e:0x574b42
- for(const joint of [limb.knee,limb.shoe]){
+ for(const joint of [limb.thigh,limb.knee,limb.shoe]){
   for(const m of joint.children)if(m.isMesh&&!m.userData.castBoot)hidden.push([m,m.visible])
   const b=new Batch()
   const stamp=(at,k,c=null,u=.5,v=.5,lum=1)=>b.dot(...at,c??0xffffff,...tex(c==null?3:4,u,v),lum)
@@ -91,7 +109,18 @@ function footwear(limb,mat,p,spec,place,hidden){
     const next=fn(j/n);b.rod(last,next,r,r,c,4,false);last=next
    }
   }
-  if(joint===limb.knee){
+  if(joint===limb.thigh){
+   // A matching dark underlayer is visible through the front split in a
+   // high kick. It follows the femur and covers the patella at full bend.
+   const trousers=(u,v,offset=0)=>{
+    const a=u*TAU
+    const pleat=.004*sin(8*a+3*v)+.003*sin(41*v+sin(a*3))
+    const r=(.073+.007*sin(PI*v)-.014*v**4+pleat+offset)*(v>.888?cos((v-.888)*13.9):1)
+    return [sin(a)*r,.004-.463*v,-cos(a)*r*1.141]
+   }
+   surface(b,24,25,(u,v)=>stamp(trousers(u,v),0,null,u,v,.39+.166*sin(v*PI)))
+   for(const v of [.64,.696,.773])surface(b,24,3,(u,j)=>stamp(trousers(u,v+.019*j,.003),0,j===0?trim:leather))
+  }else if(joint===limb.knee){
    // The supple shaft bends with the calf, the shoe with the ankle.
    const calf=(u,v,offset=0)=>{
     const a=u*TAU,w=.046+.015*sin(v*PI)+.008*max(0,1-v*2)+.002*cos(51*v+sin(a*2)*2)+offset
@@ -127,7 +156,7 @@ function footwear(limb,mat,p,spec,place,hidden){
    b.uv[i]=.942;b.uv[i+1]=.201
   }
   const mesh=b.mesh(mat,true,false)
-  mesh.name=joint===limb.knee?'锦衣 · 胫衣':'锦衣 · 云履'
+  mesh.name=joint===limb.thigh?'锦衣 · 内袴':joint===limb.knee?'锦衣 · 胫衣':'锦衣 · 云履'
   mesh.userData.castBoot=true
   place(joint,mesh)
  }
@@ -139,11 +168,11 @@ function drape(mat,p,spec,hip,place){
  const folds=armor?10:silk?20:16
  const face=(n,h,coord,cell=0,color=null)=>{
   surface(b,n,h,(u,v,k)=>{
-   const [a,l,r,U=u,V=v,g=0]=coord(u,v)
+   const [a,l,r,U=u,V=v,g=0,front=0]=coord(u,v)
    const c=cos(a),s=sin(a),wave=cos(folds*a+g*.71+l*s),pleat=.66*wave+.34*sin(31*a+3*l)
    const br=.88+.145*pleat+.065*sin(6*a+l)
    b.dot(0,0,0,color??0xffffff,...tex(color==null?cell:4,U,V),br)
-   verts.push({a,l,r,c,s,g,pleat})
+   verts.push({a,l,r,c,s,g,pleat,side:front||Math.sign(s)})
   })
  }
  const layer=(fn,n=34,h=20,cell=1,line=true)=>{
@@ -159,14 +188,19 @@ function drape(mat,p,spec,hip,place){
  for(const back of [false,true]){
   const shell=(u,v)=>{
    const a=PI*(u-.5)+(back?PI:0)
-   const l=v*(1-(split?.102:armor?.052:.018)*cos(a)-.013*cos(6*a))
+   const l=v*(1-(split?.102:armor?.052:.018)*cos(a)-.013*cos(6*a)-.119*max(0,cos(a))**6*(kind==='scale'?1:0))
    return [a,l,0,back?u:1-u,v,0]
   }
-  layer(shell,42,22,back?1:0,false)
+  if(back)layer(shell,42,22,1,false)
+  // Two selvedges share the same position at rest. During a kick they
+  // part independently around the raised thigh, exposing the underlayer.
+  else for(const d of [-1,1]){
+   layer((u,v)=>[...shell(.5+d*.5*u,v),d],21,22,kind==='scale'?1:0,false)
+  }
  }
  const wing=(side,u,v)=>{
-  const gap=ink?.89:armor?.49:silk?.61:split?.34:.42
-  const twist=split?.29:armor?.14:.054
+  const gap=kind==='scale'?.274:ink?.89:armor?.49:silk?.61:split?.34:.42
+  const twist=kind==='scale'?.06:split?.29:armor?.14:.054
   const start=gap+twist*v+.086*sin(PI*v+.5*side)
   const a=side*mix(start,PI+.012,u)
   const drop=(armor?.86:silk?.962:.927)-.082*cos(a)-.025*sin(7*a)+side*twist*.21
@@ -183,14 +217,14 @@ function drape(mat,p,spec,hip,place){
   face(1,23,(u,v)=>seam(.01+.057*u,v),4,spec[8])
  }
  if(armor||kind==='apron'){
-  const count=kind==='armor'?5:kind==='apron'?1:3
+  const count=kind==='armor'?5:kind==='apron'||kind==='scale'?1:3
   for(let j=0;j<count;j++){
-   const shift=(j-(count-1)/2)*.51,span=count===1?1.74:kind==='scale'?.544:.489
+   const shift=(j-(count-1)/2)*.51,span=kind==='scale'?.684:count===1?1.74:.489
    const tab=(u,v)=>{
     const end=(kind==='scale'?.873:kind==='apron'?.867:.787)+.023*sin(PI*u)-.064*abs(shift)
-    return [shift+(u-.5)*span+.149*v*(kind==='scale'?1:0),v*end,.024+.012*v,u,v,2]
+    return [shift+(u-.5)*span+.065*v*(kind==='scale'?1:0),v*end,.024+.012*v,u,v,2]
    }
-   layer(tab,12,18,kind==='apron'?0:1)
+   layer(tab,12,18,kind==='apron'||kind==='scale'?0:1)
    for(const side of [0,.979])face(1,18,(u,v)=>tab(side+u*.021,v),4,spec[8])
   }
  }else if(kind==='tier'||silk){
@@ -224,34 +258,57 @@ function drape(mat,p,spec,hip,place){
  const geo=mesh.geometry,pos=geo.attributes.position
  pos.setUsage(T.DynamicDrawUsage)
  const rows=Array.from({length:16},()=>({}))
- let last=-1
- return {mesh,L,W,D,update(t,lap){
+ const raw=rows.map(()=>({})),limit=(n,r)=>max(-r,min(r,n))
+ return {mesh,L,W,D,update(t,lap,pose){
   const source=lap?.geometry.attributes.position
   if(!source||source.count!==61*16)return false
   const maxL=-source.getY(source.count-1)
   if(maxL<.25)return false
+  const cue=pose?.cue
+  const raised=cue?.action==='kick'?cue.amount:0
+  const strike=raised?cue.hit:0,air=cue?.air||0
+  const tension=1-raised*.914
+  const floor=(hip.position.y-.019)/max(.6,hip.scale.y)
+  const compress=max(0,L+.021-floor)
+  const spread=hip.scale.x/hip.scale.y*sin(hip.rotation.z)
   for(let j=0;j<=15;j++){
-   const i=j*61,R=rows[j],front=source.getZ(i+30),back=source.getZ(i)
-   R.center=(front+back)*.5
-   R.slope=(source.getZ(i+45)-source.getZ(i+15))*.5
-   R.move=max(0,(back-front)*.5-.117-(D-.117)*pow(j/15,1.32))
+   const i=j*61,R=raw[j],front=source.getZ(i+30),back=source.getZ(i)
+   R.center=limit((front+back)*.5,.211+.276*air)*tension+.131*raised*j/15
+   R.slope=limit((source.getZ(i+45)-source.getZ(i+15))*.5,.133)*tension
+   R.move=min(.131,max(0,(back-front)*.5-.117-(D-.117)*pow(j/15,1.32)))*tension
    R.lift=source.getY(i+30)-.029+L*j/15
   }
+  // Smooth the discontinuity when the knee passes through a row, while
+  // retaining the waist seam and the position of the bottom row.
+  for(let j=0;j<=15;j++){
+   const R=rows[j],item=raw[j]
+   const a=raw[max(0,j-1)],b=raw[min(15,j+1)]
+   for(const key of ['center','slope','move','lift']){
+    R[key]=j>0&&j<15?.5*item[key]+.25*(a[key]+b[key]):item[key]
+   }
+  }
   const speed=abs(rows[13].slope)+abs(rows[15].center)+abs(rows[7].slope)
-  if(t===last&&speed<.04&&last!==-1)return true
-  last=t
   for(let k=0;k<verts.length;k++){
-   const {a,l,c,s,g,r,pleat}=verts[k],v=min(1,l),j=min(14,Math.floor(15*v)),f=v*15-j
+   const {a,l,c,s,g,r,pleat,side}=verts[k],v=min(1,l),j=min(14,Math.floor(15*v)),f=v*15-j
    const A=rows[j],B=rows[j+1],h=l**1.32
    const fold=1+(.012+.061*l)*pleat
    const ripple=sin(t*2.32+g*.637+3*a-l*3.05)
    const flutter=h*(.009+.0037*g+.033*speed)*ripple
-   const radius=min(1,l*6)
+   const radius=min(1,l*4)
    const rx=.138+.053*radius+(W-.191)*h
    const rz=.105+.031*radius+(D-.136)*h+mix(A.move,B.move,f)
-   const x=s*(rx*fold+r)+flutter
-   const y=.022-min(.875,L*l)+mix(A.lift,B.lift,f)+flutter*.47+.006*sin(6*a+g)*h
-   const z=-c*(rz*fold+r)+mix(A.center,B.center,f)+s*mix(A.slope,B.slope,f)+.006*h*sin(4*a+t*2.8)
+   const trim=r*min(1,l*8)
+   const front=max(0,c),lead=side===cue?.side
+   const split=raised*front*front*min(1,v*5)
+   // Lift the leading facing with the knee. The opposite facing remains
+   // draped over the support leg. A single midline apron swings aside.
+   const apron=g===2&&armor
+   const part=apron?-(cue?.side||1)*split*.185:side*split*(lead?.173:.049)
+   const x=s*(rx*fold+trim)+flutter+part
+   const rise=split*(lead?.106*v+.147*strike*v:.032*v)
+   const floorLift=(compress-x*spread)*h
+   const y=.121-.099*v-min(.875,L*l)+mix(A.lift,B.lift,f)+flutter*.47+.006*sin(6*a+g)*h+floorLift+rise
+   const z=-c*(rz*fold+trim)+mix(A.center,B.center,f)+s*mix(A.slope,B.slope,f)+.006*h*sin(4*a+t*2.8)+split*(lead?.227*v:.06*v)
    pos.setXYZ(k,x,y,z)
   }
   pos.needsUpdate=true
@@ -260,7 +317,7 @@ function drape(mat,p,spec,hip,place){
  }}
 }
 export function cutFullRobe(id,p,limbs,hip,place,plate){
- if(!hasPlate(id)||!cuts[p.code])return
+ if((!hasPlate(id)&&p.code!=='F03')||!cuts[p.code])return
  const img=plate||fullBodyImage(id)
  if(!img||!img.naturalWidth)return
  const spec=cuts[p.code],mat=loom(img,p,spec)

@@ -12,33 +12,7 @@ export function castAccents({wire,ring,tuck,pin,grid,rect,p3}){
    const [x,y,z]=shoulder(u,v)
    return [x*(1+h*3),y+.0012,z-h]
   }
-  // One lapel slips beneath the other at the sternum. Fur wraps follow
-  // the same curves over the shoulders. All overlays resize with the body.
-  const low=tang?.24:armored?.234:fur?.36:.404
   for(const s of [1,-1]){
-   const top=s<0
-   const stop=top&&!tang&&!armored?(p.wide?.88:.74):low+.047
-   const lap=(u,v)=>{
-    const t=v*stop,off=t<low?.22*(1-t/low)**1.42:-(t-low)*.49
-    const width=(.095+.021*sin(t*5))*(armored?.76:1)
-    const x=.5+s*(off+(u-.45)*width)
-    const h=.0048+(top?.006:0)+.0026*sin(PI*u)-.003*max(0,1-12*t)
-    return silk(x,t,h)
-   }
-   grid(b,9,23,lap,(u,v)=>rect(p.cuff,u,v),0xffffff,(u,v)=>.98+.11*sin(u*PI)-.055*cos(u*TAU*2))
-   for(const edge of [.035,.13,.96])tuck(m,v=>lap(edge,v),edge===.13?pearl:metal,edge===.13?.00065:.0013,21)
-   const trim=(u,v)=>{
-    const at=.5+s*(.261-.087*sin(v*2.2)+(u-.5)*(p.wide?.118:.082))
-    const h=.008+.0037*sin(PI*u)+.002*cos(11*v+3*u)
-    return silk(at,.064+v*.896,h)
-   }
-   if(!armored){
-    grid(b,9,24,trim,(u,v)=>rect(p.cloth,.08+.84*u,v),0xffffff,u=>.73+.19*sin(PI*u)+.11*sin(10*u))
-    tuck(m,v=>trim(.038,v),metal,.001,23)
-    tuck(m,v=>trim(.085,v),cord,.0016,23)
-    // Interlocking threadwork follows each front border.
-    if(p.wide&&!tang)for(let j=0;j<2;j++)tuck(m,v=>trim(.248+.098*sin(41*v+j*PI),v),j?metal:pearl,.00067,72)
-   }
    if(fur){
     // The outer pile folds over the shoulder and tapers toward the
     // breast. Individual tufts inherit the fur cap's irregular crown.
@@ -75,7 +49,7 @@ export function castAccents({wire,ring,tuck,pin,grid,rect,p3}){
    const jewel=panel(.5,.558);jewel[2]-=.003
    pin(m,jewel,.012,p)
   }
-  if(armored||p.code==='N03'){
+  if(armored&&p.code!=='M04'||p.code==='N03'){
    const line=(u,v)=>silk(.5+(u-.5)*.684,.263+.103*v-.038*cos(u*TAU),.016+.003*cos(5*PI*v))
    grid(b,32,6,line,(u,v)=>rect(p.belt,u,v))
    for(const v of [.01,.135,.89,.985])tuck(m,u=>line(u,v),v===.135?pearl:metal,.0015,32)

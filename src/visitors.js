@@ -9,6 +9,18 @@ import {beastOf} from './beastLore.js'
 import {animalModel} from './beastModels.js'
 import {haloTexture} from './beastLight.js'
 import {floor,clamp} from './atlas.js'
+import {lotusLights} from './vault-field.js'
+import {padAt} from './twin-flame.js'
+import {cleanWings,createWings} from './wing-kit.js'
+
+export function peerWings(q,m){
+ if(m.mode!=='wing'||q.wingPacket===m)return
+ q.wingPacket=m
+ const design=cleanWings(m.wing),key=JSON.stringify(design)
+ if(q.wingKey===key)return
+ q.hero.attachWings(createWings(design,{compact:true}))
+ q.wingKey=key
+}
 
 // Remote riders share the real saddle and gait, but skip trails, spells,
 // dynamic reins, extra wing bones and shadows. Retain only one beast per peer.
@@ -60,7 +72,7 @@ export function visitors(scene){
  return (peers,p,t,dt,reduced)=>{
   for(const [id,q] of friends){
    if(peers.some(m=>m.uid===id))continue
-   scene.remove(q.group);release(q);disposeTree(q.group);friends.delete(id)
+   scene.remove(q.group);release(q);q.hero.attachWings(null);disposeTree(q.group);friends.delete(id)
   }
   for(const m of peers){
    let q=friends.get(m.uid)
@@ -84,14 +96,15 @@ export function visitors(scene){
    const at=group.position,k=Math.hypot(gx-at.x,m.y-at.y,gz-at.z)>7?1:1-Math.exp(-13*dt)
    at.x+=(gx-at.x)*k;at.y+=(m.y-at.y)*k;at.z+=(gz-at.z)*k
    group.rotation.y+=angleDiff(m.yaw,group.rotation.y)*k
-   const horse=m.mode==='horse',blade=m.mode==='sword',fly=m.mode==='wing'||m.mode==='boat'
+   const horse=m.mode==='horse',blade=m.mode==='sword',fly=m.mode==='wing'
+   peerWings(q,m)
    if(horse&&!q.pony){q.pony=mounts(m.coat);group.add(q.pony.group)}
    if(blade&&!q.blade){q.blade=flyingBlade();group.add(q.blade.group)}
    if(q.pony)q.pony.group.visible=horse
    if(q.blade)q.blade.group.visible=blade
    if(horse){q.pony.coat(m.coat);q.pony.step(t,dt,'horse',m.run,0,0,reduced)}
    if(blade)q.blade.step(t,m.run)
-   label.position.y=beastOf(m.mode)?3.23:horse?3.07:m.mode==='sit'?1.6:2.4
+   label.position.y=beastOf(m.mode)?3.23:horse?3.07:padAt(m)>=0?2.97:m.mode==='sit'?1.6:2.4
    label.material.color.set(m.wave?0xffbc78:0xffffff)
    const size=Math.min(4,Math.max(1,d/10))
    label.scale.set(label.material.map.image.width/185*size,68/185*size,1)
@@ -102,9 +115,14 @@ export function visitors(scene){
     hero.setFace(face)
    }
    hero.change(m.color)
+   if(m.lantern||q.lights){
+    q.lights??=lotusLights(group)
+    q.lights(null,reduced?0:t,!!m.lantern)
+   }
    if(peerMount(q,m,t,dt,reduced,d))continue
    hero.group.position.y=m.mode==='boat'?.74:0
-   hero.step(t,m.run,fly?1:0,dt,0,false,{activity:m.mode,gesture:m.wave?'wave':'',reduced})
+   hero.step(t,fly?0:m.run,fly?1:0,dt,0,false,{activity:m.mode,speed:m.run,gesture:m.wave?'wave':'',reduced,
+    motion:fly?{action:'glide',grounded:false}:undefined})
   }
  }
 }

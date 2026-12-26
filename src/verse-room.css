@@ -70,3 +70,135 @@
  .vList button span{white-space:normal}
  .vPage{min-height:220px}
 }
+
+/* Folded catalogue and recital desk. Keep choices usable with a single thumb. */
+#sheet .sheet-in.poetry{width:min(1040px,96vw);max-height:95dvh}
+#sheet .poetry .sheet-scroll{padding:12px clamp(14px,2.2vw,26px) 14px}
+.vBrowse,.vGrade,.vTerm,.vOrder,.vTiles{display:flex;align-items:center;justify-content:center}
+.vBrowse{gap:14px;margin:9px 0 14px;border-bottom:1px solid #ebd39534;padding-bottom:9px}
+.vBrowse select{padding:6px 9px;border:1px solid #c5d7b566;border-radius:8px;color:#ffe6b3;background:#0a303c;font:600 15px var(--serif);max-width:157px;min-height:38px}
+.vGrade{flex:1}
+.vGrade button,.vTerm button{font:600 16px/1.5 var(--serif);color:#d2eae0;min-height:39px;border-radius:5px;flex:auto;white-space:nowrap}
+.vTerm{padding:2px;gap:2px;background:#00192373;border:1px solid #dcd7af4f;border-radius:8px}
+.vTerm button{min-height:33px;padding:0 13px}
+.vBrowse button[aria-pressed=true]{background:#f2d8a1;color:#15383a}
+.vTotal{color:#dec79d;font:500 13px/1.5 var(--sans);white-space:nowrap}
+#ocean #sheet .verseFold nav{display:flex;justify-content:space-between;align-items:center;min-height:35px;gap:4px;color:#ffe3aa}
+#ocean #sheet .verseFold nav button{padding:0 10px;min-height:33px;font-size:14px}
+.vList{max-height:min(48dvh,425px);overscroll-behavior:contain}
+.vList button{position:relative;font-size:17px}
+.vList button small{margin-top:2px}
+.vList button i{position:absolute;right:10px;bottom:8px;color:#ffe2a4;font:600 12px/1.5 var(--serif)}
+.vList button:has(i){padding-right:52px}
+.vLoc{font:500 12px/1.6 var(--sans);color:#48625d;margin:0 18px}
+#ocean .vPage{padding-block:19px;gap:4px}
+#ocean .vPage h3{margin:0 20px}
+#ocean .poetry .vMessage{margin:11px 0 0;text-align:center;min-height:21px}
+#ocean .vPage .vScroll{margin:auto 0;max-height:clamp(156px,29dvh,285px)}
+.vRuby button{line-height:1.4}
+.vRuby .vChar{position:relative;display:inline-block;padding-top:16px;min-width:1.6em}
+.vRuby .vChar::before{content:attr(data-tone);letter-spacing:0;font:500 12px/1.2 var(--sans);position:absolute;left:50%;top:2px;transform:translateX(-50%);pointer-events:none}
+.vRuby .vChar.pulse::before{color:#fff4df}
+#ocean .vPage.vTrial,#ocean .vPage.vRemember,#ocean .vPage.vCopy{gap:12px;align-items:center}
+#ocean .vTrial button{min-height:45px;max-width:100%;white-space:normal;line-height:1.55}
+#ocean .vTrial h3{margin:0 10px 6px}
+#sheet .vTesting .vBrowse,#sheet .vTesting aside,#sheet .vTesting .vFind{display:none}
+#sheet .vTesting .verseFold{grid-template-columns:minmax(0,1fr);max-width:730px;margin:0 auto}
+#sheet .vTesting{width:min(790px,96vw)}
+#sheet .vTesting .vMessage{margin-top:8px}
+.vCard{max-width:390px;margin:auto;text-align:center;padding:14px}
+.vCard>strong{font:700 18px/1.5 var(--serif);color:#9e482c}
+.vPrior{font:600 17px/1.54 var(--serif);color:#315e59}
+.vOrder,.vTiles{flex-wrap:wrap;gap:5px}
+#ocean .vTiles button,.vOrder span{display:inline-flex;align-items:center;justify-content:center;width:clamp(32px,7vw,48px);aspect-ratio:1/1;border-radius:5px;font:600 22px/1 var(--serif)}
+.vOrder span{color:#803d27;border-bottom:2px solid #b97d42;border-radius:0}
+#ocean .vTiles button{color:#fff3d8;background:#194e4f;border:1px solid #317a76;box-shadow:0 2px 2px #2f463144}
+#ocean .vTiles button:disabled{opacity:.32}
+.vWrite,.vCopy textarea{background:#fff9ecb3;color:#182e31;padding:8px 11px;border:1px solid #85664791;border-radius:6px;font:500 18px/1.5 var(--serif);width:min(100%,460px);user-select:text}
+.vWrite::placeholder,.vCopy textarea::placeholder{color:#45605a}
+.vCopy textarea{resize:vertical;max-height:270px}
+.vHint{font:600 15px/1.45 var(--sans);color:#922918;min-height:23px}
+#ocean .vTools button{min-height:41px}
+#ocean .poetry :focus-visible{outline:2px solid #efc06d;outline-offset:-2px}
+#ocean .poetry .vPage :focus-visible{outline-color:#b44929}
+#ocean .poetry .vTools{gap:6px}
+@media(max-width:935px){
+ .vBrowse{gap:8px}
+ .vBrowse select{font-size:14px;max-width:140px;padding:5px}
+ .vTerm button{padding:0 8px}
+ .vGrade button{font-size:15px}
+ .vTotal{font-size:12px}
+}
+@media(max-width:760px){
+ #sheet .poetry .sheet-scroll{padding:9px 13px 12px}
+ #sheet .poetry h2{font-size:19px;letter-spacing:.04em}
+ .vBrowse{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px 7px;margin:7px 0 0;padding-bottom:4px}
+ .vBrowse select{min-width:0;width:100%;max-width:none;min-height:36px}
+ .vGrade{grid-column:1/-1;grid-row:2}
+ .vGrade button{min-height:34px;font-size:14px;padding:0}
+ .vTerm button{font-size:14px;min-height:30px}
+ .vTotal{font-size:11px}
+ .vList{max-height:none}
+ .vList button{font-size:15px;max-width:235px;padding:5px 12px}
+ .vList button:has(i){padding-right:12px}
+ .vList button i{position:static;display:block;font-size:11px}
+ .vList button span{display:block;overflow:hidden;text-overflow:ellipsis}
+ #sheet .vList small{font-size:11px}
+ #ocean #sheet .verseFold nav{font:600 14px/1.4 var(--serif);min-height:28px}
+ #ocean #sheet .verseFold nav button{min-height:31px}
+ #ocean .vPage{padding:15px 13px;gap:3px}
+ .vLoc{margin:0 20px;font-size:11px}
+ #ocean .vPage h3{font-size:20px;letter-spacing:.03em}
+ #ocean .vPage small{letter-spacing:.06em;font-size:14px}
+ #ocean .vPage .vScroll{margin:4px 0 7px;max-height:clamp(152px,23dvh,220px)}
+ .vScroll button{font-size:18px;line-height:1.85;min-height:37px}
+ .vRuby .vChar{min-width:1.65em}
+ .vSeal{right:11px;top:13px;gap:5px}
+ .vSeal b{font-size:12px}
+ #ocean .vTools button{min-height:39px}
+ #ocean .poetry .vMessage{font-size:12px;margin-top:7px}
+ #ocean .vPage.vTrial,#ocean .vPage.vRemember,#ocean .vPage.vCopy{min-height:344px}
+ .vTiles,.vOrder{gap:4px}
+ #ocean .vTiles button,.vOrder span{width:clamp(32px,10vw,46px);font-size:20px}
+ .vCard{padding:8px}
+}
+@media(max-width:385px){
+ .vBrowse{gap:5px}
+ .vTerm button{padding:0 6px}
+ .vTotal{font-size:10px}
+ .vBrowse select,.vGrade button{font-size:13px}
+ .vTiles,.vOrder{gap:3px}
+}
+@media(max-height:520px) and (min-width:630px){
+ .vList{display:block;max-height:270px;touch-action:pan-y}
+ .vList button{max-width:none}
+}
+/* The original nine skies can now host the entire public-domain anthology. */
+#ocean .skyStory .skyPicks{max-height:min(24dvh,208px);overflow-y:auto;pointer-events:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9cc7bd transparent;padding:3px 7px 3px 0}
+@media(max-width:650px){#ocean .skyStory .skyPicks{max-height:min(24dvh,149px)}}
+@media(max-height:525px){#ocean .skyStory .skyPicks{max-height:clamp(65px,24dvh,110px)}}
+#sheet .poetry .vRuby button{display:block;margin-inline:auto;line-height:1.5;max-width:100%}
+#sheet .poetry .vRuby .vChar{min-width:1.95em}
+#sheet .poetry .vRuby .vChar::before{font-size:11.5px}
+#sheet .poetry .vJump{display:none}
+@media(max-width:760px){
+ #sheet .poetry .vJump{display:block;color:#ffdfa3;border:1px solid #8fa29599;border-radius:6px;padding:3px 7px;font:600 13px var(--sans);width:66px;background:#11393c;min-height:31px}
+ #sheet .poetry .verseFold nav{margin:3px 0}
+ #sheet .poetry .vList button{white-space:nowrap}
+ #sheet .poetry .vRuby .vChar{min-width:min(10.1vw,37px)}
+ #sheet .poetry .vRuby button{line-height:1.6}
+}
+#sheet .poetry .vRuby br{display:none}
+#sheet .poetry .vForeword{margin:4px auto 7px;font:500 14px/1.5 var(--serif);color:#42615e}
+@media(max-width:370px){
+ #sheet .poetry .sheet-scroll{padding-inline:9px}
+ #sheet .poetry .vRuby .vChar{min-width:min(9.7vw,35px)}
+ #sheet .poetry .vRuby .vChar::before{font-size:10.5px}
+ #sheet .poetry .vGrade button{font-size:13px}
+ #sheet .poetry .vTotal{font-size:10px}
+ #sheet .poetry .vFind button{padding-inline:7px}
+}
+@media(max-width:760px){
+ #ocean .vPage .vScroll.vRuby{max-height:clamp(184px,24dvh,230px)}
+ #sheet .poetry .vList button{max-width:none}
+}

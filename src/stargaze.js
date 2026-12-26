@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {btn,round} from './mark.js'
 import {visions,starCount,starKey,settled,angleSet,astral} from './asterisms.js'
 import {clamp,random,TAU} from './atlas.js'
@@ -66,6 +67,7 @@ export function stargaze(sheet,s,id,im,api){
     done=true
     if(found(s,key,'诗中星图 · '+v.name,'从《'+v.poem.name+'》里认出了'+v.name+'，它会在听雨石上空等你。'))api.changed()
     s.constellation=i;api.save();api.sfx('win');controls()
+    celebrate('star','诗中星图 · '+v.name,'《'+v.poem.name+'》　·　'+v.layers+' 层归位')
     acts.querySelector('[data-a^="overhead"]').focus({preventScroll:true})
    }
   }

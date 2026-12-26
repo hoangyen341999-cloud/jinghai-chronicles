@@ -1,7 +1,9 @@
+import {celebrate} from './reward.js'
 import {hosts,tutors,person,canMeet,met,scores,correctCount,answer} from './mentors.js'
 import {castByCode} from './cast.js'
 import {castThumb} from './cast-images.js'
 import {inspectGuest} from './cast-stage.js'
+import {dialogue} from './dialogue.js'
 import {btn,icon,round} from './mark.js'
 import {paper} from './chart.js'
 import {guidance} from './mentor-notes.js'
@@ -49,20 +51,16 @@ export function conversation(sheet,s,q,{stage,save,sfx,renew}){
  const title=q.master?q.job:'岛主 · '+q.job
  const name=q.id==='plaza'?'沧澜书院 · 朱桥':q.place.name
  const site=q.master?person(q.master):q
- const inspect=`<button type="button" data-m-inspect class="mInspect" aria-label="环看${a.name}的三维形象">${portrait(q)}<span>360°</span></button>`
  const nav=btn(q.art?'mentors':'mentors/isles','问学册','book','mHome')
- sheet.innerHTML=`<section class="sheet-in mAudience${stage?'':' flatAudience'}" role="dialog" aria-modal="true" aria-label="拜访${a.name}">
-  <header>${nav}<small>${name}</small>${round('back','close','告辞')}</header>
-  <div class="sheet-scroll">
-   <div class="mProfile">${inspect}<div><small>${title}</small><h2>${a.name}</h2></div>
-    ${q.art?`<i style="--ink:${q.place.color}">${q.art}</i>`:''}
-   </div>
-   <div class="mBody" aria-live="polite"></div>
-  </div>
- </section>`
+ sheet.innerHTML=dialogue({
+  kind:'mAudience'+(stage?'':' flatAudience'),label:'拜访'+a.name,who:a.name,job:title,inspect:true,
+  mark:q.art?`<i>${q.art}</i>`:'',
+  header:`${nav}<small>${name}</small>${round('back','close','告辞')}`,
+  body:'<div class="mBody" aria-live="polite"></div>'
+ })
  const body=sheet.querySelector('.mBody')
  const pane=sheet.querySelector('.sheet-scroll')
- const seal=q.story>=0?btn('seal/'+q.story,'四印 · '+residents[q.story].sign,'spark'):''
+ const seal=s.modes.siege&&q.story>=0?btn('seal/'+q.story,'四印 · '+residents[q.story].sign,'spark'):''
  let index=q.master?nextIndex(s,q):-1
  let replay=false,study=-1
  const count=()=>correctCount(s,q)
@@ -118,7 +116,7 @@ export function conversation(sheet,s,q,{stage,save,sfx,renew}){
   }
   body.innerHTML=parts.join('')
   pane.scrollTop=0
-  if(pane.scrollHeight>pane.clientHeight&&result)pane.scrollTop=body.offsetTop-12
+  if(result==='yes')body.querySelector('[data-m-next]')?.scrollIntoView({block:'nearest'})
  }
  render()
  sheet.addEventListener('click',e=>{
@@ -131,7 +129,11 @@ export function conversation(sheet,s,q,{stage,save,sfx,renew}){
   }
   if(el.hasAttribute('data-m-answer')){
    const ok=answer(s,q,index,+el.dataset.mAnswer)
-   if(ok){save();renew()}
+   if(ok){
+    save();renew()
+    const complete=replay?index===2:scores(s,q)===7
+    celebrate(q.master,q.art+'艺 · '+q.topic,complete?(replay?'温习完成':'三问皆通'):'应答 '+correctCount(s,q)+' / 3',{small:!complete})
+   }
    sfx(ok?'good':'tap')
    render(ok?'yes':'no')
   }else if(el.hasAttribute('data-m-next')){

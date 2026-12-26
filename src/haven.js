@@ -1,4 +1,5 @@
 import {cleanCape} from './brocade.js'
+import {cleanWings,wingRack} from './wing-rules.js'
 import {cleanCourseGhosts} from './course-ghost.js'
 import {btn,icon,round,esc} from './mark.js'
 import {sites,islands,pigment,poems,clamp} from './atlas.js'
@@ -82,6 +83,8 @@ export function readBook(src){
   }
  }
  if(b.cape!=null)b.cape=cleanCape(b.cape)
+ if(b.wings!=null)b.wings=cleanWings(b.wings)
+ if(b.wingRack!=null)b.wingRack=wingRack(b.wingRack)
  b.wish='';delete b.fallen;delete b.leafAt
  if(b.modes.courseGhosts!=null)b.modes.courseGhosts=cleanCourseGhosts(b.modes.courseGhosts)
  return b

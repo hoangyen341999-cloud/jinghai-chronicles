@@ -36,7 +36,7 @@ export function portraits(root,state,glass,{save,toast,dusk,sound,resume,useGear
     <div>${round('plight',state.night?'sun':'night',state.night?'切到白昼':'切到月夜')}${btn('psnap','<span>留影</span>','camera','solid','保存无界面照片')}</div>
    </header>
    ${k!=='hero'?'':`<section class="silk">
-    <div class="silkHeading"><div class="gearPlace">${gear()}</div><i></i>${btn('phat',outfit.hat?'摘下斗笠':'戴上斗笠','','silkHat')}</div>
+    <div class="silkHeading"><div class="gearPlace">${gear()}</div><i></i>${btn('wings','翼坊','','silkHat')}${btn('phat',outfit.hat?'摘下斗笠':'戴上斗笠','','silkHat')}</div>
     <div class="silkRow cuts"><label>衣冠</label><div>${options('pdress',styles)}</div></div>
     <div class="silkRow mantle"><label>披风</label>${btn('pmantle',state.bareCape?'披上':'收起','','silkHat','切换披风显示','aria-pressed="'+!state.bareCape+'"')}<div class="colorRack">${dyes.map(({color,name},i)=>choice('pcolor',i,'',name,'style="--thread:'+color+'"')).join('')}</div></div>
     <div class="silkRow"><label>随身</label><div>${options('pitem',items)}</div></div>

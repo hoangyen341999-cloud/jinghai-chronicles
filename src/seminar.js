@@ -1,7 +1,9 @@
+import {celebrate} from './reward.js'
 import {paper} from './chart.js'
 import {btn,icon} from './mark.js'
 import {school,clamp} from './atlas.js'
 import {art} from './images.js'
+import {tangWriting} from './tang-writing.js'
 
 // The inscriptions give the provenance of each activity. Exercises, melodies,
 // handwriting guides and scoring are new works, not copies of old exams.
@@ -14,7 +16,7 @@ export const lessons=[
  ['马射候机','《宋史》卷一五七 · 选举志三','宋代武学考校兼有步射、马射和策问。练习马上射箭，还要应对位置变化。','骑行会带动金线。金线进入青色带时轻点放箭，三次命中即可。','看准来回的节律，再决定出手时机。'],
  ['逐球换线','陕西历史博物馆 · 唐墓《马球图》','章怀太子墓的马球壁画里，骑者追球、疾驰或驻足。击球之前先得控好行进路线。','每次前进一排，向左、直走或向右。连续接到六枚橙球。','单骑接球是改编练习。去「长安击鞠」可练实际挥杖。'],
  ['驿路飞书','沈括《梦溪笔谈》 · 驿传','北宋沈括记下步递、马递和急脚递，也描述过朱漆金字的急递木牌。','从山门送信到码头，选一条不超过 9 刻的路。每站需换乘，图中数字是耗时。','这里用架空路线练习调度。距离和时间没有照搬宋代定额。'],
- ['唐楷立骨','故宫博物院 · 宋拓唐《九成宫醴泉铭》','唐欧阳询书写的碑文用楷书。读碑时留意中竖、横折与留白怎样撑起字形。','在米字格沿金线写「山」。从朱点起笔，三笔依次完成。','习字底稿为原创结构示意，临碑时还可比较收笔和开合。'],
+ ['唐楷立骨','欧阳询《九成宫醴泉铭》 · 1926 年影印本','先看看拓片里的白字。山的中竖最高，左边收得低，右边略抬。换一字，看看欧阳询如何分配笔画之间的空白。','选一个碑字，从朱点沿金线写到空圈，写完一字即可。','收起底模，再看自己的字和碑拓的轻重、留白。'],
  ['寒食听雨','台北故宫 · 北宋苏轼《黄州寒食诗》卷','苏轼写黄州寒食，纸上行书的大小、欹侧和轻重也能传递心情。','沿线写「雨」，注意四点的节奏。写快些笔迹会变细，写慢些会变厚。','这是用新字样体验提按的练习，没有摹复制帖。'],
  ['重表望岛','《海岛算经》首题 · 《新唐书》选举志','唐代算学课程包括《海岛算经》。用两根等高的表杆，能从岸上测出岛峰高度。','两杆高各 2 步，相距 24 步。两次退到视线恰过杆顶，分别退 4 步、8 步。先求退距差，再求岛高。','岛高等于杆高加上杆高乘杆距除以退距差。演算用了简化数据。'],
  ['开方作法图','中国国家博物馆 · 开方作法本源图','北宋贾宪的系数图经南宋杨辉《详解九章算法》流传。数列里藏着逐行生长的规律。','两边都填一，中间每个数等于肩上两数之和。依次补齐金色空位。','数一数每行的总和，会看到它恰好是上一行的两倍。']
@@ -28,9 +30,6 @@ const sequence=[
 ]
 const notes=[[0,0,1,1,0,2,1,0],[0,2,1,4,3]]
 const tones=['宫','商','角','徵','羽']
-const guide=[
- [[100,26],[100,154]],[[40,72],[40,158],[162,152]],[[162,67],[162,165]],
-]
 const shower=[
  [[30,33],[172,30]],[[45,70],[40,167]],[[45,70],[163,61],[166,166],[144,156]],[[98,37],[104,153]],
  [[61,90],[79,102]],[[125,88],[145,97]],[[61,125],[78,138]],[[124,120],[144,133]]
@@ -68,6 +67,7 @@ export function academy(sheet,state,id,{im,save,sound,finish}){
   done[n]=Math.max(stars,record)
   let award
   if(stars>record)award=finish(school[Math.floor(n/2)].id,{key:'annals'+n,title:lessons[n][0],stars,won:true,difficulty:1+n%2,desc:lessons[n][4],score:stars*100})
+  else celebrate(school[Math.floor(n/2)].id,lessons[n][0],'温习完成',{stars})
   save();sound.sfx('good')
   const next=lessons.findIndex((_,i)=>!done[i])
   get('.lessonAnswer').innerHTML=`<div class="earned">${'✦'.repeat(stars)}　${award?'阅历 +'+award.xp:'温习完成'}　${next<0?'十二印已齐':'收得一印'}</div>${lessons[n][4]}`
@@ -136,9 +136,23 @@ export function academy(sheet,state,id,{im,save,sound,finish}){
    <div class="lessonOpts">${routes[station]?.map(([k,t])=>dial(k,stations[k]+' · '+t)).join('')||''}</div>`
  }
 
+ function tangClass(index=0){
+  progress=0
+  tangWriting(board(),{index,change:i=>{if(!ended){message('');tangClass(i)}},
+   feedback:(txt,failed)=>failed?miss(txt):message(txt),help:()=>{help=true},
+   sound:key=>sound.sfx(key),
+   finish:(lines,entry)=>{
+    if(lines&&!help){
+     const seals=state.modes.scriptSeals??={}
+     seals[8]=lines
+     seals.tangGlyph=entry.glyph
+    }
+    win()
+   }})
+ }
  function ink(){
-  const strokes=n===8?guide:shower
-  board().innerHTML=`<canvas class="imitate" width="600" height="600" aria-label="${n===8?'山':'雨'}字习写"></canvas><div class="lessonOpts">${dial('undo','重写','thin')}${dial('practice','跟写一笔','thin')}</div>`
+  const strokes=shower
+  board().innerHTML=`<canvas class="imitate" width="600" height="600" aria-label="雨字习写"></canvas><div class="lessonOpts">${dial('undo','重写','thin')}${dial('practice','跟写一笔','thin')}</div>`
   const canvas=get('.imitate'),c=canvas.getContext('2d')
   c.scale(3,3);c.lineCap='round';c.lineJoin='round'
   let path=[],drawing=false,written=[]
@@ -224,7 +238,7 @@ export function academy(sheet,state,id,{im,save,sound,finish}){
   sheet.innerHTML=paper('academy',`<div class="annalPage"><aside><strong>${a.sign}</strong><small>${n%2?'宋':'唐'} 卷　/　${a.name}</small><h3>${title}</h3><p>${story}</p><small>据　${source}</small></aside><article>
     <p>${prompt}</p><div class="lessonBoard"></div><div class="lessonAnswer" role="status"></div></article></div>
     <div class="lessonActions dock">${btn('academy','回课藏','back')}${btn('academy/'+n,'重来','reset')}${btn('direct/'+a.id,'去'+a.name,'arrow')}${n===6&&document.querySelector('#voyager:not(.flatonly)')?btn('course/horse','长安击鞠','horse'):''}</div>`,'唐宋游学')
-  ;[ordered,ordered,music,music,archery,archery,ball,courier,ink,ink,maths,maths][n]()
+  ;[ordered,ordered,music,music,archery,archery,ball,courier,tangClass,ink,maths,maths][n]()
  }
  if(n<0)hub()
  else{
@@ -307,14 +321,14 @@ function saveLeaf(im,done,seals){
   '雨声与低语都是弦声。试用轻重和停顿，弹出一场急雨。','词旁可以记谱。给同一句词换个收尾，心情也会变吗？',
   '唐代武举有步射和马射。先稳住，再寻找合适的时机。','宋代武学也有策问。试说说，骑射要比步射多考虑什么？',
   '看马球图中骑者奔停的姿态。先控好方向，再迎球挥杖。','宋有步递、马递、急脚递。路段最少就一定最快吗？',
-  '看「山」的中竖与两侧留白。重心稳，山势才立得住。','试着把「雨」的四点写得疏密不同，看看雨势如何变化。',
+  '看一看欧阳询的碑字，比较笔画的长短与留白。','试着把「雨」的四点写得疏密不同，看看雨势如何变化。',
   '两次退距相差四步。用等高的双杆，算出岛峰高十四步。','从两肩相加的规律出发。下一行的总和，能否直接猜到？'
  ]
  function seal(i,x,y){
   c.save();c.translate(x,y);c.rotate(i%2?.064:-.053)
   frame(-32,-32,64,64,verm,3);fill(-28,-28,56,56,verm)
   const hand=seals?.[i]
-  if(Array.isArray(hand)&&hand.length&&hand.length<=8&&hand.every(s=>Array.isArray(s)&&s.length&&s.length<60&&s.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=200)))){
+  if(Array.isArray(hand)&&hand.length&&hand.length<=9&&hand.every(s=>Array.isArray(s)&&s.length&&s.length<60&&s.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=200)))){
    c.strokeStyle=paper;c.lineJoin='round';c.lineCap='round';c.lineWidth=3.9
    for(const stroke of hand){
     c.beginPath();for(const [u,v] of stroke)c.lineTo((u-100)*.274,(v-100)*.274);c.stroke()

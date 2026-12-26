@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {clamp,random,floor} from './atlas.js'
+import {bridge,clamp,random,floor} from './atlas.js'
 import {zoneAt} from './regions.js'
 
 // One projected view shared by the moving water and rain-wet paving.
@@ -12,23 +12,36 @@ export function lakeLight(renderer,scene,ground,env){
  material.onBeforeCompile=(s,r)=>{
   prior.call(material,s,r);Object.assign(s.uniforms,shared)
   s.fragmentShader='uniform mat4 mirrorVP;uniform sampler2D mirrorTexture;uniform float mirrorStrength,mirrorHeight;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-    if(wetness>.12&&mirrorStrength>.01&&abs(vStone.y-mirrorHeight)<.81){
+    if(wetness>.04&&mirrorStrength>.01&&mirrorHeight>.4&&abs(vStone.y-mirrorHeight)<.69){
      vec4 coord=mirrorVP*vec4(vStone,1.);
      vec2 uv=coord.xy/max(.001,coord.w)*.5+.5;
      float edge=smoothstep(.0,.13,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
-     uv+=clamp(vec2(dFdx(relief),dFdy(relief))*.32,vec2(-.015),vec2(.015));
+     float puddle=smoothstep(.37,.86,wetness);
+     uv+=clamp(micro.xz*mix(.013,.003,puddle),vec2(-.011),vec2(.011));
+     vec2 blur=vec2(.0017,.013)*(1.-.81*puddle);
+     // Distort a puddle only around the expanding front of a raindrop.
+     if(rainLevel>.5){
+      vec2 cell=floor(vStone.xz*1.7),d=fract(vStone.xz*1.7)-.5;
+      float phase=fract(stoneTime*1.68+fract(dot(cell,fract(cell.yx*.47+cell*.382))));
+      float ring=(length(d)-phase*.43)*35.;
+      uv+=d*(1.-phase)*.024*ring*exp(-ring*ring);
+     }
      vec3 mirror=texture2D(mirrorTexture,uv).rgb*.48;
-     mirror+=texture2D(mirrorTexture,uv+vec2(.001,.005)).rgb*.26;
-     mirror+=texture2D(mirrorTexture,uv-vec2(.001,.005)).rgb*.26;
-     float sheen=wetness*edge*(.20+.61*pow(1.-clamp(seen.y,0.,1.),2.4))*mirrorStrength;
-     outgoingLight=mix(outgoingLight,mirror,sheen*(1.-smoothstep(.18,.81,abs(vStone.y-mirrorHeight))));
+     mirror+=texture2D(mirrorTexture,uv+blur).rgb*.26;
+     mirror+=texture2D(mirrorTexture,uv-blur).rgb*.26;
+     float fresnel=pow(1.-clamp(seen.y,0.,1.),2.9);
+     float sheen=wetness*edge*(.092+.14*puddle+.69*fresnel)*mirrorStrength;
+     mirror*=vec3(.99,.974,.949);
+     outgoingLight=mix(outgoingLight,mirror,sheen*(1.-smoothstep(.115,.69,abs(vStone.y-mirrorHeight))));
     }
     #include <opaque_fragment>`)
  }
  function before(cam,time,state,night,p,cut){
   const at=floor(p.x,p.z)
   const biome=zoneAt(p.x,p.z)
-  const terrace=state.rain&&at>1.8&&p.y-at<1.1&&(!biome||biome.id==='sword')&&!p.boat
+  // The arched timber deck has no puddles. Keep the reflected banks and
+  // bridge piers there, even when the neighbouring stone path is wet.
+  const terrace=state.rain&&!bridge(p.x,p.z)&&at>1.8&&p.y-at<1.1&&(!biome||biome.id==='sword')&&!p.boat
   const h=terrace?at-.06:.01
   draw(cam,time,state,night,h,cut)
  }
@@ -63,12 +76,14 @@ export function projectedMirror(renderer,scene,env){
   eye.near=cam.near;eye.far=cam.far;eye.updateMatrixWorld(true)
   const proj=eye.projectionMatrix.copy(cam.projectionMatrix)
   pm.value.multiplyMatrices(proj,eye.matrixWorldInverse)
-  clip.setFromNormalAndCoplanarPoint(up,position.set(0,h-.024,0)).applyMatrix4(eye.matrixWorldInverse)
+  // The slate is double sided. Clipping below it lets its underside
+  // occlude the lanterns in the entire reflected image.
+  clip.setFromNormalAndCoplanarPoint(up,position.set(0,h+(h>1.8?.039:-.024),0)).applyMatrix4(eye.matrixWorldInverse)
   c.set(clip.normal.x,clip.normal.y,clip.normal.z,clip.constant)
   const m=proj.elements
   q.set((Math.sign(c.x)+m[8])/m[0],(Math.sign(c.y)+m[9])/m[5],-1,(1+m[10])/m[14])
   c.multiplyScalar(2/c.dot(q))
-  m[2]=c.x;m[6]=c.y;m[10]=c.z+1-.001;m[14]=c.w
+  m[2]=c.x;m[6]=c.y;m[10]=c.z+1-.0001;m[14]=c.w
   eye.projectionMatrixInverse.copy(proj).invert()
   const oldTarget=renderer.getRenderTarget(),shadow=renderer.shadowMap.needsUpdate,water=env.water.visible
   const old=env.dome.position.clone()
@@ -80,7 +95,7 @@ export function projectedMirror(renderer,scene,env){
   }finally{
    renderer.setRenderTarget(oldTarget);env.water.visible=water
    env.dome.position.copy(old);renderer.shadowMap.needsUpdate=shadow
-   map.value=target.texture;strength.value=1;elevation.value=h
+   map.value=target.texture;strength.value=clamp((45-cam.position.y)/9);elevation.value=h
   }
  }
  return {shared,draw,dispose(){map.value=null;target?.dispose()}}

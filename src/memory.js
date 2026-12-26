@@ -1,5 +1,7 @@
+import {celebrateTrial} from './reward.js'
+import {dyes,rewardTrial} from './vault.js'
 import {sites,school,field,islands,pigment,clamp,dateKey,random} from './atlas.js'
-export const KEY='lingqi-v5'
+export const KEY='lingxiao-v5'
 export const steps=[0,38,104,193,324,487,684,945,1260]
 export const degrees=['新游','识径','登堂','入室','明心','会意','融通','化境','知行']
 export const titles=['山海行者','执灯人','寻风客','千里游侠','听潮使','六艺行家','星河引渡','云海宗师','鲸海知己']
@@ -94,7 +96,10 @@ export function summary(s,id,trial){
  const after=getLevel(b.xp),flag=!won?(trial.draw?'和棋':'再试'):first?'初破':better?'新纪录':'精进'
  if(won||trial.draw||b.count===1||after>before)chronicle(s,title,desc,id,flag)
  const rank=mastery(s).rank
- return {xp,level:after,up:after>before,first,better:!!better,rank,raised:rank>oldRank,award:flag,stars,score}
+ const result={xp,level:after,up:after>before,first,better:!!better,rank,raised:rank>oldRank,award:flag,stars,score}
+ if(won)rewardTrial(s,id,first,stars)
+ celebrateTrial(id,trial,result)
+ return result
 }
 export function today(s,key=dateKey()){
  let k=String(key)
@@ -167,6 +172,6 @@ export const guardianDyes=[
 ]
 export function available(s){
  const raw=[{name:'朱绫',color:'#cc4334'},{name:'青黛',color:'#36747a'},{name:'松烟',color:'#394065'}]
- return [...raw,...pigment.filter(a=>s.found[a.id]),...islands.filter(a=>s.found[a.id]).map(k=>({color:k.color,name:k.tint})),
+ return [...raw,...dyes.filter((_,i)=>Array.isArray(s.modes?.vault?.ink)&&s.modes.vault.ink.includes(i)),...pigment.filter(a=>s.found[a.id]),...islands.filter(a=>s.found[a.id]).map(k=>({color:k.color,name:k.tint})),
   ...guardianDyes.filter((_,i)=>Number(s.modes?.abyss?.levels?.[i])>0)]
 }

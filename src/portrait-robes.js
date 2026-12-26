@@ -1,3 +1,7 @@
+import {bespoke,couture,waveImage,frostSword} from './portrait-couture.js'
+import {summoningPearl} from './portrait-pearl.js'
+import {drapery} from './portrait-drapery.js'
+import {floatingSilk} from './portrait-silk.js'
 import * as T from 'three'
 import {Batch,disposeTree} from './craft.js'
 import {portraitImage} from './portrait-atlas.js'
@@ -101,6 +105,7 @@ function textile(image,pattern){
    pieces.push([pattern[field],x,y])
    p[field]=[(x+6)*W/w,(y+6)*H/h,(x+w/3-6)*W/w,(y+h/2-6)*H/h]
   }
+  if(pattern.code==='F03')p.shell=[(w/3+6)*W/w,(h/2+6)*H/h,(w*2/3-6)*W/w,(h-6)*H/h]
   p.rim=p.belt
   p.skirt=[(2/3+6/w)*W,(.5+6/h)*H,(1-6/w)*W,(1-6/h)*H]
  }
@@ -113,6 +118,11 @@ function textile(image,pattern){
     ctx.drawImage(image,kx*x,ky*y,kx*(X-x),ky*(Y-y),u,v,W,H)
    }
    for(const [field,u,v] of pieces)cut(field,u,v)
+   if(pattern.code==='F03'){
+    const wave=waveImage()
+    if(wave?.naturalWidth)ctx.drawImage(wave,0,0,wave.naturalWidth*.73,wave.naturalHeight,w,h,w,h)
+    else cut(pattern.hem,w,h)
+   }
    // Bake the continuous lap into the last cell. Otherwise the swinging
    // bottom row of triangles interpolates across unrelated atlas cells.
    const lining=['M05','M07','M08','F07','N09'].includes(p.code)?pattern.godet:pattern.hem
@@ -140,22 +150,41 @@ function textile(image,pattern){
  }
  const fabric=new T.MeshPhongMaterial({map,emissiveMap:map,emissive:0x625858,specular:0x171310,shininess:29,side:T.DoubleSide,vertexColors:true})
  const metal=new T.MeshPhongMaterial({shininess:48,specular:0xb1a070,side:T.DoubleSide,vertexColors:true})
+ if(p.cast){
+  // Satin responds along its weave while the turned seams remain matte.
+  fabric.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 V=normalize(vViewPosition);
+    float rim=1.-clamp(dot(V,normal),0.,1.);
+    vec2 weave=vMapUv*vec2(1670.,1152.);
+    float fade=1.-smoothstep(.37,1.6,length(fwidth(weave)));
+    float grain=sin(weave.x*3.14159)*cos(weave.y*3.14159);
+    float glint=pow(rim,3.)*(.46+.54*max(0.,normal.y));
+    outgoingLight=outgoingLight*(.963+.052*fade*grain)+diffuseColor.rgb*(.044+.19*glint)+vec3(.014,.017,.023)*glint;
+    #include <opaque_fragment>`)
+  }
+ }
  return {fabric,metal,p}
 }
 const chest=[
  [.512,.062,.062],[.458,.112,.091],[.408,.165,.112],[.353,.181,.115],[.301,.177,.118],
  [.247,.165,.115],[.168,.15,.104],[.114,.144,.103],[.046,.143,.106]
 ]
+const fittedChest=[
+ [.48,.066,.057],[.451,.135,.092],[.424,.187,.117],[.364,.188,.119],[.304,.177,.12],
+ [.25,.168,.118],[.171,.142,.103],[.112,.134,.098],[.068,.142,.102],[.024,.141,.106],[-.01,.145,.112]
+]
 function jacket(b,m,id,p,q){
+ const fitted=p.cast
  const female=p.cast?p.female:id===9||id===8,guard=id===7||p.armored
  const shoulder=(u,v,front=true)=>{
   const a=(u-.5)*PI,s=sin(a),c=cos(a),l=1-v
-  const [h,w,d]=table(chest,v),crown=max(0,1-2.75*v)
-  const blend=unit((h-.08)/.23),collar=unit((h-.397)*10)
+  const [h,w,d]=table(fitted?fittedChest:chest,v),crown=max(0,1-2.75*v)
+  const blend=fitted?unit((h-.171)/.165):unit((h-.08)/.23),collar=fitted?unit((h-.423)*17.5):unit((h-.397)*10)
   const X=w*mix(mix(q.width/q.breadth,1,blend),1/q.breadth,collar)
   const Z=d*mix(mix(q.waistZ/q.depth,1,blend),1/q.depth,collar)
   const pleat=1+(.017*sin(10*a+4*v)+.015*sin(17*a-v*6)+.012*sin(31*a+v*9))*(1-.7*crown)
-  const dip=front?(.099-(guard?.023:0))*(1-abs(s))*crown:.006*crown
+  const dip=fitted?(front?.067*(1-abs(s))*(1-v)**6:-.009*c*c*crown):front?(.099-(guard?.023:0))*(1-abs(s))*crown:.006*crown
   const rise=(front?.004:.002)*sin(6*a-2*v)*v*l
   const fullness=front&&female?.017*Math.exp(-((h-.29)**2)/.006):0
   const drape=c**3*l*(front?.014:0)
@@ -171,6 +200,26 @@ function jacket(b,m,id,p,q){
  const texture=(u,v)=>rect(p.cast?p.cloth:p.hem,u,v)
  grid(b,62,32,shoulder,toPrint,0xffffff,(u,v)=>.91-.23*abs(u*2-1)**2+.042*sin(27*u+3*v))
  grid(b,36,22,(u,v)=>shoulder(u,v,false),texture,guard?0xb9aa9d:0xe5ddcf,(u,v)=>.84+.082*cos(54*u-4*v))
+ if(fitted){
+  // Roll a continuous neckline over the clavicles and around the nape.
+  for(const front of [true,false]){
+   const collar=(u,v)=>{
+    const [x,y,z]=shoulder(u,0,front),c=cos((u-.5)*PI)
+    const width=1-v*.33
+    return [x*width,y+.008*sin(PI*v)+v*(.012-.015*c),z*width]
+   }
+   grid(b,42,6,collar,(u,v)=>rect(p.cuff,u,v),0xffffff,(u,v)=>.98-.51*v)
+   tuck(m,u=>collar(u,.14),p.metal,.00148,38)
+  }
+  if(bespoke(p)){
+   if(p.code==='M04')cutwork.scales(b,m,p,shoulder)
+   tailored.neckline(b,m,p,q,shoulder)
+   return
+  }
+  cutwork.crossover(b,m,p,shoulder)
+  garments.collar(b,m,p,shoulder)
+  return
+ }
  // The collar returns across the nape. Its inner lip bridges the neck and robes.
  for(const front of [true,false]){
   const lip=(u,v)=>{
@@ -197,10 +246,7 @@ function jacket(b,m,id,p,q){
  tuck(m,u=>point(.49+.23*u,1-u*.97),p.metal,.00145,18)
  const hem=(u,v)=>shoulder(u,v,false)
  tuck(m,u=>hem(u,.078),p.metal,.0014,28)
- if(p.cast){
-  garments.collar(b,m,p,shoulder)
-  return
- }
+
  if(p.strap){
   // The leather baldric is fitted to the same body section as the tunic.
   const [x,y,X,Y]=p.strap
@@ -257,11 +303,12 @@ function sleeve(b,m,p,id,d,cuff){
  const f=(u,v)=>{
   const [y,w,z,o]=table(rows,v),a=TAU*u-PI,c=cos(a),s=sin(a)
   const flow=1+(.039*sin(7*a+v*4)+.018*cos(11*a-v*6)+.022*sin(14*a-v*7))*(.33+.67*min(1,2*v))
-  const bell=cuff&&lady?.092*max(0,(v-.21)/.79):0
+  const bell=cuff&&lady?(p.code==='N04'?.029:p.code==='F03'?.057:p.code==='N15'&&d>0?.043:.092)*max(0,(v-.21)/.79):0
   const cuffMetal=cuff&&!lady&&v>.642
   const q=cuffMetal?1:flow
   const lift=cuffMetal?0:.011*sin(2*a+5*v)*sin(v*PI)
-  const x=d*(s*w*q*(.7+.36*full+.08*(lady?1:0))-(cuff?0:.011*max(0,1-6*v)))
+  const taper=p.code==='N04'?.886:p.code==='F03'?.937:1
+  const x=d*(s*w*q*(.7+.36*full+.08*(lady?1:0))*taper-(cuff?0:.011*max(0,1-6*v)))
   return [x,y+lift-(1-c)*.08*bell,o-c*z*q+(1-c)*bell]
  }
  const color=(u,v)=>.89-.17*abs(u*2-1)+.1*sin(16*PI*u+v*8)
@@ -298,7 +345,7 @@ function sleeve(b,m,p,id,d,cuff){
    const [x,y,z]=f(u,.758)
    m.ball(1.018*x,y,z*1.025,.0032,.0035,.0033,p.metal,7,5)
   }
- }else if(!hasPlate){
+ }else if(!hasPlate&&!bespoke(p)){
   const band=([x,y,z],u)=>[x*1.034,y+.007*sin(TAU*u),z*1.039]
   tuck(m,u=>band(f(u,.53),u),p.metal,.00145,30)
   tuck(m,u=>band(f(u,.565),u),p.pearl,.001,30)
@@ -320,8 +367,9 @@ function sleeve(b,m,p,id,d,cuff){
   grid(b,48,5,dome,(u,v)=>rect(fabric,u,v))
   for(const v of [.936,.983])tuck(m,u=>bulk(u,v),v===.936?p.metal:p.cord,.0015,48)
  }
- if(!hasPlate||cuff)return
- const list=p.cast?Array(heavy?4:3).fill(p.shell):plates[id],width=heavy?1.08:id===8||p.cast&&p.female?.944:1
+ if(!hasPlate||cuff||bespoke(p))return
+ if(p.cast)return cutwork.pauldrons(b,m,p,d)
+ const list=plates[id],width=heavy?1.08:id===8?.944:1
  for(let i=0;i<list.length;i++){
   const top=i===0
   const peak=(u,v)=>{
@@ -375,11 +423,25 @@ function belt(b,m,id,p){
  const heavy=id===7||p.armored
  const f=(u,v)=>{
   const a=TAU*u-PI,s=sin(a),c=cos(a),rise=.008*sin(2*a)+.004*cos(a)
-  const w=.167-.006*sin(v*PI)+.004*cos(v*PI*5)
+  const w=p.cast?.171-.006*sin(v*PI)+.002*cos(v*PI*5):.167-.006*sin(v*PI)+.004*cos(v*PI*5)
   return [-s*w,.074-.111*v+rise,-c*(w-.031)]
  }
- grid(b,62,14,f,(u,v)=>rect(p.belt,.5+.49*sin(TAU*u-PI),v),0xffffff,(u,v)=>.96-.14*sin(TAU*v))
+ grid(b,62,14,f,(u,v)=>rect(p.belt,p.code==='M04'?.658+.335*sin(TAU*u-PI):.5+.49*sin(TAU*u-PI),v),0xffffff,(u,v)=>.96-.14*sin(TAU*v))
  for(const v of [.01,.071,.92,.987])tuck(m,u=>f(u,v),v===.071||v===.92?p.pearl:p.metal,v===.071||v===.92?.0012:.0023,64)
+ if(p.code==='M04'){
+  for(const d of [-1,1]){
+   const [x,y,z]=f(.5+d*.109,.54)
+   const path=t=>[x*(1+.12*t),y-t*.199,z-.018-.071*t]
+   tuck(m,path,p.cord,.0026,18)
+   for(let k=0;k<5;k++)pin(m,path(k*.25),k%2?.006:.011,p,k%2?p.pearl:p.enamel)
+   for(let j=0;j<12;j++){
+    const [X,Y,Z]=path(1)
+    wire(m,t=>[X+.011*cos(j*2.4)*(.4+t),Y-.168*t,Z-.014*t+.01*sin(j*2.4)],.00258,j%3?p.cord:p.metal,5)
+   }
+  }
+  return
+ }
+ if(bespoke(p))return tailored.sash(m,p,f)
  const twist=(u,v)=>{
   const [x,y,z]=f(u,v)
   return [x*1.034,y+.009*sin(4*PI*u+.4),z*1.046]
@@ -461,6 +523,8 @@ function mantle(b,m,id,p){
   tuck(m,v=>angle(.016,v),p.metal,.0021,18)
  }
 }
+const tailored=couture({grid,rect,tuck,wire,pin})
+const cutwork=drapery({grid,rect,tuck,wire})
 const garments=castAccents({wire,ring,tuck,pin,grid,rect,p3})
 function mount(torso,limbs,hip,id,shape,plate){
  const parent=new T.Group(),tunic=new T.Group(),sash=new T.Group()
@@ -470,8 +534,13 @@ function mount(torso,limbs,hip,id,shape,plate){
   joint.add(part)
   attachments.push(part)
  }
- place(torso,tunic);place(hip,sash)
  const q=proportions(shape)
+ const fitted=p.cast
+ place(torso,tunic);place(fitted?torso:hip,sash)
+ if(fitted){
+  sash.position.y=p.code==='M04'?.124:p.female?.121:.106
+  sash.scale.set(.921*q.width/q.breadth,.815,.939*q.waistZ/q.depth)
+ }
  let coatCount=0,sashCount=0
  layer(tunic,(b,m)=>{
   jacket(b,m,id,p,q)
@@ -486,19 +555,40 @@ function mount(torso,limbs,hip,id,shape,plate){
  layer(sash,(b,m)=>{
   belt(b,m,id,p)
   sashCount=m.ix.length
-  if(p.cast)garments.charm(b,m,p)
+  if(p.cast&&!bespoke(p))garments.charm(b,m,p)
  },ink)
- for(const {arm,d,elbow} of limbs){
+ const articulated=[]
+ for(const {arm,d,elbow,clavicle} of limbs){
+  if(bespoke(p)){
+   const cap=new T.Group(),inverse=new T.Quaternion()
+   cap.name='锦衣 · 肩披'
+   place(arm,cap)
+   layer(cap,(b,m)=>{
+    if(p.code==='M04')cutwork.pauldrons(b,m,p,d)
+    tailored.shoulders(b,m,p,d)
+   },ink)
+   articulated.push(()=>{
+    inverse.copy(arm.quaternion).invert()
+    const amount=unit((1-arm.quaternion.w**2)*1.45)
+    cap.quaternion.identity().slerp(inverse,.75-.34*amount)
+    cap.quaternion.multiply(clavicle.quaternion)
+    cap.position.y=-.008+.006*amount
+   })
+  }
   for(const cuff of [true,false]){
    const a=new T.Group()
    place(cuff?elbow:arm,a)
    layer(a,(b,m)=>sleeve(b,m,p,id,d,cuff),ink)
   }
  }
- const full=cutFullRobe(id,p,limbs,hip,place,plate)
+ const pearl=p.code==='M04'?summoningPearl(limbs.find(l=>l.d===1).wrist,place):null
+ const drawn=p.code==='N04'?frostSword(limbs.find(l=>l.d===-1).wrist,place):null
+ const silk=floatingSilk(p,p.code==='F03'?portraitImage(id):plate,limbs,torso,place)
+ const full=cutFullRobe(id,p,limbs,hip,place,p.code==='F03'?waveImage():plate)
  const coatMesh=tunic.children.find(c=>c.material===metal)
  const sashMesh=sash.children.find(c=>c.material===metal)
- return {id,attachments,plume,fabric,pattern:p,full,
+ return {id,attachments,plume,fabric,pattern:p,full,pearl,silk,drawn,
+  move(){for(const update of articulated)update()},
   stow(hide){
    if(!full)return
    // The long spear and hanging scholar's brush cannot pass through a seat.
@@ -591,17 +681,24 @@ export function portraitRobes(torso,limbs,hip){
   loading=null
   // Retain the trouser underlayer while seated, mounted and in battle.
   const skirt=lap?.mesh.geometry.attributes.position
-  if(skirt&&skirt.getY(skirt.count-1)<-.27)for(const limb of limbs)limb.pants.visible=false
+  if(!current.full&&skirt&&skirt.getY(skirt.count-1)<-.27){
+   const lifted=pose.cue?.action==='kick'||pose.cue?.air>.04||pose.cue?.speed>.31
+   for(const limb of limbs)limb.pants.visible=lifted
+  }
   current.setVisible(true)
-  current.stow(pose?.activity==='sit'||pose?.activity==='lie'||pose?.activity==='side')
+  current.pearl?.(t,pose.offering||0)
+  current.move()
+  current.drawn?.(pose.display||0)
+  current.stow(pose?.activity==='sit'||pose?.activity==='lie'||pose?.activity==='side'||current.drawn&&pose.display>.72)
   if(current.full&&lap){
    const hem=current.full.hem
-   hem.mesh.visible=hem.update(t,lap.mesh)
+   hem.mesh.visible=hem.update(t,lap.mesh,pose)
    lap.mesh.visible=!hem.mesh.visible
   }
+  current.silk?.(t,pose,current.full?.hem.mesh.visible)
   current.plume.visible=!pose?.customCape&&!pose?.bareCape
   return true
  }
  return {setFace(f,id){model=f;want=f?.animal?-1:id;changed=true
-  loading=hasPlate(want)?[portraitImage(want),fullBodyImage(want)]:null},step}
+  loading=want===28?[portraitImage(want),waveImage()]:hasPlate(want)?[portraitImage(want),fullBodyImage(want)]:null},step}
 }

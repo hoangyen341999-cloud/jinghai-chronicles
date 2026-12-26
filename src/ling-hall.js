@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {btn,round,icon} from './mark.js'
 import {paper} from './chart.js'
 import {animals,breed,gate,altar,nests,pact,grade,available,here,nextNest,waitForNest,
@@ -110,6 +111,7 @@ export function islandAction(key,id,s,api){
   case 'ling-bind':{
    if(now?.kind!=='wild'||id!==now.id||now.result)break
    const result=attempt(s,id)
+   if(result?.ok)celebrate('journey','灵契 · '+breed(id).name,grade(result.rank),{small:true})
    if(result){commit(result.ok?'win':'tap');show({...now,result,spell:true})}
    break
   }
@@ -128,6 +130,7 @@ export function islandAction(key,id,s,api){
   case 'ling-hatch':{
    if(now?.kind!=='altar')break
    const result=hatch(s)
+   if(result)celebrate('journey','破壳 · '+breed(result.id).name,grade(result.rank),{small:true})
    if(result){commit('win');show({place:{x:0,z:2.12},id:result.id,result,kind:'birth',egg:true,spell:true})}
    break
   }

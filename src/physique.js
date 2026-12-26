@@ -35,8 +35,19 @@ export function figureIndex(body){
 }
 export function humanForm(torso,hip,head,limbs){
  let body=proportions()
+ const restScale=new WeakMap()
+ function fitLeg(joint,girth,length){
+  // Keep scale off the rotating links. Nonuniform scale on an ancestor
+  // shears the boot when a knee bends and makes the planted sole slide.
+  for(const m of joint.children){
+   if(!m.isMesh)continue
+   if(!restScale.has(m))restScale.set(m,m.scale.clone())
+   const v=restScale.get(m)
+   m.scale.set(v.x*girth,v.y*length,v.z*girth)
+  }
+ }
  const apply=(raw,id)=>{
-  body={...proportions(raw),headScale:fitting[id]?.headScale??1,tailored:!!fitting[id]}
+  body={...proportions(raw),retouched:id>=16,headScale:fitting[id]?fitting[id].headScale+.56*(.852-fitting[id].headScale):id>=16?.902:1,tailored:!!fitting[id]}
   if(body.tailored)body.headY-=.013*body.trunk
  }
  function pose(astride,rest,asleep){
@@ -49,10 +60,15 @@ export function humanForm(torso,hip,head,limbs){
   // Prevent stretching the eyes, ornaments and crown as the shoulders widen.
   if(head.position)head.position.y=q.tailored?.615:.628
   head.scale.set(.739/q.breadth,.755/trunk,.74/q.depth).multiplyScalar(q.headScale||1)
-  for(const {arm,thigh,d} of limbs){
+  for(const {arm,thigh,knee,shoe,toe,heel,d} of limbs){
    const stand=!astride&&!rest&&!asleep
    arm.scale.set(q.arm/q.breadth,astride?1/trunk:1,q.arm/q.depth)
-   thigh.scale.set(q.thigh,base,q.thigh)
+   thigh.scale.setScalar(1)
+   knee.position.y=-.392*base
+   shoe.position.set(0,-.396*base,stand?0:.009)
+   toe.position.set(0,-.09*base,-.167*q.thigh)
+   heel.position.set(0,-.09*base,.056*q.thigh)
+   fitLeg(thigh,q.thigh,base);fitLeg(knee,q.thigh,base);fitLeg(shoe,q.thigh,base)
    if(stand){thigh.position.y*=base;thigh.position.x=.096*d*q.hip}
   }
   return q

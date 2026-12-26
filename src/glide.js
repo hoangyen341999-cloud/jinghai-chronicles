@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import * as T from 'three'
 import {clamp,random,TAU,mix,dateKey} from './atlas.js'
 import {Batch,disposeTree,gold,cream,ink} from './craft.js'
@@ -200,6 +201,7 @@ export function skyGame(scene,cam,whale,state,api){
   if(gold)found(state,'air/'+g.index,'御风 · '+g.title,'在鲸背上穿过 '+g.hits+' 道云门，其中 '+g.perfect+' 道正中。','tower')
   if(g.hits===g.len)found(state,'allAir','一气呵成','云门尽响，鲸背开出两重星光。','tower')
   api.save();api.sfx(gold?'win':'good')
+  celebrate('wind',g.title,'云门 '+g.hits+' / '+g.len+'　·　'+g.points+' 分',{small:!g.hits})
   pane.innerHTML=`<div class="skySheet"><h2>${g.title} · ${g.points} 分</h2>
   <p>穿过 ${g.hits} / ${g.len}　正中 ${g.perfect}　最长连响 ${g.best}　${better&&old?'超越了上次的 '+old.points+' 分':old?'最高 '+old.points+' 分':''}</p>
   <div class="skyScore">${g.rings.map(a=>`<i class="s${a.state}"></i>`).join('')}</div>

@@ -37,3 +37,24 @@
 .bw-pact{display:block;color:#ffe09e;text-align:center}
 @media(max-width:520px){.bw-oaths{gap:4px}.bw-oaths b{font-size:13px}.bw-oaths button{min-width:0;font-size:13px;padding:0 9px}}
 
+/* Leave the watch above the title and the entire centre lane free for targets. */
+.bw-head{background:linear-gradient(#071b2b70,transparent);padding-top:max(15px,env(safe-area-inset-top))}
+.bw-head strong{top:max(32px,calc(env(safe-area-inset-top) + 24px));font-size:clamp(18px,1.7vw,25px);line-height:1.2}
+.bw-score{top:max(68px,calc(env(safe-area-inset-top) + 56px));font-variant-numeric:tabular-nums}
+.bw-score .bw-wind,.bw-score .bw-focus{margin-left:12px;padding-left:12px;border-left:1px solid #fff8;color:#ffde8f}
+.bw-score .bw-focus{color:#adfcff}
+.bw-line{text-shadow:0 1px 4px #081c2d,0 1px 5px #081c2d}
+@media(max-width:640px){
+ .bw-head strong{top:max(23px,calc(env(safe-area-inset-top) + 17px));font-size:17px}
+ .bw-score{padding:5px 9px;top:max(62px,calc(env(safe-area-inset-top) + 50px))}
+ .bw-score .bw-wind,.bw-score .bw-focus{margin-left:5px;padding-left:5px}
+}
+@media(max-height:520px){
+ .bw-head{padding-top:7px;padding-bottom:22px}
+ .bw-head strong{top:18px;font-size:16px}
+ .bw-score{top:40px;font-size:12px;padding:3px 8px}
+ .bw-pact{display:inline;margin-left:6px}
+ .bw-bottom{padding:15px max(14px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));flex-direction:row;align-items:end}
+ .bw-line{max-width:47%;text-align:left}
+}
+@media(max-width:350px){.bw-score{font-size:12px}.bw-head strong{font-size:15px}}

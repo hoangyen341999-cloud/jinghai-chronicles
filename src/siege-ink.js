@@ -2,6 +2,7 @@ import {residents,havens,age,clarity,phase,exists,other,reachable} from './siege
 import {islands,sites} from './atlas.js'
 import {regions} from './regions.js'
 import {icon} from './mark.js'
+import {dialogue} from './dialogue.js'
 
 export const action=(id,html,cls='',attrs='')=>`<button type="button" data-watch="${id}" class="${cls}" ${attrs}>${html}</button>`
 export const glyph=(type)=>`<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${[
@@ -23,13 +24,13 @@ export function frontTitle(w){
  if(a>=30)return '书院将倾'
  if(a>=0)return '外岛沉没'
  if(a>=-60)return '最后一刻'
- return '剑气长城'
+ return '四印守灯'
 }
 export function currentHint(w){
  if(w.outcome==='won')return '天魔已退，今后不必再赶路。'
  if(w.last)return havens[w.last].name+'尚在。此刻回身，仍可拔剑。'
  if(age(w)>=0)return '天隙正在吞没群岛。赶往剑阁或炉火，选你要守的地方。'
- return w.known===4?'四印已齐，去剑气长城对付域外天魔。':('去'+residents[w.known].place+'，找'+residents[w.known].name+'。')
+ return w.known===4?'四印已齐，去剑气长城对付域外天魔。':('第'+marks[w.known]+'印 · '+residents[w.known].sign+'　去'+residents[w.known].place+'找'+residents[w.known].name+'。')
 }
 const stars=Array.from({length:92},(_,i)=>`<circle cx="${i*173.7%480}" cy="${(i*i*5.258+11)%395}" r="${i%3?.68:1.16}" opacity="${.18+i%4*.13}"/>`).join('')
 export function chartFace(w){
@@ -59,7 +60,7 @@ export function watchBook(w){
   <header><div><small>鲸 海 纪 元　 /　 第 ${w.cycle} 日</small><h2>守城手记 <time class="sqTime"></time></h2></div>
    ${action('back',icon('close'),'sqClose','aria-label="返回"')}</header>
   <div class="sqInfo"><div class="sqCart">${chartFace(w)}
-   <p>${won?'天隙合拢，群岛重现。':age(w)<0?'现实一秒，山海一分钟。一天共 24 分钟。若天魔仍在，群岛会由外向内崩解。':'点亮的岛屿尚在。你留守的那一地，会坚持到最后。'}</p>
+   <p>${won?'天隙合拢。朱桥上的灯火里，十岛一一重现。':age(w)<0?'鲸驮来十岛的记忆，藏在最后一盏灯里。24 分钟后魔潮吞岛。寻四印，登长城，守住回家的路。':'点亮的岛屿尚在。你留守的那一地，会坚持到最后。'}</p>
   </div>
   <div class="sqRecord"><small>${won?'守城有功':frontTitle(w)}　 ·　剑印 ${clarity(w)} / 4</small>
   <p>${currentHint(w)}</p>
@@ -88,8 +89,9 @@ export function talkCard(w,i,part){
   line=part==='ask'?r.question:(part==='more'?r.more:r.wrong)+' '+r.question
   actions=r.answers.map((a,k)=>action('reply/'+k,a,'sqSoft')).join('')
  }else actions=action('more',r.ask,'sqSoft')+action('ask',heard?'再试一次':'我来试试','sqBright')
- return `<section class="sqTalk" role="dialog" aria-label="与${r.name}交谈">
-  <div>${glyph(i)}<h2>${r.name}</h2><small>${r.job}　/　${marked?r.sign+'印':r.place}</small><time class="sqTime"></time>${action('back',icon('close'),'sqClose','aria-label="结束交谈"')}</div>
-  <p>${line}</p><footer>${actions}${action('book','手记','sqBare')}</footer>
- </section>`
+ return dialogue({
+  kind:'sqTalk',label:'与'+r.name+'交谈',who:r.name,job:r.job,mark:glyph(i),
+  header:`${action('book',icon('book')+'手记','mHome')}<small>${r.place} · ${r.sign}印</small><time class="sqTime"></time>${action('back',icon('close'),'sqClose','aria-label="结束交谈"')}`,
+  body:`<p>${line}</p><footer>${actions}</footer>`
+ })
 }

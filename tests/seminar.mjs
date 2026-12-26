@@ -1,3 +1,4 @@
+import {tang} from '../src/tang-models.js'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {chromium} from 'playwright'
@@ -22,7 +23,7 @@ try{
   if(n===7)for(const key of ['B','D','F'])await letter(key).click()
   if(n===8){
    const r=await p.locator('.imitate').boundingBox()
-   for(const path of [[[100,26],[100,154]],[[40,72],[40,158],[162,152]],[[162,67],[162,165]]]){
+   for(const path of tang[0].lines){
     for(const [i,[x,y]] of path.entries()){
      await p.mouse.move(r.x+x*r.width/200,r.y+y*r.height/200,{steps:i?10:1})
      if(!i)await p.mouse.down()

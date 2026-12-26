@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {ocularRig} from './portrait-eyes.js'
 import {plateScans} from './photo-forms.js'
 import {measured,cells} from './portrait-fit.js'
 import {portraitImage,portraitId} from './portrait-atlas.js'
@@ -310,12 +311,12 @@ function lids(c,fit,amount,joy){
  }
 }
 function signature(mat){
- const state={gaze:{value:0},tone:{value:new T.Color()},iris:{value:new T.Color()},radius:{value:1},wet:{value:1},enabled:{value:0}}
+ const state={lidShadow:{value:0},gaze:{value:0},tone:{value:new T.Color()},iris:{value:new T.Color()},radius:{value:1},wet:{value:1},enabled:{value:0}}
  const base=mat.onBeforeCompile
  mat.onBeforeCompile=shader=>{
   base(shader)
   Object.assign(shader.uniforms,state)
-  shader.fragmentShader=`uniform float gaze,radius,wet,enabled;
+  shader.fragmentShader=`uniform float gaze,radius,wet,enabled,lidShadow;
    uniform vec3 tone,iris;
    `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 facial=vec2(vMapUv.x*320.-160.,194.-320.*vMapUv.y);
@@ -324,6 +325,13 @@ function signature(mat){
    vec2 tracked=vec2(abs(facial.x-gaze*gate)-51.,facial.y);
    vec2 offset=(tracked*(1./radius-1.)*vec2(sign(facial.x),-1.)-vec2(gaze,0.))*gate;
    vec4 ink=texture2D(map,vMapUv+offset/320.);
+   if(lidShadow>.001){
+    // Cover the painted wing beyond the outer corner with skin from both sides of the socket.
+    float eyeMask=smoothstep(-34.,-22.,eyePos.x)*(1.-smoothstep(30.,40.,eyePos.x))*(1.-smoothstep(6.7,16.,abs(eyePos.y)));
+    vec2 eyeUv=vec2(vMapUv.x,(194.+14.-.23*eyePos.y)/320.);
+    vec3 lidSkin=mix(texture2D(map,eyeUv).rgb,texture2D(map,eyeUv-vec2(0.,30./320.)).rgb,smoothstep(-14.,14.,eyePos.y));
+    ink.rgb=mix(ink.rgb,lidSkin,eyeMask*lidShadow);
+   }
    float disc=gate*(1.-smoothstep(7.,10.,length(tracked)/radius));
    ink.rgb*=mix(vec3(1.),tone,enabled)*mix(vec3(1.),iris,disc);
    diffuseColor*=ink;
@@ -338,26 +346,28 @@ function signature(mat){
      vec3 bounced=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse;
      outgoingLight=skin*.44+bounced*.56+reflectedLight.directSpecular*.23;
      outgoingLight+=skin*vec3(.28,.17,.12)*rim+vec3(1.,.78,.61)*sparkle*(.017+.05*sheen);
-     float glint=length(tracked-vec2(-2.3*sign(facial.x)+E.x*3.,-2.9+E.y*2.));
+     float glint=length(tracked-vec2((-2.3+E.x*3.)*sign(facial.x),-2.9+E.y*2.));
      float limbus=length(tracked)/radius;
      float arc=exp(-pow(abs(limbus-7.4)*.98,2.))*smoothstep(1.8,7.,tracked.y);
      float catchlight=exp(-dot(tracked-vec2(1.7*sign(facial.x),3.1),tracked-vec2(1.7*sign(facial.x),3.1))*1.7);
-     outgoingLight+=disc*(.32*exp(-glint*glint*.91)+.007+vec3(.056,.038,.02)*arc+.078*catchlight);
+     outgoingLight+=disc*(.43*exp(-glint*glint*.91)+.004+vec3(.056,.038,.02)*arc+.078*catchlight);
      outgoingLight+=gate*.082*vec3(.95,.89,.72)*exp(-pow(abs(tracked.y-7.)*.96,2.));
      outgoingLight+=skin*(fract(sin(dot(floor(facial*2.9),vec2(82.127,19.51)))*412.68)-.5)*.036;
     }
     #include <opaque_fragment>`)
  }
- mat.customProgramCacheKey=()=> 'portrait-skin-54'
+ mat.customProgramCacheKey=()=> 'portrait-skin-55'
  return state
 }
 export function portraitHead(mesh,map,canvas,baseCanvas){
+ const eyes=ocularRig(mesh,map)
  const geo=mesh.geometry,points=geo.attributes.position,uv=geo.attributes.uv,classicUV=uv.array.slice()
  const c=canvas.getContext('2d'),base=baseCanvas.getContext('2d'),fx=signature(mesh.material)
  let fit,s,stamp='',expression='',follow=null,alive=true,localFace=null
  mesh.material.addEventListener('dispose',()=>{alive=false})
  function setFace(f,onReady){
   follow=null
+  eyes.hide()
   const id=portraitId(f)
   let pic=portraitImage(id)
   if(pic&&f.personal){
@@ -373,7 +383,7 @@ export function portraitHead(mesh,map,canvas,baseCanvas){
     follow=loaded;pic.addEventListener('load',loaded,{once:true})
    }
    if(fit) {uv.array.set(classicUV);uv.needsUpdate=true}
-   fit=null;fx.enabled.value=fx.wet.value=0
+   fit=null;fx.enabled.value=fx.wet.value=fx.lidShadow.value=0
    return false
   }
   fit=fitFor(id);s=f;stamp=expression=''
@@ -388,16 +398,22 @@ export function portraitHead(mesh,map,canvas,baseCanvas){
   paint(base,fit,pic,s)
   return true
  }
- function animate(expr,blink,look,plum,ornaments){
+ function animate(expr,blink,look,plum,ornaments,vertical=0){
   if(!fit)return false
-  const shut=blink
-  fx.gaze.value=look*.47
-  fx.wet.value=1-shut
+  // A personal patch has five registered landmarks, not individual eyelid
+  // contours. Keep its own eyes intact instead of imposing another shape.
+  const independent=!s.personal
+  const shut=independent?0:Math.round(blink*6)/6
+  fx.lidShadow.value=independent?blink:0
+  fx.gaze.value=independent?0:look*.31
+  fx.wet.value=independent?0:1-shut
   if(expression!==expr){
    expression=expr
    sculptShape(fit,s,points.array,expr,0)
    points.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere()
+   if(independent)eyes.place(fit,s,points.array,fx.tone.value,fx.radius.value,fx.iris.value)
   }
+  if(independent)eyes.draw(blink,look,vertical)
   const key=expr+'/'+shut+'/'+plum
   if(key!==stamp){
    stamp=key

@@ -24,7 +24,7 @@ const fixture=await build({stdin:{contents:`
    complete(info){completed.push(info);return summary(memory,id,info)},discover(){return true}
   })
  }
-`,resolveDir:process.cwd()},bundle:true,write:false,plugins:[{
+`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.webp':'dataurl','.woff2':'dataurl','.wav':'dataurl','.mp3':'dataurl','.glb':'binary'},plugins:[{
  name:'projection',setup(builder){
  builder.onLoad({filter:/desk-world\.js$/},({path})=>({contents:readFileSync(path,'utf8').replace('return {canvas,flat:true',`
  window.current=()=>state
@@ -47,7 +47,7 @@ const fixture=await build({stdin:{contents:`
  `)}))
  }}]})
 const data=fixture.outputFiles[0].text
-const css=readFileSync('src/desk.css','utf8')
+const css=['desk','pine','tang-room'].map(name=>readFileSync('src/'+name+'.css','utf8')).join('\n')
 const browser=await chromium.launch({channel:'chrome',args:[FLAT?'--disable-webgl':'--enable-unsafe-swiftshader']})
 const issues=[]
 const SHOTS=!!process.env.DESK_SHOTS

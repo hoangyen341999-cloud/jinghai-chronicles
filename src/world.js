@@ -24,6 +24,7 @@ import {mapTexture,campus,crags,groundMesh,environment} from './land.js'
 import {wishGrove} from './wish-grove.js'
 import {woods,drifting} from './nature.js'
 import {bounds,zoneAt} from './regions.js'
+import {illuminateCourt,lacquerLight} from './courtyard-light.js'
 import {lakeLight,weather} from './lake-light.js'
 import {footprints} from './traces.js'
 import {grotto,bay} from './grotto.js'
@@ -31,6 +32,9 @@ import {createLook} from './look-control.js'
 import {portals} from './portals.js'
 import {highlands} from './highlands.js'
 import {travel,flyingBlade} from './travel.js'
+import {createWings} from './wing-kit.js'
+import {flightMotion} from './wing-rules.js'
+import {whaleSightline} from './wing-sight.js'
 import {marvels} from './caldera.js'
 import {visitors} from './visitors.js'
 import {mounts} from './mounts.js'
@@ -75,7 +79,7 @@ function lights(scene,buildings){
   s.vertexShader=s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.xyz-=normalize(mvPosition.xyz)*.234; gl_Position=projectionMatrix*mvPosition;')
  }
  const fl=new T.PointLight(0xffd69e,2.4,5,1.8);scene.add(fl)
- return {halo,step(t,P,night,cam){
+ return {halo,locations,step(t,P,night,cam){
   buildings.twilight.value=night
   haloFx.material.opacity=.055+night*.91;haloFx.material.size=3.53+.11*cos(t*2.3)
   flare.opacity=.19+.54*night+.049*cos(t*2.5)
@@ -88,9 +92,12 @@ function lights(scene,buildings){
   near.sort((a,b)=>a.l-b.l)
   for(let i=0;i<pools.length;i++){
    const {i:j,l}=near[i],[x,y,z]=locations[j]
-   pools[i].position.set(x,y-.32,z);pools[i].intensity=(4+14*night)*clamp((14-l)*.18)
+   // Cross the fourth-light budget continuously. A lamp leaving the
+   // active set fades out before another lamp reuses its point light.
+   const weight=smooth((near[pools.length].l-l)/.68)
+   pools[i].position.set(x,y-.32,z);pools[i].intensity=(4+14*night)*clamp((14-l)*.18)*weight
   }
-  fl.position.set(P.x+.45,P.y+1.88,P.z+.32);fl.intensity=1.14+1.58*night
+  fl.position.set(P.x+.45,P.y+1.88,P.z+.32);fl.intensity=1.05+1.24*night
  }}
 }
 function flyingFish(scene){
@@ -173,14 +180,22 @@ function pathGuide(scene){
 export function createWorld(canvas,im,state,api){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.086,440)
+ // Keep the far shore in view from the opposite edge of the flight area.
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.086,528)
  const env=environment(scene,im),ground=groundMesh(im)
- scene.add(ground);env.water.material.uniforms.shore.value=ground.userData.shore;crags(scene,im)
+ scene.add(ground);env.water.material.uniforms.shore.value=ground.userData.shore;crags(scene,im,env.dome.material.uniforms)
  const buildings=campus(scene,state),nature=woods(scene,im),light=lights(scene,buildings)
  const grove=wishGrove(scene,state,nature.shadowTex,projection)
  const flurry=drifting(scene),bird=flyingFish(scene),things=relics(scene,im,light.halo),guide=pathGuide(scene)
  const hero=createHero(state.color,state),whale=makeWhale(im.constellation?mapTexture(im.constellation):null,env.dome.material.uniforms),vessel=skiff(),sail=vessel.group,cat=companion(),town=tideTown(light.halo,nature.tips.material.map)
  const clothes=clothing(state)
+ const flightCue=flightMotion()
+ let equipment
+ function equipWings(){
+  equipment=createWings(state.wings)
+  hero.attachWings(equipment)
+ }
+ equipWings()
  scene.add(hero.group,whale.group,sail,cat.group,town.group)
  const glass=lookingGlass({scene,renderer,env,whale,town,skiff:vessel,hero,cat,state,api,still:matchMedia('(prefers-reduced-motion:reduce)')})
  const paw=cat.group,catShade=new T.Mesh(new T.PlaneGeometry(.81,.62),new T.MeshBasicMaterial({color:0x201915,transparent:true,opacity:.55,map:nature.shadowTex,depthWrite:false}))
@@ -212,6 +227,7 @@ export function createWorld(canvas,im,state,api){
  const onlineVisitors=visitors(scene)
  const mountains=highlands(scene,im,light),tracks=footprints(scene)
  const marvel=marvels(scene,light.halo,state,mountains.blocks)
+ illuminateCourt(ground,buildings,nature.trees,light.locations)
  const reflect=lakeLight(renderer,scene,ground,env),precipitation=weather(scene)
  const palace=cloudPalace(scene,nature.tips.material.map,state,light.halo)
  const skyWay=cloudWalk(palace.bounds)
@@ -233,33 +249,33 @@ export function createWorld(canvas,im,state,api){
  const active=()=>api.active()&&!lost&&!separateScene
  const turning=createLook()
  const hideNear={value:new T.Vector3()}
+ const clearVillage=whaleSightline(town.group)
+ const airMask={value:0}
  scene.traverse(m=>{
-  if(!m.isMesh||m===ground||m.parent!==scene)return
-  if(!m.material?.isMeshLambertMaterial||m===sail)return
+  // Decals and beams must clear the same opening. Otherwise the plaque
+  // remains suspended in front of the wings as the pilot crosses the gate.
+  const plaque=m.material?.isMeshBasicMaterial&&m.parent?.userData.handFinish
+  if(!m.isMesh||m===ground||m===sail)return
+  if(!plaque&&(m.parent!==scene||!m.material?.isMeshLambertMaterial))return
   const mat=m.material
   const cb=mat.onBeforeCompile,cache=mat.customProgramCacheKey(),lacquer=m.userData.handFinish
-  mat.customProgramCacheKey=()=>cache+(lacquer?'lacquer':'clear')
+  mat.customProgramCacheKey=()=>cache+(m.userData.bridgeDeck?'deck':lacquer?'lacquer':'clear')
   mat.onBeforeCompile=(s,r)=>{
    cb.call(mat,s,r)
    s.uniforms.focusEye=hideNear
+   s.uniforms.airMask=airMask
    if(lacquer){
     s.uniforms.litNight=lacquer
     s.vertexShader='varying vec3 cypress;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncypress=position;')
-    s.fragmentShader='varying vec3 cypress;uniform float litNight;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-     float grain=sin(8.4*cypress.x+17.2*cypress.y+3.*sin(cypress.z*1.21));
-     float grain2=sin(cypress.x*93.+cypress.z*81.7+3.56*grain);
-     float wear=fract(sin(dot(floor(cypress*134.),vec3(13.72,7.31,28.27)))*2578.295);
-     diffuseColor.rgb*=1.+grain*.035+grain2*.046+wear*.15;
-     float lamp=step(.96,vColor.r)*step(.52,vColor.g)*step(vColor.g,.75)*step(vColor.b,.26);
-     float paper=step(.72,vColor.r)*step(vColor.g,.105)*step(.039,vColor.g)*step(vColor.b,.057);
-     totalEmissiveRadiance+=vec3(1.,.59,.14)*lamp*(.12+1.49*litNight)+vec3(.92,.113,.018)*paper*(.113+.76*litNight);`)
+    s.fragmentShader='varying vec3 cypress;uniform float litNight;\n'+s.fragmentShader
+    lacquerLight(s,m,env.water.material.uniforms.rain)
    }
    s.vertexShader='varying vec3 eyePos;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\neyePos=mvPosition.xyz;')
-   s.fragmentShader='varying vec3 eyePos;uniform vec3 focusEye;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   s.fragmentShader='varying vec3 eyePos;uniform vec3 focusEye;uniform float airMask;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
     float t=eyePos.z/min(-.01,focusEye.z);
-    if(t>0.&&t<.91){
-     float width=(.26+t*.89);
-     float dist=length((eyePos.xy-focusEye.xy*t)*vec2(1.,.74));
+    if(t>0.&&t<.91+.087*airMask){
+     float width=(.26+t*(.89+1.42*airMask));
+     float dist=length((eyePos.xy-focusEye.xy*t)*vec2(1.,.74+.47*airMask));
      if(dist<width){
        float opacity=smoothstep(.58,1.,dist/width);
        if(opacity<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
@@ -278,6 +294,9 @@ export function createWorld(canvas,im,state,api){
   renderer.setPixelRatio(scale);renderer.setSize(w,h,false)
   cam.aspect=w/h;cam.fov=first?angle:w<h?64:52;cam.updateProjectionMatrix()
   renderer.shadowMap.enabled=state.quality!=='lite'
+  // Three caches the light count in material programs. Toggle the caster
+  // as well, so switching to lite cannot keep sampling a stale shadow map.
+  env.sun.castShadow=renderer.shadowMap.enabled
   renderer.shadowMap.needsUpdate=true
   nature.meadow.visible=state.quality!=='lite'
  }
@@ -297,7 +316,7 @@ export function createWorld(canvas,im,state,api){
   first=on;submerged=dive
   angle=w<h?76:62;cam.fov=first?angle:w<h?64:52;cam.updateProjectionMatrix()
   for(let i=0;i<buildings.schoolBlockers.length;i++){
-   const group=buildings.all[i*2];if(group)group.visible=true
+   const group=buildings.houses[i];if(group)group.visible=true
   }
   hero.group.visible=!first;initial=true
   api.sfx(on?'wind':'tap')
@@ -349,7 +368,7 @@ export function createWorld(canvas,im,state,api){
    api.toast('已展翼　·　长按羽毛升高，松开悬停',2100)
    return
   }
-  if(trek.air){trek.action('stop');p.vy=6.5;return}
+  if(trek.air){trek.action('rise');return}
   lastLeap=nowMs
   if(trek.pose)trek.action('stand')
   const boost=p.on&&!p.boat&&!p.riding?boon(state,'rabbit'):1
@@ -510,7 +529,7 @@ export function createWorld(canvas,im,state,api){
  listen(canvas,'webglcontextlost',e=>{e.preventDefault();lost=true;api.toast('图形连接中断，已保存进度。海图仍可使用。');save()})
  listen(canvas,'webglcontextrestored',()=>{lost=false;setSize();initial=true})
  function setIdle(mode){
-  separateScene=mode==='rampart'||mode==='mirror'||mode==='treeWood'||mode==='mushroom'||mode==='abyss'||mode==='nine'||mode==='course'
+  separateScene=mode==='rampart'||mode==='mirror'||mode==='treeWood'||mode==='mushroom'||mode==='abyss'||mode==='titan'||mode==='nine'||mode==='course'
   if(first)observe(false)
   glass.switchMode(mode==='portrait')
   ridePan=rideTilt=0;rideTarget=rideScale=1
@@ -548,11 +567,19 @@ export function createWorld(canvas,im,state,api){
    cam.rotation.set(elevation,p.view,turning.bank.roll,'YXZ')
    return
   }
-  zoomLevel=mix(zoomLevel,p.zoom,initial||still.matches?1:1-exp(-dt*14))
+  // Keep both tips in view even on a narrow portrait screen. This offset
+  // belongs to the chase camera, never to the saved user zoom.
+  const wing=trek.mode==='wing'&&equipment.design
+  const radius=wing?({rocket:.87,bamboo:1.46,elf:1.96}[wing.id]||2.23)*wing.span*.01:0
+  // Banking rotates part of the span into the short side of a wide screen.
+  const roll=wing?abs(sin((wing.bank||0)*PI/180)):0
+  const extent=wing?max(radius/cam.aspect,roll*(radius+.72)):0
+  const clearance=wing?max(3.19,1.04+extent/(.91*Math.tan(cam.fov*PI/360))):0
+  zoomLevel=mix(zoomLevel,max(p.zoom,clearance),initial||still.matches?1:1-exp(-dt*14))
   let z=zoomLevel,cp=cos(elevation),sp=sin(elevation),cx=sin(p.view),cz=cos(p.view)
   if(z>8){let tilt=elevation-.036*(z-8);cp=cos(tilt);sp=sin(tilt)}
   const aim=trek.beast?1.98:trek.pose?(trek.pose==='sit'?.64:.32):trek.mode==='horse'?1.54:p.boat?1.71:1.13
-  target.set(p.x,p.y+aim+min(2.9,(z-5)*.18),p.z)
+  target.set(p.x,p.y+aim+min(wing&&cam.aspect<.82?.062:2.9,(z-5)*.18),p.z)
   if(echo.active){echo.frame(cam,now);return}
   if(ride){
    const o=whale.group.position,phase=still.matches?0:(now-ride)*.057
@@ -605,7 +632,7 @@ export function createWorld(canvas,im,state,api){
   }
   for(let i=0;i<buildings.schoolBlockers.length;i++){
    const b=buildings.schoolBlockers[i],t=(b.x-p.x)*cx+(b.z-p.z)*cz,v=abs((b.x-p.x)*cz-(b.z-p.z)*cx)
-   const group=buildings.all[i*2]
+   const group=buildings.houses[i]
    if(group)group.visible=!(t>-.15&&t<z*cp+2.3&&v<b.r+1.49&&b.h>height)
   }
  }
@@ -700,7 +727,8 @@ export function createWorld(canvas,im,state,api){
    blade.step(still.matches?0:T,p.run,state.modes.sword?.silk,!still.matches)
   }else blade.reset()
   spirit.step(activity,p,trek,T,dt,still.matches,hero.group)
-  hero.step(T,trek.beast||p.boat||ride||rest||mounted||sword||flyingHero||trek.pose?0:p.run,trek.beast||ride||rest||mounted||sword?0:p.fly,dt,0,!!rest,{...clothes,activity,speed:p.run,turn:trek.turn,air,boat:boating,riding:!!ride,reduced:still.matches})
+  const motion=flightCue(p,trek,dt,still.matches)
+  hero.step(T,trek.beast||p.boat||ride||rest||mounted||sword||flyingHero||trek.pose?0:p.run,trek.beast||ride||rest||mounted||sword?0:p.fly,dt,0,!!rest,{...clothes,activity,speed:p.run,turn:trek.turn,air,motion,boat:boating,riding:!!ride,reduced:still.matches})
   followCat(T,dt,boating,flying)
   if(!ghost){encounters(p,T);trail(T,p,api.bonus()+1,night,ride)}
   hero.change(state.color)
@@ -725,12 +753,14 @@ export function createWorld(canvas,im,state,api){
   cam.updateMatrixWorld()
   hideNear.value.set(p.x,p.y+1.06,p.z).applyMatrix4(cam.matrixWorldInverse)
   if(ride||rest||intro||first)hideNear.value.z=1
+  airMask.value=trek.air&&hideNear.value.z<0?1:0
+  clearVillage(cam,hideNear.value,renderer,!!airMask.value)
   env.water.material.uniforms.rain.value=state.rain?1:0
   env.dome.material.uniforms.veil.value=state.found['album/light']?1:0
   palace.step(p,still.matches?0:T,night,!!(rest||ride||flying))
   gates.step(p,cam,still.matches?0:T,rest||ride||flying||intro||above)
-  scene.fog.density=.0087-.0044*smooth((p.y-37)/28)
   env.step(cam,ride?whale.group.position:rest?quiet.group.position:p,T,night)
+  if(trek.air&&!ride&&!rest)scene.fog.density*=1-.42*smooth(clamp((p.y-25)/38))
   if(watch?.panorama)scene.fog.density=.00145
   else if(ghost)scene.fog.density=.0038
   if(env.sun.shadow.needsUpdate||!env.sun.shadow.map||T-quality>.21||T<1.1){
@@ -751,15 +781,27 @@ export function createWorld(canvas,im,state,api){
   const zone=zoneAt(p.x,p.z)
   api.spatial?.(dt,{x:p.x,y:p.y,z:p.z,view:p.view,ground:sy,speed:hypot(p.vx,p.vz),on:p.on,mode:trek.mode||(p.boat?'boat':'walk'),zone:zone?.id||(p.boat?'sea':'campus'),night,rain:state.rain,submerged,first,inside:buildings.schoolBlockers.some(q=>dist(p,q)<q.r+2.2&&p.y<q.h)?.7:0})
   precipitation(cam,T,zone?.id,night,state.rain,still.matches||ride||rest)
-  reflect.before(cam,T,state,night,p,ride||rest||intro)
+  // Solid scenery and the whale may compress the chase camera. Keep
+  // the sight line clear when a wing tip would cross the lens.
+  const tight=hero.wingOpen>.001&&!first&&cam.position.distanceTo(look)<2.95
+  hero.wingMount.visible=!tight
+  equipment.trace(cam,dt,tight||first||still.matches||!flyingHero)
+  // Reflected sight lines are different. A chase-camera cutout must
+  // not punch a second hole through the gate in a wet stone reflection.
+  const focusDepth=hideNear.value.z
+  hideNear.value.z=1
+  try{reflect.before(cam,T,state,night,p,ride||rest||intro)}
+  finally{hideNear.value.z=focusDepth}
   const originalVisibility=hero.group.visible
   if(ling.focus||defense.academy.focused||watch?.altar&&cam.aspect>=1)hero.group.visible=false
   defense.render(scene,cam,state.modes.siege)
+  hero.wingMount.visible=true
   hero.group.visible=originalVisibility
   soul.draw(cam,watch?.panorama)
   api.hud(p,lastSpot,projection,T,kiteBounds)
  }
  function free(){
+  hero.attachWings(null)
   soul.dispose();defense.dispose();ling.dispose()
   turning.dispose();glass.switchMode(false);spirit.dispose?.();sky.dispose();ctrl.abort()
   meadow.dispose();disposeTree(scene);scene.traverse(a=>a.userData.extraMaps?.forEach(m=>m.dispose()))
@@ -787,6 +829,7 @@ export function createWorld(canvas,im,state,api){
  }
  return {ling,defense,fieldKit:{turning,hero,blade,cat,home:scene,renderer},look:turning.api,restoreSolid,meadow:meadow.play,grove,sky,glass,trek,observe,frameSubject,visit,get diveEye(){return submerged?reef.eye:null},palace(id){if(submerged){stop();reef.visit(p,id)}},get first(){return first},get submerged(){return submerged},get depth(){return submerged?11-reef.eye.y:0},get trail(){return submerged?reef.trail:null},
   chime,descend(v){inputs.down=v},swim(v){inputs.swim=v},course(root,kind,api){pony.coat(state.steed??0);return runCourse(root,kind,{renderer,im,state,api,still,hero,pony,scene})},ring(pitch,reply){echo.ring(pitch,reply,now)},opening(){intro=now},refreshDial(){awake=signsRevealed(state);gates.reveal(awake);buildings.engraving.refresh()},listenDial(){if(awake)buildings.engraving.start(now)},overview(){go("plaza",true);above=now||.0001},get overhead(){return !!above},get sweeping(){return !!intro},draw,stop,go,fly,orbit,save,setSize,setIdle,p,projection,free,renderer,get near(){return lastSpot},block,
+  equipWings,
   joy(x,y){if(x||y)above=0;intro=0;joy=[x,y]},
   boost(){
    above=0;intro=0;p.boost=state.found['cache/hollow']?4:2.65;api.sfx('wind')

@@ -1,0 +1,207 @@
+.txBattle,.txHud,.txShade,.txBattle::before,.txBattle::after{position:absolute;inset:0;width:100%;height:100%}
+.txBattle{z-index:3;isolation:isolate;overflow:hidden;pointer-events:auto;touch-action:none;outline:none;color:#fff3d9;--brass:#ffda8e;--inkBlue:#0a1c2b;--btn:clamp(47px,min(5.55vw,9.14vh),84px);--txBottom:max(var(--btm),23px);--txSide:max(var(--side),25px);line-height:1.38;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.txBattle::before,.txBattle::after{content:"";z-index:-1;pointer-events:none}
+.txBattle::before{background:linear-gradient(#06132799,transparent 16%,transparent 79%,#00132966)}
+.txBattle::after{background:radial-gradient(ellipse at center,transparent 50%,#d72907);opacity:var(--wound,0)}
+.txBattle[data-page=menu]::before{background:linear-gradient(91deg,#081221f0,#101422b3 18%,transparent 54%),linear-gradient(180deg,#0005,transparent 18%,transparent 80%,#02061187)}
+.txBattle button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;background:#0c1928bb;border:1px solid #f7d59b80;font:600 15px/1.36 var(--sans);color:#fff1d3;border-radius:6px;touch-action:none;white-space:nowrap}
+.txBattle button:hover{background-color:#172f48;border-color:#ffde9d}
+.txBattle button:active{translate:0 1px}
+.txBattle svg{height:1.32em;width:1.32em}
+.txBattle .txGold{background:linear-gradient(128deg,#fff2cb,#f7bb65);box-shadow:inset 0 0 0 3px #ffdf9d,inset 0 0 0 4px #ae6c2ba6,0 7px 28px #ffb25122;color:#321e18;border-color:#fff2c0;font-family:var(--serif);font-weight:900;letter-spacing:.09em}
+.txBattle .txGold:hover{filter:brightness(1.08)}
+.txHead,.txTools,.txStart,.txRanks,.txData,.txPick,.txAscent,.txBlows,.txActions,.txLoot,.txTallies{display:flex;align-items:center;gap:10px}
+.txHead{position:absolute;top:var(--top);left:var(--side);right:var(--side);z-index:3}
+.txHead>button:first-child{margin-right:auto}
+.txHead button,.txTools button,.txBattle .txSkip,.txBattle .txSmall,.txPick button{border-radius:50px}
+.txBattle .txSmall{width:42px;padding:0}
+.txTitle{position:absolute;top:51%;left:6.1%;transform:translateY(-50%);text-shadow:0 3px 13px #0206158f}
+.txKicker{display:flex;align-items:center;gap:14px;font:700 clamp(14px,1.18vw,20px) var(--serif);letter-spacing:.22em;color:var(--brass)}
+.txKicker i{width:47px;height:1px;background:var(--brass)}
+.txTitle h2{font:700 clamp(51px,min(6.1vw,10vh),112px)/1.42 "Kaiti SC",var(--serif);color:#fff2d1;letter-spacing:.028em;margin:.05em 0 .12em -.031em}
+.txTitle p{font:600 clamp(15px,min(1.39vw,2.64vh),21px)/1.79 var(--serif);margin:0 0 3.3vh;letter-spacing:.023em}
+.txRanks{gap:0}
+.txRanks button{border-radius:0;min-width:94px;min-height:38px;letter-spacing:.086em}
+.txRanks button+button{border-left:none}
+.txRanks [aria-pressed=true]{color:#fff3ca;background:#9c3e27dc;box-shadow:inset 0 -2px #ffc775;border-color:#ffd191}
+.txHint{font:500 clamp(13px,1.04vw,16px)/1.46 var(--sans);margin:11px 0 3.3vh;color:#ffdcac}
+.txStart button{font:700 clamp(17px,1.36vw,23px) var(--serif);min-height:53px;padding:0 19px}
+.txData{margin-top:19px;color:#ffdea2;gap:18px;font-size:14px}
+.txData button{font-size:14px;min-height:36px;padding:0 12px;border-radius:50px}
+.txShade{display:grid;place-items:center;padding:12px;background:#06121f82}
+.txCard{width:min(510px,95vw);max-height:95vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:clamp(18px,3vw,34px);border-radius:10px;border:1px solid #f4c68da1;background:linear-gradient(130deg,#162939fa,#0c1425fa);box-shadow:0 12px 76px #060512ae}
+.txCard small,.txCard dt{color:var(--brass)}
+.txCard h2{font:800 31px var(--serif);letter-spacing:.09em;margin:9px 0 17px}
+.txCard p,.txCard dl,.txCard dd{font:500 15px/1.57 var(--sans)}
+.txCard dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 13px}
+.txCard dd{margin:0}
+.txCard dt{font-weight:700}
+.txActions,.txLoot{margin-top:19px;flex-wrap:wrap;gap:8px}
+.txActions button{padding:0 15px}
+.txLoot span,.txTallies span{display:block;padding:7px 11px;background:#ffe19a12;color:var(--brass);border-radius:4px}
+.txTallies span{flex:1;text-align:center;font-size:13px}
+.txTallies b{display:block;margin-top:7px;color:#fff3d9}
+.txHud{pointer-events:none;text-shadow:0 1px 5px #030a14}
+.txHud button,.txHud .txStick{pointer-events:auto}
+.txPlayer,.txEnemy,.txTools{position:absolute;top:var(--top)}
+.txPlayer,.txEnemy{filter:drop-shadow(0 1px 3px #071323cc)}
+.txPlayer{left:var(--side);width:clamp(150px,17vw,290px);font-size:14px}
+.txEnemy{left:50%;transform:translateX(-50%);width:clamp(207px,33vw,670px)}
+.txPlayer div,.txEnemy div{display:flex;align-items:baseline;justify-content:space-between}
+.txPlayer b{font-weight:600;color:#ffedc6}
+.txEnemy b{font:700 clamp(18px,1.6vw,31px)/1.28 var(--serif);letter-spacing:.14em;color:#ffefd2}
+.txEnemy span{color:#ffdea5;font-size:14px}
+.txPlayer i,.txEnemy i,.txWarn i{display:block;background:#051427bf;overflow:hidden;height:7px;border:1px solid #ffdfa57a;transform:skew(-23deg);margin:4px 0 0}
+.txPlayer i+i{height:5px;margin-top:3px;border:none}
+.txEnemy i{height:10px}
+.txPlayer em,.txEnemy em,.txWarn em{display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,#3cd1b1,#cdffb3)}
+.txPlayer i+i em{background:linear-gradient(90deg,#30abc3,#aceefa)}
+.txEnemy em{background:linear-gradient(90deg,#9b2631,#fb5843,#ffb477)}
+.txTools{right:var(--side);gap:7px}
+.txLock{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
+.txLock span{width:32px;height:32px;border:2px solid #ffeabc;border-radius:50%;box-shadow:0 0 6px #f56500,0 0 0 4px #10101668,0 0 15px #ffa82b78}
+.txLock span::before,.txLock span::after{content:"";position:absolute;top:50%;width:10px;height:2px;background:#fffbe3;box-shadow:0 0 4px #7e3003}
+.txLock span::before{left:-7px}.txLock span::after{right:-7px}
+.txLock b{position:absolute;top:calc(100% + 8px);white-space:nowrap;font:600 13px/1.5 var(--sans);padding:2px 9px;color:#fff3d3;background:#151729ba;border:1px solid #ffd39178;border-radius:4px}
+.txLock.broken span{border-color:#7bfff0;box-shadow:0 0 9px #37f8ff99}
+.txLock.broken b{color:#9effeb;border-color:#78ffe886}
+.txLock.out span{visibility:hidden}
+.txLock.out b{top:0}
+.txNumbers b{position:absolute;display:block;font:800 clamp(20px,2vw,34px)/1 Cinzel,var(--serif);color:#ffffeb;filter:drop-shadow(0 1px 3px #182439)}
+.txNumbers b.heavy{color:#ffe179;font-size:clamp(25px,2.32vw,43px)}
+.txWarn,.txNotice,.txWon{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.txWarn{bottom:18%;background:linear-gradient(90deg,transparent,#531225d9 14%,#6c1723e3 86%,transparent);padding:7px 32px 9px;text-shadow:0 1px 4px #2c0708;line-height:1.56}
+.txWarn b{font:800 17px var(--serif);letter-spacing:.08em;color:#ffe6ac;margin-right:12px}
+.txWarn span{font-size:14px}
+.txWarn i{height:5px;border-color:#ffe1b74d}
+.txWarn em{background:linear-gradient(90deg,#ff4738,#ffde8a)}
+.txWarn.safe{background:linear-gradient(90deg,transparent,#0d494be3 17%,#09434ee3 83%,transparent)}
+.txWarn.safe em{background:#83ffde}
+.txNotice{bottom:17.4%;padding:5px 28px;font:600 clamp(14px,1.18vw,21px)/1.52 var(--serif);letter-spacing:.046em;color:#fff3c9;background:linear-gradient(90deg,transparent,#041325aa 18%,#061623b5 82%,transparent)}
+.txPick{position:absolute;bottom:var(--txBottom);left:50%;transform:translateX(-50%);gap:8px}
+.txPick button{font-size:14px;min-height:37px;padding:0 13px;background:#102333a3}
+.txBattle kbd{font:600 12px/1.15 var(--sans);color:var(--brass)}
+.txMove,.txBlows,.txAscent{position:absolute;bottom:var(--txBottom)}
+.txMove{left:var(--txSide);height:calc(var(--btn)*1.97);width:calc(var(--btn)*1.97);display:grid;place-items:center}
+.txMove>span{position:absolute;bottom:0;font-size:13px;pointer-events:none;white-space:nowrap;color:#f5e9ce}
+.txStick{width:100%;height:100%;border:1px solid #ffdfa472;background:radial-gradient(circle,#0c23314d,#0b2136a1);border-radius:50%;display:grid;place-items:center}
+.txStick i{width:43%;height:43%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff8d97d,#bea6783b);border:1px solid #ffdfa8c9;box-shadow:0 1px 7px #0a101baa}
+.txAscent{left:calc(var(--txSide) + var(--btn)*2.24);flex-direction:column;gap:7px}
+.txBlows{right:var(--txSide);gap:8px}
+.txHud .txSkill{display:flex;flex-direction:column;gap:2px;position:relative;width:var(--btn);height:var(--btn);padding:0;min-height:0;border-radius:50%;color:#ffefca;background:radial-gradient(circle,#193b50b5,#091b34e0);border-color:#ffe9b79e;box-shadow:inset 0 0 0 3px #1f3440a1,0 2px 9px #03061655;text-shadow:0 1px 4px #061524}
+.txSkill b{font-size:clamp(12px,1vw,17px);font-weight:600}
+.txSkill svg{width:37%;height:37%}
+.txSkill kbd{position:absolute;top:0;right:-3px;min-width:17px;font-size:11px;line-height:1.38;padding:1px 4px;border:1px solid #d1ae7087;border-radius:4px;background:#0c1a29f5}
+.txHud .tx-attack{width:calc(var(--btn)*1.34);height:calc(var(--btn)*1.34);background:radial-gradient(circle at 42% 37%,#217e90da,#073145ed);border-color:#9cfff4;box-shadow:inset 0 0 0 4px #9de3d93b,0 2px 22px #52f1ff30}
+.txHud .tx-attack b{font:700 clamp(15px,1.37vw,20px) var(--serif);letter-spacing:.087em}
+.txHud .txFull{color:#ffefa4;background:radial-gradient(#a85929,#521b17);border-color:#ffe08a;box-shadow:0 0 19px #ff974e91}
+.txSkill.txWaiting{opacity:.78}
+.txSkill.txWaiting svg{opacity:.62}
+.txHud .txSkill:active{filter:brightness(1.45)}
+.txAscent .txSkill{width:calc(var(--btn)*.89);height:calc(var(--btn)*.89)}
+.txBattle .txReveal,.txBattle .txSkip{position:absolute;right:var(--side);top:var(--top)}
+.txBattle .txHud:not([hidden])+.txReveal{display:none}
+.txWon{top:18%;font:700 clamp(30px,4.3vw,72px) var(--serif);color:#fff4c7;text-shadow:0 2px 12px #461c11}
+@media(pointer:coarse){.txBattle kbd,.txMove>span{display:none}}
+@media(max-width:860px){
+ .txBattle{--txSide:var(--side);--txBottom:var(--btm);--btn:clamp(50px,min(8.3vw,12vh),64px)}
+ .txPick button{font-size:13px;min-height:35px;padding:0 10px}
+ .txPick{gap:4px}
+ .txPlayer{font-size:12px;width:135px}
+ .txEnemy span{font-size:12px}
+ .txEnemy b{font-size:16px}
+ .txTools .txSmall{min-height:37px;width:37px}
+ .txBlows{gap:5px}
+ .txNotice{font-size:14px}
+ .txWarn b{font-size:15px}
+ .txWarn span{font-size:13px}
+ .txWarn{padding:5px 18px}
+ .txStart button{padding:0 14px}
+ .txLock span{width:25px;height:25px}
+ .txLock b{font-size:12px}
+}
+@media(max-aspect-ratio:1/1){
+ .txBattle[data-page=menu]::before{background:linear-gradient(180deg,#0711209e,transparent 24%,transparent 47%,#071524e3 74%,#09131ff5)}
+ .txTitle{inset:auto 0 var(--btm);transform:none;display:flex;flex-direction:column;align-items:center}
+ .txTitle h2{font-size:clamp(36px,7.8vw,62px);margin:0}
+ .txKicker{display:none}
+ .txTitle p{margin:0 0 1.6vh;text-align:center;font-size:clamp(13px,3.3vw,19px);line-height:1.61}
+ .txRanks button{min-height:36px;min-width:83px;font-size:14px}
+ .txStart button{min-height:46px;font-size:16px}
+ .txHint{margin:7px 0 12px;font-size:13px}
+ .txData{margin-top:12px;font-size:13px}
+ .txData button{font-size:13px;min-height:34px}
+ .txEnemy{top:calc(var(--top) + 56px);width:min(78vw,410px)}
+ .txPlayer{width:min(50vw,240px)}
+ .txMove{bottom:calc(var(--txBottom) + 4px)}
+ .txPick{bottom:calc(var(--txBottom) + var(--btn)*2.46)}
+ .txWarn,.txNotice{bottom:calc(var(--txBottom) + var(--btn)*3.45)}
+ .txWarn b{display:block;margin:0 0 3px}
+ .txWarn span{font-size:13px}
+}
+@media(max-width:590px){
+ .txBattle{--btn:clamp(48px,13.3vw,64px);--txSide:max(env(safe-area-inset-left),12px)}
+ .txMove{width:calc(var(--btn)*1.82);height:calc(var(--btn)*1.82)}
+ .txPick{bottom:calc(var(--txBottom) + var(--btn)*2.33)}
+ .txAscent{left:calc(var(--txSide) + var(--btn)*2.03)}
+ .txAscent .txSkill{width:calc(var(--btn)*.91);height:calc(var(--btn)*.91)}
+ .txBlows{display:grid;grid-template-columns:1fr 1.28fr;gap:5px}
+ .txBlows .tx-attack{grid-column:2;grid-row:1/3;align-self:center}
+ .txBlows .tx-burst{grid-column:1;grid-row:1}
+ .txBlows .tx-dodge{grid-column:1;grid-row:2}
+ .txHead{gap:6px}
+ .txHead button{padding:0 12px;font-size:14px;min-height:38px}
+ .txCard dl,.txCard p,.txCard dd{font-size:14px}
+ .txCard .txActions button{padding:0 12px;font-size:14px}
+ .txCard h2{font-size:26px}
+ .swordHall .swTop .swTitanWay{padding:0 8px;font-size:13px}
+ .swordHall .swTop .swTitanWay svg{display:none}
+ .azCave .azTools button{font-size:12px;padding:0 9px;min-height:36px;gap:3px}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .txBattle{--btn:clamp(44px,12.3vh,61px);--txSide:var(--side);--txBottom:max(env(safe-area-inset-bottom),10px)}
+ .txTitle{top:55%;left:4.2%}
+ .txKicker{font-size:12px}
+ .txTitle h2{font-size:min(6.1vw,10.2vh);margin:0}
+ .txTitle p{font-size:13px;line-height:1.54;margin:0 0 9px}
+ .txRanks button{min-height:32px;min-width:75px;font-size:13px}
+ .txStart button{font-size:14px;min-height:39px}
+ .txHint{font-size:12px;margin:6px 0 10px}
+ .txData{font-size:12px;margin-top:8px}
+ .txData button,.txHead button{font-size:13px;min-height:32px}
+ .txHead .txSmall{width:34px}
+ .txBattle kbd,.txMove>span{display:none}
+ .txPick{bottom:var(--txBottom)}
+ .txPick button{min-height:33px;padding:0 9px}
+ .txPlayer{width:123px}
+ .txTools .txSmall{width:34px;min-height:34px}
+ .txWarn,.txNotice{bottom:calc(var(--txBottom) + 43px)}
+ .txWarn b{font-size:14px;display:block;margin:0}
+ .txWarn span,.txNotice{font-size:12px;line-height:1.4}
+ .txWarn{padding:4px 22px}
+ .txSkill b{font-size:11px}
+ .txCard{padding:15px 20px}
+ .txCard h2{font-size:23px;margin:6px 0}
+ .txCard dl,.txCard p,.txCard dd{font-size:13px}
+}
+@media(max-height:635px) and (orientation:portrait){
+ .txTitle p,.txHint{display:none}
+ .txStart{margin-top:10px}
+ .txNotice,.txWarn{bottom:calc(var(--txBottom) + var(--btn)*3.16)}
+}
+.txLock.above:not(.out) b{bottom:calc(100% + 7px);top:auto}
+.txBattle .txNotice{pointer-events:none}
+@media(max-aspect-ratio:1/1){
+ .txHud .txWarn,.txHud .txNotice{top:calc(var(--top) + 108px);bottom:auto}
+ .txHud .txNotice{max-width:98vw}
+ .txHud .txWarn{padding:7px 23px}
+}
+@media(max-height:555px) and (orientation:landscape){
+ .txLock b{font-size:11px}
+ .txTools{gap:4px}
+ .txHud .txWarn{bottom:calc(var(--txBottom) + 38px)}
+}
+@media(max-width:366px){
+ .azCave .azTools button{font-size:12px;padding:0 5px}
+ .txBattle .txStart button{padding:0 10px}
+}

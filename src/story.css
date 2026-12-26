@@ -1,0 +1,87 @@
+#courthud .yunQuest {
+ position:absolute;top:0;left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px;
+ color:#fff7de;background:linear-gradient(105deg,#0c4549f7,#0b283bea);
+ border:1px solid #ffda8cc2;box-shadow:inset 0 0 0 3px #091c2880,0 4px 14px #04253370;
+ border-radius:30px;font:600 16px var(--serif);white-space:nowrap
+}
+#courthud .yunQuest:is(:hover,:focus-visible){background:#155958;border-color:#ffeabe}
+.yunQuest svg,.yunQuest b{color:#ffdc93}
+.yunQuest b{padding-left:10px;border-left:1px solid #ffdc9377}
+.yunQuest small{font:500 13px var(--sans);color:#9fe7d7}
+#sheet .yunStory{width:min(94%,805px)}
+#sheet .yunStory .sheet-scroll{padding:0}
+#sheet .yunStory header{border:0}
+.yunStory article{display:grid;grid-template-columns:38% 1fr;background:#082b37a8;border-block:1px solid #f7dfa932}
+.yunStory article section{padding:clamp(18px,3.4vw,34px);align-self:center}
+.yunStory .yunPageArt{min-height:318px;background:center 32% / cover;mask-image:linear-gradient(90deg,black 73%,transparent)}
+#sheet .yunStory article small{letter-spacing:.15em;color:#9ae1d0}
+#sheet .yunStory article h3{margin:9px 0 15px;font:700 28px/1.25 var(--serif);color:#ffe1a4}
+#sheet .yunStory article p{font:500 clamp(16px,1.3vw,18px)/1.8 var(--serif);color:#fff4d9;margin:10px 0 18px}
+.yunStory article em{display:block;color:#a5efdf;font:500 15px/1.6 var(--sans);margin-top:10px}
+.yunStory nav{display:grid;grid-template-columns:repeat(5,1fr);margin:20px 4% 24px;position:relative}
+.yunStory nav:before{content:"";position:absolute;top:16px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,#b3eece,#efc07d,#b3eece)}
+.yunStory nav button{display:grid;gap:4px;place-items:center;font:600 17px var(--serif);color:#ffefd2;position:relative}
+.yunStory nav button i{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;color:#c9f1dd;background:#123f49;border:1px solid #89beb2;margin-bottom:4px;font:600 16px var(--serif)}
+.yunStory nav button[data-state=sent] i{background:#93dfc2;color:#103e40}
+.yunStory nav button:is([data-state=now],:hover) i{background:#ffdc94;color:#5d3415;border-color:#ffe3a8;box-shadow:0 0 16px #ffce7061}
+@media(max-width:950px){
+ #courthud .yunQuest{left:auto;right:0;transform:none;top:62px;gap:7px;font-size:15px;padding:5px 12px}
+}
+@media(max-width:680px){
+ #courthud .yunQuest{top:55px}
+ #courthud .yunQuest span,#courthud .yunQuest svg{display:none}
+ #courthud .yunQuest b{padding:0;border:0}
+ .yunStory article{display:block}
+ .yunStory .yunPageArt{min-height:clamp(130px,21vh,210px);mask-image:linear-gradient(black 80%,transparent)}
+ .yunStory article section{padding-top:6px}
+ #sheet .yunStory article h3{font-size:23px}
+ #sheet .yunStory nav small{font-size:11px}
+ .yunStory nav button{font-size:15px}
+ #title #ascend button{gap:4px;font-size:14px;letter-spacing:0}
+ #title #ascend button+button{padding-left:10px;margin-left:10px}
+}
+@media(max-width:530px){
+ #courthud .yunQuest{top:55px;min-height:37px;padding:5px 11px;font-size:14px}
+ #courthud .yunQuest svg{display:block;width:17px}
+}
+@media(max-width:378px){#courthud .yunQuest{top:100px}}
+@media(max-height:500px){
+ .yunStory article{display:grid;grid-template-columns:30% 1fr}
+ .yunStory .yunPageArt{min-height:0}
+ #sheet .yunStory article section{padding:12px}
+}
+#sqWatch .sqHome {
+ position:absolute;top:var(--top);right:var(--side);display:inline-flex;
+ align-items:center;gap:6px;min-height:40px;background:#0d2639d9;color:#ffecca;
+ padding:4px 13px;font:500 15px var(--serif);border:1px solid #ffd58066;border-radius:22px
+}
+#sqWatch .sqHome svg{width:17px}
+#sqWatch.lyWisp .sqHome{top:calc(var(--top) + 55px)}
+@media(max-width:600px){
+ #title #paperSky[data-k=lantern]{background-position:37% center}
+ #sqWatch .sqHome{font-size:14px;min-height:36px}
+}
+
+/* Keep room for a nameplate above the person to the right of the player. */
+@media (orientation:landscape) and (max-height:530px) and (min-width:517px) and (max-width:840px){
+ body:not(.sqRuins) #sqWatch:not(.sqSmall):not(.lyWisp) button.sqDial{
+  display:grid;grid-template-columns:auto auto;top:calc(var(--top) + 54px);
+  padding:3px 10px;gap:1px 7px;font-size:12px;min-height:42px
+ }
+ #sqWatch:not(.sqSmall) .sqDial i{display:none}
+ #sqWatch:not(.sqSmall) .sqDial strong{grid-area:1 / 2 / 3 / 3;font-size:17px}
+ #sqWatch:not(.sqSmall) .sqDial span{padding:0;border:0;font-size:11px}
+ #sqWatch button.ftBeacon{padding:7px 10px;font-size:13px;letter-spacing:.04em}
+ #courthud .yunQuest span{display:none}
+ #courthud .yunQuest b{border:0;padding:0}
+}
+@media (orientation:landscape) and (max-height:530px) and (max-width:624px){
+ #sqWatch .ftBeacon:before{display:none}
+}
+@media (orientation:landscape) and (max-height:530px) and (max-width:810px){
+ #title #masthead{left:var(--side);width:286px}
+}
+@media (orientation:landscape) and (max-height:530px) and (max-width:630px){
+ #title #ascend svg{display:none}
+}

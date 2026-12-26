@@ -4,6 +4,7 @@ import {regions} from './regions.js'
 // including while the listener turns to locate a call on the shore.
 import {clamp,rng} from './muse-sound.js'
 import {listener,sourceAt,movement} from './soundscape-field.js'
+import {foley,localVoice} from './foley.js'
 import {waveform,sampleRate,hasVoice} from './soundscape-voices.js'
 const {sin,cos,abs,min,max,floor,hypot,exp}=Math
 const places={
@@ -118,7 +119,9 @@ function beds(ac,air,action,buffer){
 
 // Exposed separately from the music sequencer so offline tests can render a
 // complete journey through the actual native Web Audio graph.
-export function createSoundscape(ac,ambience,effects){
+export function createSoundscape(ac,ambience,effects,recordings){
+ const bank=foley(ac,recordings)
+ let actionsEnabled=true
  const random=rng(76631),walk=movement()
  const actions=route(ac,effects,0),air=route(ac,ambience,0)
  const clips=new Map(),sources=new Set(),last=new Map()
@@ -151,9 +154,21 @@ export function createSoundscape(ac,ambience,effects){
  function emit(name,vol,pan=0,anchor=null,direct=false){
   const now=ac.currentTime
   if(closed||vol<.005||sources.size>=26)return
+  if(!anchor&&!actionsEnabled)return
   if(!anchor&&last.has(name)&&now-last.get(name)<(name==='hoof'?.066:.046))return
   last.set(name,now)
-  const b=sample(name)
+  const take=!anchor?bank.take(name,now):null
+  if(take===false)return
+  if(take){
+   sound(name,vol*take.gain,pan,null,direct,take)
+   vol*=take.layer
+   if(vol<.005)return
+  }
+  sound(localVoice(name),vol,pan,anchor,direct)
+ }
+ function sound(name,vol,pan,anchor,direct,take){
+  const now=ac.currentTime
+  const b=take?.buffer||sample(name)
   const where=anchor?at(anchor):null
   const bus=direct?effects:anchor?air.input:actions.input
   const s=stereo(ac,bus,where?where.pan:pan)
@@ -162,17 +177,27 @@ export function createSoundscape(ac,ambience,effects){
   const src=ac.createBufferSource()
   const tonal=name==='bell'||name==='eaves'
   src.buffer=b
-  src.playbackRate.value=tonal?1:.917+random()*.16
+  src.playbackRate.value=take?take.rate*(.969+random()*.062):tonal?1:.917+random()*.16
   const cut=where&&filter(ac,amp,13600-where.behind*7840)
   src.connect(cut||amp)
-  if(s.pan&&(name==='slash'||name==='dodge'))s.pan.linearRampToValueAtTime(-pan,now+.204)
+  if(s.pan&&(name==='slash'||name==='dodge'||name==='whoosh'))s.pan.linearRampToValueAtTime(-pan,now+.204)
   const voice={src,amp,s,anchor,cut,base,direct}
   sources.add(voice)
   src.onended=()=>{
    sources.delete(voice);src.disconnect();amp.disconnect();cut?.disconnect()
    if(s.pan)s.node.disconnect()
   }
-  src.start(now+.004)
+  src.start(now+.004,take?.offset||0)
+ }
+ function setEffects(enabled){
+  if(actionsEnabled===enabled||closed)return
+  actionsEnabled=enabled
+  bank.reset()
+  if(enabled)return
+  for(const voice of sources)if(!voice.anchor){
+   target(voice.amp.gain,0,ac.currentTime,.008)
+   voice.src.stop(ac.currentTime+.04)
+  }
  }
  // Atmosphere moves continuously with the listener. Trigger infrequent
  // details around one specific source, then keep tracking its world position.
@@ -280,9 +305,9 @@ export function createSoundscape(ac,ambience,effects){
   return p
  }
  function sfx(name,strength){
-  if(!hasVoice(name))return false
+  if(!hasVoice(localVoice(name)))return false
   const power=Number.isFinite(strength)?clamp(strength):1
-  const sweep=name==='slash'||name==='dodge'
+  const sweep=name==='slash'||name==='dodge'||name==='whoosh'
   if(sweep)side*=-1
   emit(name,power,sweep?side*.46:random()*.31-.155,null,!p)
   return true
@@ -291,8 +316,8 @@ export function createSoundscape(ac,ambience,effects){
   if(closed)return
   halt(true);closed=true
   actions.disconnect();air.disconnect()
-  clips.clear()
+  clips.clear();bank.dispose()
  }
- return {step,sfx,dispose,pause(){halt(true)}}
+ return {step,sfx,dispose,setEffects,pause(){halt(true)}}
 }
 

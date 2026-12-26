@@ -10,6 +10,7 @@ import {Batch} from './craft.js'
 import {beastOf,bonded} from './beastLore.js'
 import {caches} from './relics.js'
 import {weave} from './silk-loom.js'
+import {wingProfile} from './wing-rules.js'
 const {sin,cos,min,max,abs,hypot,exp,atan2,PI}=Math
 
 // The moving deck uses the same curve as the whale mesh. Both manual
@@ -22,6 +23,11 @@ export function travel(p,whale,state,api,obstacles=[]){
  let spell=0,scent=null,portal=null,onTrail=false
  const recharge=Object.create(null)
  const airborne=()=>mode==='wing'||mode==='sword'||!!beastOf(mode)
+ let design=state.wings,tuning=wingProfile(design)
+ function wings(){
+  if(design!==state.wings){design=state.wings;tuning=wingProfile(design)}
+  return tuning
+ }
  function cancelSpell(){spell=0;scent=null;onTrail=false}
  function invoke(a){
   if(!a)return false
@@ -73,7 +79,7 @@ export function travel(p,whale,state,api,obstacles=[]){
   const lift=!airborne()
   const fromBack=board()
   mode=kind;pose=goal='';cancel(p);dest=null;p.boat=p.on=false;p.leap=0
-  p.vy=lift?9:0;climb=lift?.49:0;depart=1.28
+  p.vy=lift?(kind==='wing'?wings().lift*.87:9):0;climb=lift?.49:0;depart=1.28
   if(fromBack)p.view=orient()
   if(lift){p.pitch=-.26;p.zoom=6.65;p.y+=.16}
   if(a){
@@ -124,6 +130,11 @@ export function travel(p,whale,state,api,obstacles=[]){
    p.zoom=5.48
   }
   else if(k==='stop'){spell=0;goal='';cancel(p);dest=null;p.vx=p.vz=p.vy=climb=0}
+  else if(k==='rise'&&airborne()){
+   // A tap starts climbing without braking through a turn or a sprint.
+   goal='';dest=null;climb=0
+   p.vy=max(p.vy,mode==='wing'?wings().lift*.65:6.5)
+  }
   else if(['sit','lie','side','stand'].includes(k)){
    if(!p.on||p.boat){api.toast('在陆地或鲸背上歇一会儿吧');return}
    if(mode==='horse')mode=''
@@ -166,11 +177,17 @@ export function travel(p,whale,state,api,obstacles=[]){
   }
   p.boost=max(0,p.boost-dt);climb=max(0,climb-dt);depart=max(0,depart-dt)
   if(l>.04||up||down)goal=''
-  const speed=(beast?.speed??(mode==='sword'?18:11.5))*(state.found?.['forge/ring']?1.3:1)*(sprint||p.boost>0?1.62:1)
+  const wing=mode==='wing'?wings():null
+  if(down)climb=0
+  // During free flight climbing costs some airspeed. Pitching down
+  // converts that height back into speed, especially on the swept bat wing.
+  const pitch=clamp(p.vy/(wing?.lift||10),-1,1)
+  const glide=!wing||goal?1:1-pitch*(wing.id==='rocket'?.032:wing.id==='demon'&&pitch<0?.235:.115)
+  const speed=(beast?.speed??wing?.speed??18)*glide*(state.found?.['forge/ring']?1.3:1)*(sprint||p.boost>0?1.62:1)
   let dx=(-sin(p.view)*forward+cos(p.view)*right)/max(1,l)*speed
   let dz=(-cos(p.view)*forward-sin(p.view)*right)/max(1,l)*speed
   let vertical=(up||climb>0?1:0)-(down?1:0)
-  let vy=vertical*(beast?.lift??(mode==='sword'?13:9.8))*(vertical>0&&state.found?.['cache/summit']?1.4:1)
+  let vy=vertical*(beast?.lift??wing?.lift??13)*(vertical>0&&state.found?.['cache/summit']?1.4:1)
   if(spell>0&&!goal){
    if(mode==='crane'){
     if(down)spell=0
@@ -212,9 +229,17 @@ export function travel(p,whale,state,api,obstacles=[]){
    if(D>4&&p.approach<=0)p.view+=angleDiff(atan2(p.x-q.x,p.z-q.z),p.view)*(1-exp(-dt*3.7))
   }
   if(goal==='land')vy=-11.5
-  const damp=1-exp(-dt*(mode==='dragon'?6:mode==='qilin'?15:9))
+  const control=wing&&!goal?wing.control:mode==='dragon'?6:mode==='qilin'?15:9
+  const damp=1-exp(-dt*control)
+  if(wing&&vy<0&&(down||goal==='land')){
+   // Flare over the last few metres. Retain enough sink to reach the
+   // ground on a high refresh display even after a slow precision approach.
+   const room=max(0,p.y-floor(p.x,p.z,p.y)-.11)
+   vy=max(vy,-Math.sqrt(4+24*room))
+  }
   p.approach=max(0,p.approach-dt)
-  p.vx=mix(p.vx,dx,damp);p.vz=mix(p.vz,dz,damp);p.vy=mix(p.vy,vy,damp)
+  p.vx=mix(p.vx,dx,damp);p.vz=mix(p.vz,dz,damp)
+  p.vy=mix(p.vy,vy,wing&&!goal?1-exp(-dt*max(8,control)):damp)
   const prevX=p.x,prevZ=p.z,prevY=p.y
   p.x=clamp(p.x+dt*p.vx,bounds.west,bounds.east);p.z=clamp(p.z+dt*p.vz,bounds.north,bounds.south)
   const ceiling=state.found?.['forge/ring']?100:abs(p.x-court.x)<48&&abs(p.z-court.z)<48?98:85
@@ -243,8 +268,12 @@ export function travel(p,whale,state,api,obstacles=[]){
   }
   if(p.y>ceiling-.01)p.vy=min(0,p.vy)
   const v=hypot(p.vx,p.vz)
-  if(v>.24)p.yaw+=angleDiff(atan2(-p.vx,-p.vz),p.yaw)*(1-exp(-dt*10))
-  turn=mix(turn,right,damp);p.run=mix(p.run,clamp(v/15),damp);p.fly=1
+  const yawStep=v>.24?angleDiff(atan2(-p.vx,-p.vz),p.yaw)*(1-exp(-dt*(wing?.control??10))):0
+  p.yaw+=yawStep
+  // Lateral acceleration, not a held strafe key, banks the body. A
+  // curved camera-steered or auto-guided path now leans into the bend.
+  const lean=clamp(atan2(-yawStep*v,max(.00001,dt*19)),-1,1)
+  turn=mix(turn,lean,1-exp(-dt*8.6));p.run=mix(p.run,clamp(v/15),damp);p.fly=1
   if(!depart&&!goal&&p.vy<=.2&&dist(p,target)<5.9){
    relative.set(p.x,p.y,p.z).sub(whale.group.position).applyQuaternion(whale.group.quaternion.clone().invert()).divideScalar(whale.group.scale.x)
    const {x,y,z}=relative
@@ -261,7 +290,7 @@ export function travel(p,whale,state,api,obstacles=[]){
   p.y=max(p.y,h+(down||goal==='land'?0:onTrail?.033:.44))
   return true
  }
- return {safeWhaleLens:clearWhale.safeLens,get beast(){return beastOf(mode)||null},
+ return {safeWhaleLens:clearWhale.safeLens,get wing(){return wings()},get beast(){return beastOf(mode)||null},
   get cooldown(){return Math.ceil(recharge[mode]||0)},
   get pulse(){return spell/(beastOf(mode)?.active||1)},
   get scent(){return scent},get gate(){return portal},get onTrail(){return onTrail},

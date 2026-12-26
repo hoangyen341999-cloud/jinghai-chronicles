@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {fight,intent,stepFight,meeting,nextSeat,opponents,reportField,teaching} from './sword-field.js'
 import {rivals} from './sword-rules.js'
 
@@ -5,7 +6,7 @@ const actions={KeyK:'cut',KeyJ:'guard',KeyL:'dash',Space:'dash',ShiftLeft:'dash'
 const axes={KeyW:[0,-1],ArrowUp:[0,-1],KeyS:[0,1],ArrowDown:[0,1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]}
 const words={cut:'连斩',guard:'格挡',dash:'闪身',moon:'明月'}
 const icons={cut:'blade',guard:'target',dash:'wind',moon:'night'}
-const audio={cut:'slash',impact:'clash',moonHit:'clash',hurt:'hit',guard:'clash',parry:'parry',dash:'dodge',moon:'draw',sweep:'slash',bind:'clash',evade:'wind'}
+const audio={cut:'slash',impact:'impact',moonHit:'clash',hurt:'impact',guard:'clash',parry:'parry',dash:'dodge',moon:'draw',sweep:'slash',bind:'clash',evade:'wind'}
 const titles=rivals.map(r=>r.name)
 const amount=n=>Number.isSafeInteger(n)&&n>0?n:0
 const help=`<div class="swHow">
@@ -111,6 +112,7 @@ export function bout({api,ui,put,popup,btn,choice,top,pace,getSlow,setRound,scre
   }
   api.save()
   api.sfx(win?'win':'fail')
+  if(win)celebrate('sword',coach?'身法初成':g.meeting&&foe===2?'三席皆胜':'胜过'+titles[foe],'击中 '+g.hits+'　·　弹剑 '+g.parries+'　·　踏浪 '+g.dodges)
   if(g.meeting&&win&&foe<2){
    popup('fightend','下一席 · '+titles[foe+1],`<p>胜过${titles[foe]}。余剑意 <b>${g.p.hp} / ${g.p.max}</b>　积光 <b>${g.motes} / 3</b></p>
    <div class="swOpponents">${btn('tea','<b>煮茶</b><span>恢复六点剑意</span><small>至 '+Math.min(g.p.max,g.p.hp+6)+'</small>')}${btn('tide','<b>引潮</b><span>积光补满，开局可唤明月</span>')}</div>`,btn('field','离席'),'照雪剑会')
@@ -211,7 +213,9 @@ export function bout({api,ui,put,popup,btn,choice,top,pace,getSlow,setRound,scre
    if(typeof action==='string')keys[action]=true
    else{keys.x+=action[0];keys.z+=action[1]}
   }
+  const foot=Math.floor(g.p.walk/Math.PI),{x,z}=g.p
   stepFight(g,dt,keys)
+  if(Math.floor(g.p.walk/Math.PI)!==foot&&Math.hypot(g.p.x-x,g.p.z-z)>.001)api.sfx('stone',.56)
   for(const {kind,value} of g.events){
    const sound=audio[kind]
    if(sound)api.sfx(sound,kind==='cut'?.61+.16*value:kind==='bind'?.5:.86)

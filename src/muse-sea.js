@@ -30,7 +30,7 @@ function surf(ac,destination){
  return {change(n){input.gain.setTargetAtTime(n,ac.currentTime,.88)},stop(){for(const o of sources)o.stop()}}
 }
 const validSong=song=>song&&Array.isArray(song.notes)&&song.notes.length>0&&song.notes.length<=64&&song.notes.every(v=>Number.isSafeInteger(v)&&v>=0&&v<=0x7fffffff)&&song.beat>=40&&song.beat<=220
-export function seaSound(){
+export function seaSound(clips){
  let ac,room,waves,mode='title',muted=false,incoming=null,step=0,at=0,timeout=0
  let concert=null,score,choice=null,bed='tide',lastHit=-1,effectBus
  const decide=director()
@@ -76,6 +76,7 @@ export function seaSound(){
   const result=soundMix(levels,change)
   if(change&&!closed){
    stageMusic=levels.music
+   syncEffects()
    if(ac)for(const type in levels)buses[type].gain.setTargetAtTime(levels[type],ac.currentTime,.035)
   }
   return result
@@ -91,7 +92,12 @@ export function seaSound(){
   waves.change(positioned?0:weather==='rain'?.078:shores[mode])
  }
  let lastTap=-100,volume=stageVolume
- const update=()=>{if(master&&!closed)master.gain.setTargetAtTime(sleeping||muted?0:volume,ac.currentTime,.022)}
+ const syncEffects=()=>landscape?.setEffects(!sleeping&&!muted&&volume>0&&levels.effects>0)
+ const update=()=>{
+  if(!master||closed)return
+  syncEffects()
+  master.gain.setTargetAtTime(sleeping||muted?0:volume,ac.currentTime,.022)
+ }
  function spatial(dt,state){
   if(!ac||sleeping||closed||state&&(mode==='rest'||mode==='music'))return
   const p=landscape.step(dt,state)
@@ -160,7 +166,7 @@ export function seaSound(){
    mixer()
    room=chain(ac,musicSpace);waves=surf(ac,buses.ambience)
    nature=createAtmosphere(ac,weatherBus)
-   landscape=createSoundscape(ac,buses.ambience,effectBus)
+   landscape=createSoundscape(ac,buses.ambience,effectBus,clips)
    sleeping=document.hidden
    listen()
    update();sync();at=ac.currentTime+.126

@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {paper} from './chart.js'
 import {btn} from './mark.js'
 import {found} from './memory.js'
@@ -45,6 +46,7 @@ export function garden(host,id,s,api){
   const name=rhythm?'节 · 三滴清露':'和 · 沧海同声',desc=rhythm?'竹筒已满，停一停，听山风从空处穿过。':'有时只动一枚铃，就能为另一枚铃解围。'
   if(found(s,key,name,desc)){api.save();api.drawHud()}
   api.sfx('good');say.textContent=desc
+  celebrate(id,name,rhythm?'接露 '+level+' / 3':'三铃相合　'+notes.map(n=>n+1).join(' · '))
   dock.innerHTML=local('again','再试一回')+btn('direct/'+(rhythm?'he':'jie'),rhythm?'去和鸣亭':'去节候台','compass','solid')+btn('back','留在此地')
  }
  function bellBoard(focus){

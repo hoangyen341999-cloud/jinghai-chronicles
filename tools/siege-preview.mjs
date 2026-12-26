@@ -1,5 +1,5 @@
-// Pair a single uninterrupted passage of the game's flight recording with
-// the live island visits and three-dimensional portrait footage. Reject stale captures and check both decoded streams.
+// Check the complete offline capture, including the picture, stereo mix,
+// build hash and version burned into the file's metadata.
 import {spawnSync} from 'node:child_process'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const v=JSON.parse(fs.readFileSync('package.json')).version
-const title='鲸海纪元 · 剑气长城 · 御灵新章 v'+v
+const title='鲸海纪元 · 剑气长城 · 凌霄篇 v'+v
 const preview=process.env.MENTOR_HTML
 const dir=preview?'tmp/mentor-film/':'tmp/asc/',gallery=preview?dir:'gallery/'
 const dest=gallery+'鲸海纪元-v'+v+'-剑气长城.mp4'
@@ -18,6 +18,10 @@ assert.deepEqual(meta,{game,v,frames:720,fps:24},'game or captured frames change
 const out=dir+'xinghuo.mp4'
 const decoded=spawnSync('ffmpeg',['-hide_banner','-xerror','-i',out,'-map','0:v','-map','0:a','-af','silencedetect=n=-50dB:d=0.18','-progress','pipe:1','-nostats','-f','null','-'],{encoding:'utf8'})
 assert.equal(decoded.status,0,decoded.stderr.slice(-300))
+for(const [tag,value] of [['title',title],['comment',game]]){
+ const line=decoded.stderr.split('\n').find(line=>line.trimStart().startsWith(tag+' '))
+ assert.equal(line?.split(':').slice(1).join(':').trim(),value,'Recorded '+tag+' mismatch')
+}
 assert.match(decoded.stdout,/^frame=720$/m)
 assert.match(decoded.stdout,/^progress=end$/m)
 assert.match(decoded.stderr,/Duration: 00:00:30\.00/)

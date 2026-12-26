@@ -427,13 +427,13 @@ export function sculpt(target){
  const carve=skull(target,map)
  const original=portraitHead(target.children.find(o=>o.name==='妆镜 · 面骨'),map,surface,pigment)
  let last='',expr='calm',shut=0,look=0,plum=false,face,q
- function draw(expression,closed,gaze,flower){
+ function draw(expression,closed,gaze,flower,vertical=0){
   expr=expression;shut=closed;look=gaze;plum=flower
   if(original.animate(expr,shut,look,plum,ref=>{
    if(face.mark!==ref.mark||face.ink!==ref.ink||face.markSize!==ref.markSize)mark(p,face,plum)
    if(face.scar!==ref.scar)scar(p,face,q)
    if(face.beard!==ref.beard)beard(p,face,q)
-  }))return
+  },vertical))return
   const key=[expr,shut,look,plum].join('/')
   if(last===key)return
   last=key

@@ -145,7 +145,7 @@ export function tiles(c,s,flat=false){
  c.drawImage(s.paper,0,0)
  if(s.art){drawInk(c,s,true);return}
  if(s.id==='math')math(c,s,flat)
- if(s.id==='li')go(c,s,flat)
+ if(s.id==='li')(s.paint||go)(c,s,flat)
  if(s.id==='shu')char(c,s,flat)
  if(s.hover>=0||s.focus>=0){
   const i=s.hover>=0?s.hover:s.focus

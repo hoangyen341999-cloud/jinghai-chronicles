@@ -1,5 +1,9 @@
-import {woman} from './cast.js'
-import {pinnae,throat} from './portrait-detail.js'
+import {makeJoint,articulatedHand} from './portrait-hand.js'
+import {locomotion,animateArm} from './portrait-motion.js'
+import {wingRig} from './portrait-wings.js'
+import {offerPearl,portraitRest} from './portrait-pearl.js'
+import {woman,castById} from './cast.js'
+import {pinnae,throat,flesh} from './portrait-detail.js'
 import {portraitHair} from './portrait-hair.js'
 import {portraitRobes} from './portrait-robes.js'
 import {portraitId,dressedHair} from './portrait-atlas.js'
@@ -290,7 +294,7 @@ function makeHat(head){
  return hat
 }
 function makeHead(torso){
- const rig=anchor(torso,0,.628,-.008),pivot=anchor(rig,0,0,0),b=new Batch()
+ const rig=makeJoint(torso,'颈椎',0,.628,-.008),pivot=makeJoint(rig,'枕骨'),b=new Batch()
  rig.scale.set(.739,.755,.74)
  const face=sculpt(pivot),ornament=new Batch()
  for(let s of [-1,1]){
@@ -360,18 +364,26 @@ function makeHead(torso){
   const reduced=pose.reduced,still=reduced?0:t,joy=pose.expression==='joy',wow=pose.expression==='wonder'
   const shut=pose.expression==='eyes'||rest||bow>.56
   const gate=still%7.51
-  const close=clamp(1-min(abs(gate-2.71),abs(gate-5.4))/.104)*1.42
+  const smooth=x=>(x=clamp(x),x*x*(3-2*x))
+  const shutAt=k=>smooth((gate-k+.097)/.083)*(1-smooth((gate-k-.019)/.139))
+  const close=shutAt(2.71)+shutAt(5.4)
   const expr=shut?'eyes':pose.expression||'calm'
-  const look=run||shut||joy||wow?0:gate>5.4?0:gate>2.71?-3:2
-  const blink=shut||joy&&portraitId(detail)===-1?1:Math.min(1,Math.round(close*3)/3)
+  const glance=(pose.offering||0)*(.5-.5*cos(still*1.04))**5
+  pivot.rotation.set(-.143*glance,-.186*(pose.offering||0)+.144*glance,0)
+  const portrait=portraitId(detail)!==-1
+  const saccade=smooth((gate-2.69)/.105)*(1-smooth((gate-5.39)/.121))
+  const look=portrait?(run||shut?0:.211*sin(still*2.14)-1.26*saccade-2.84*glance)+(pose.cue?.gazeX||0)*4.48:
+   run||shut||joy||wow?0:gate>5.4?0:gate>2.71?-2:0
+  const vertical=2.85*glance-(pose.cue?.gazeY||0)*2.83
+  const blink=shut||joy&&!portrait?1:portrait?close:Math.round(close*3)/3
   if(animal)animal.userData.step?.(still,{...pose,shut:blink,joy,look,expression:expr})
   else{
-  face.draw(expr,blink,look,pose.plum)
+  face.draw(expr,blink,look,pose.plum,vertical)
   hat.visible=!!pose.hat
   hat.rotation.x=.125
   const style=pose.cut==='tang'&&detail.coif?'sail':pose.cut
   const landed=hairId!==-1&&!pose.hat&&style!=='tang'
-  const hasEarrings=groom.step(still,run,flight,landed,rest)
+  const hasEarrings=groom.step(still,run,flight,landed,rest,pose)
   earrings.visible=detail.ear!==1&&!hasEarrings
   if(landed){
    dropAlternative()
@@ -519,7 +531,8 @@ function cloak(parent){
    const length=rest?.77:.938
    // Keep the loose fabric trailing behind the shoulders in a low tuck.
    // The correction grows toward the hem, keeping the clasp fixed.
-   const tiltBack=skating?(.256*wind+.406*tuck+.151*(pose.air||0))*V:0
+   const tiltBack=skating?(.256*wind+.406*tuck+.151*(pose.air||0))*V:
+    (pose.cue?.form?.pitch||0)*.84*V
    const ca=cos(tiltBack),sa=sin(tiltBack)
    const hem=max(0,(v-seam)/(1-seam))
    for(let i=0;i<=W;i++){
@@ -544,7 +557,7 @@ function cloak(parent){
      const Z=side?.234+.225*u:.117+fold
      const px=side?X*c+Y*s:X,py=side?-X*s+Y*c:Y*c+Z*s,pz=side?Z:-Y*s+Z*c
      a.setXYZ(j*(W+1)+i,mix(.216*u,px,drape),mix(.418-v*.82,py,drape),mix(.16-.103*edge,pz,drape))
-    }else if(skating){
+    }else if(skating||tiltBack){
      const sy=y-.387,sz=z-.162
      a.setXYZ(j*(W+1)+i,x,.387+sy*ca-sz*sa,.162+sy*sa+sz*ca)
     }else a.setXYZ(j*(W+1)+i,x,rest?max(-.265+.013*edge,y):horse?max(-.143+.087*edge,y):y,z)
@@ -741,24 +754,12 @@ function accessories(torso){
  }
 }
 function arms(torso,d){
- const arm=anchor(torso,d*.17,.358),elbow=anchor(arm,0,-.293,.003)
- const wrist=anchor(elbow,0,-.236,0)
- const b=new Batch()
- // The palm follows the forearm, with four independently tapered digits.
- rings(b,[[-.086,.013,.033,-.006],[-.074,.016,.042,-.006],[-.049,.019,.046,-.006],[-.013,.023,.035], [.043,.031,.037]],skin,16)
- b.ball(-d*.009,-.034,-.03,.016,.029,.018,skin)
- stroke3(b,[[-d*.008,-.014,-.027],[-d*.013,-.049,-.046],[-d*.017,-.068,-.059],[-d*.024,-.078,-.063],[-d*.029,-.082,-.062]],[.014,.016,.011,.009,.001],skin,8)
- for(let j=0;j<4;j++){
-  const z=-.038+j*.0215,h=[.074,.084,.078,.06][j]
-  const p=(s,x)=>[d*(.003-x-.019*s*s*(.48+j*.23)),-.065-s*h+.013*s**3*(.68+j*.14),z+.002*(j-1)*s]
-  stroke3(b,[p(0,0),p(.33,0),p(.64,.005),p(.89,.014),p(1,.019),p(1.03,.02)],[.011,.0106,.0091,.0083,.0065,.002],skin,10)
-  b.ball(...p(.89,.007),.002,.008,.006,0xf9b59b,7,4)
- }
- const palm=b.pos.length/3
- rings(b,[[-.001,.029,.036],[.007,.03,.036]],gold,18)
- rings(b,[[.009,.032,.036],[.016,.031,.036]],jade,18)
- const tint=painter(mesh(wrist,b),'skin',palm)
-
+ const side=d>0?'右':'左'
+ const clavicle=makeJoint(torso,side+'锁骨',d*.048,.408)
+ const arm=makeJoint(torso,side+'肩关节',d*.17,.358)
+ const elbow=makeJoint(arm,side+'肘关节',0,-.293,.003)
+ const wrist=makeJoint(elbow,side+'腕关节',0,-.236,0)
+ const hand=articulatedHand(wrist,d)
  // A traditional cupped-hands greeting, both hands meet in front of the chest.
  const down=new T.Vector3(0,-1,0)
  const armPose=new T.Quaternion().setFromUnitVectors(down,new T.Vector3(.05*d,-.186,-.204).normalize())
@@ -767,10 +768,15 @@ function arms(torso,d){
   arm.quaternion.slerp(armPose,q)
   elbow.quaternion.slerp(elbowPose,q)
  }
- return {arm,elbow,wrist,greet,d,tint}
+ return {arm,elbow,wrist,greet,d,clavicle,hand,tint:hand.tint}
 }
 function legs(group,d){
- const thigh=anchor(group,.096*d,.882),knee=anchor(thigh,0,-.392,0),shoe=anchor(knee,0,-.396,.009)
+ const side=d>0?'右':'左'
+ const thigh=makeJoint(group,side+'髋关节',.096*d,.882)
+ const knee=makeJoint(thigh,side+'膝关节',0,-.392,0)
+ const shoe=makeJoint(knee,side+'踝关节',0,-.396,.009)
+ const toe=makeJoint(shoe,side+'前掌',0,-.09,-.167)
+ const heel=makeJoint(shoe,side+'足跟',0,-.09,.056)
  let b=new Batch()
  rings(b,[[-.408,.066,.066],[-.35,.074,.078],[-.293,.088,.09],[-.257,.08,.09],[0,.083,.107]],night,15)
  rings(b,[[-.275,.089,.111,.006],[-.246,.094,.124,.009,0,.016],[-.166,.095,.128,.007,0,.017],[-.094,.097,.124,.003],[-.011,.09,.115]],jade,17)
@@ -817,7 +823,7 @@ function legs(group,d){
   knee.quaternion.copy(kneePose)
   shoe.quaternion.copy(shoePose)
  }
- return {thigh,knee,shoe,d,sit,pants}
+ return {thigh,knee,shoe,d,sit,pants,toe,heel}
 }
 function wings(torso){
  // The spars fan out like a flying fish's fins. The sail cups upwards
@@ -941,17 +947,19 @@ function matRoll(group){
 
 import {humanForm} from './physique.js'
 export function createHero(color=0xcc4334,wardrobe){
- const group=new T.Group(),rig=anchor(group),torso=anchor(rig,0,.895,0),head=makeHead(torso)
+ const group=new T.Group(),rig=makeJoint(group,'身架'),torso=makeJoint(rig,'脊柱',0,.895,0),head=makeHead(torso)
  const limbs=[-1,1].map(d=>({...arms(torso,d),...legs(rig,d)}))
  const poseLimb=poseRig()
  let mat
- const hip=anchor(rig,0,.898,0),dress=dressmaker(torso,hip,limbs)
+ const hip=makeJoint(rig,'骨盆',0,.898,0),dress=dressmaker(torso,hip,limbs)
+ const gait=locomotion(torso,hip,limbs)
  const regalia=portraitRobes(torso,limbs,hip)
  const figure=humanForm(torso,hip,head.pivot,limbs)
  const tint=neck(torso)
  const wrap=scarf(torso),cape=cloak(torso),charms=accessories(hip),wing=wings(torso)
+ const flightGear=wingRig(torso,wing)
  cape.coat.scale.set(.876,1,.894)
- let last=null,lastCape,stride=0
+ let last=null,lastCape,stride=0,portraitCode
  function change(c){
   const design=wardrobe?.cape
   if(last===c&&lastCape===design)return
@@ -960,6 +968,7 @@ export function createHero(color=0xcc4334,wardrobe){
  }
  function step(t,s=0,flight=0,dt=.016,shoot=0,rest=false,pose={}){
   if(pose.reduced)t=0
+  dt=Number.isFinite(dt)?clamp(dt,0,.12):0
   const mode=pose.activity,side=mode==='side',asleep=mode==='lie'||side
   const beast=beastOf(mode),mounted=mode==='horse'||!!beast
   const astride=mounted||mode==='ski'||mode==='sword'
@@ -972,14 +981,15 @@ export function createHero(color=0xcc4334,wardrobe){
   torso.position.set(0,.898,0);hip.position.set(0,.898,0)
   const moving=flight>.04,run=rest||asleep||astride?0:s*(moving?.2:1)
   const amt=pose.amount??1,wave=pose.gesture==='wave'?amt:0,bow=pose.gesture==='bow'?amt:0
-  stride+=dt*(s>.67?11.5:8.5)
-  wing.visible=flight>.13
-  wing.scale.setScalar(clamp((flight-.12)*1.7))
-  wing.rotation.x=sin(t*3.4)*.05
+  const stand=!astride&&!rest&&!asleep
+  const cue=gait.advance(dt,run,flight,pose,stand)
+  const action=stand||mode==='sword'
+  stride=TAU*cue.cycle+PI*.5
+  flightGear.step(t,dt,flight,cue,pose)
   torso.position.y=(rest?.239:.898)+sin(2*t)*.007+run*.033*sin(2*stride)
   torso.rotation.set(rest?-.048:-.135*run-.34*flight-.41*bow,.07*run*cos(stride)-shoot*.93,0)
   hip.position.y=rest?torso.position.y:torso.position.y-run*.016*sin(2*stride)
-  hip.rotation.y=torso.rotation.y*.28
+  hip.rotation.set(0,torso.rotation.y*.28,0)
   let center
   const speed=clamp(pose.speed??s),turn=clamp(pose.turn??0,-1,1),air=clamp(pose.air??0)
   if(astride){
@@ -993,18 +1003,38 @@ export function createHero(color=0xcc4334,wardrobe){
   }
   // Transfer a little weight to one foot at rest. The balance releases
   // before a mounted, running, resting, weapon or greeting pose takes over.
-  const stillness=figure.values.tailored&&!astride&&!asleep&&!rest&&!bow&&!wave&&!shoot&&!flight&&pose.item!=='bow'?1-clamp(run*2.8):0
+  let armed=!!pose.grip
+  for(const limb of limbs){
+   // A blade, longbow or tool parented to a wrist owns its grip while it
+   // is visible. Personal portrait props are exempt from this test.
+   limb.armed=limb.wrist.children.some(child=>child.visible&&child.isGroup&&!child.userData.ornament)
+   armed=armed||limb.armed
+  }
+  const stillness=figure.values.retouched&&stand&&!bow&&!wave&&!shoot&&!armed&&pose.item!=='bow'?
+   (1-clamp(run*2.8))*(1-cue.air)*(1-cue.amount)*(1-cue.landing):0
   const stance=stillness*(.83+.17*cos(t*.84))
+  const display=styleOf(wardrobe?.costume)==='sail'?stillness:0
+  const offering=portraitCode==='M04'?display:0
   if(stance){
-   torso.rotation.y+=.083*stance
+   torso.rotation.y+=.083*stance+.188*offering
    torso.rotation.z+=.016*stance
    hip.rotation.y+=.048*stance
   }
+  if(action)gait.body(cue,t,run,flight,figure.values,stance,offering,stand)
   const style=styleOf(wardrobe?.costume)
-  pose={...pose,cut:style,plum:style==='rose',shortHair:wardrobe?.bareCape!==true||asleep||astride||!!wardrobe?.qualify}
+  pose={...pose,offering,display,cue,dt,portraitCode,cut:style,plum:style==='rose',shortHair:wardrobe?.bareCape!==true||asleep||astride||!!wardrobe?.qualify}
   head.step(t,asleep?{...pose,hat:false,expression:'eyes'}:pose,run,rest,wave,bow,flight)
   head.pivot.position.x=0
   if(astride)head.pivot.rotation.x+=-.64*center.pitch
+  if(action){
+   head.pivot.rotation.x+=.103*cue.gazeY-.63*cue.root[4]+.077*cue.landing
+   head.pivot.rotation.y-=.192*cue.gazeX
+   head.pivot.rotation.z-=.46*cue.root[5]+.06*cue.bank*cue.glide
+   if(cue.form){
+    head.pivot.rotation.x+=.58*cue.form.pitch
+    head.pivot.rotation.z+=.42*cue.form.roll
+   }
+  }
   if(asleep){
    head.pivot.rotation.x=side?-.076:.231;head.pivot.rotation.y=side?.125:.29
    if(side){head.pivot.rotation.z=-.15;head.pivot.position.x=.02}
@@ -1012,7 +1042,10 @@ export function createHero(color=0xcc4334,wardrobe){
   for(const limb of limbs){
    const {arm,elbow,wrist,greet,thigh,knee,shoe,d,sit}=limb
    thigh.position.set((mounted?.109:.096)*d,.882,0)
-   arm.position.x=side&&d>0?.149:d*.171
+   limb.contact=false
+   arm.position.z=0
+   arm.position.y=figure.values.retouched&&!astride?.384:.358
+   arm.position.x=side&&d>0?.149:d*(figure.values.retouched?.164:.171)
    const q=sin(stride)*d,w=d===1?wave:0
    wrist.rotation.set(-bow*.42,(rest?.47*d:0)-w*1.28+d*bow*.55,w*.12)
    if(astride){
@@ -1030,14 +1063,10 @@ export function createHero(color=0xcc4334,wardrobe){
     arm.rotation.set(.33,0,.36*d)
     elbow.rotation.set(.785,d*.44,0,'YXZ')
    }else{
-    thigh.position.y=.882
-    thigh.rotation.set((.13+.68*q)*run+flight*(d>0?.42:-.23),-.055*d,d*.032,'XYZ')
-    knee.rotation.set(-.065-max(0,d*cos(stride))*.95*run-flight*.49,0,0)
-    shoe.rotation.set(-knee.rotation.x*.37,0,0)
     arm.rotation.set(-.69*run*q-.106+shoot*1.36+w*.28+.017*sin(t*2.4+d*.78),0,
      d*(.094+sin(t*2.9)*.014+flight*1.18+shoot*.37)+w*1.56)
     elbow.rotation.set(.33+.756*run+shoot*(d<0?.05:1.69)+w*.04,0,w*(1.48+.36*sin(t*8)),'XYZ')
-    if(figure.values.tailored&&!bow){
+    if(figure.values.retouched&&!bow){
      const ease=(1-flight)*(1-shoot)*(1-w)*(1-run*.66)
      arm.rotation.z+=d*ease*(.109+.027*figure.values.sex)
      elbow.rotation.x-=ease*.055
@@ -1048,15 +1077,23 @@ export function createHero(color=0xcc4334,wardrobe){
       elbow.rotation.z-=d*(lead?.116:.03)*stance
       wrist.rotation.y-=d*(lead?.68:.29)*stance
       wrist.rotation.z-=d*(lead?.133:.11)*stance
-      thigh.rotation.x+=(lead?.066:-.046)*stance
-      thigh.rotation.y-=d*.09*stance
-      shoe.rotation.x-=thigh.rotation.x*stance
      }
     }
+    if(offering&&d===1)offerPearl(limb,t,offering)
+    else if(display)portraitRest(limb,portraitCode,t,display)
     if(bow)greet(bow)
    }
+   if(action)animateArm(limb,cue,pose,run,offering,bow,w,shoot,astride,t)
+   else limb.hand.poseHand(t,{grip:astride?.82:0,relax:asleep?.65:1,reduced:pose.reduced})
   }
   const cut=figure.pose(astride,rest,asleep)
+  if(stand)gait.feet(cue,cut,run,stance,offering,style==='sail'&&(cut.tailored||portraitCode==='F03'))
+  if(cue.form){
+   // Rotate around the fitted pelvis. The gameplay root, the solver's
+   // contact points and the chase camera keep their own reference frames.
+   rig.rotation.set(-cue.form.pitch,0,-cue.form.roll,'ZXY')
+   rig.position.copy(hip.position).applyQuaternion(rig.quaternion).negate().add(hip.position)
+  }
   dress(style,t,speed,flight,astride,rest,asleep,!!wardrobe?.qualify,cut)
   const exposed=wardrobe?.bareCape===true
   wrap.parent.visible=cape.coat.visible=!exposed
@@ -1073,6 +1110,7 @@ export function createHero(color=0xcc4334,wardrobe){
   const face=cleanFace(raw),key=JSON.stringify(face)
   if(key===appearance)return
   appearance=key
+  portraitCode=castById(portraitId(face))?.code
   figure.apply(face.body,portraitId(face))
   head.setFace(face);tint(face)
   regalia.setFace(face,portraitId(face))
@@ -1080,6 +1118,8 @@ export function createHero(color=0xcc4334,wardrobe){
  }
  setFace(wardrobe?.modes?.visage?.face)
  change(color);step(0)
- return {group,torso,head:head.pivot,wings:wing,step,change,setFace,limbs,hip,get proportions(){return figure.values}}
+ return {group,torso,head:head.pivot,wings:wing,step,change,setFace,limbs,hip,
+  wingMount:flightGear.wingMount,scapulae:flightGear.scapulae,attachWings:flightGear.attachWings,
+  get wingOpen(){return flightGear.open},get proportions(){return figure.values}}
 }
 

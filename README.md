@@ -1,43 +1,36 @@
-# 鲸海纪元 · 剑气长城 v5.4.0
+# 鲸海纪元 · 剑气长城 · 凌霄篇 v5.7.0
 
-独立更新「御灵新章」。选择「御灵岛」领取一枚召唤晶石，寻访野兽，或从三处花丛中寻找灵兽蛋。按 K 查看六种灵兽与随行状态。封面的「山海群英录」可以环看 47 位角色和对照写真。「照影造型」保留原四侠、捏脸、塑形和剪发，增加男女各十个备选。进入世界按 U 或点左上角「问学」拜访岛主、先生和书僮。详见[启程指南](review/启程指南.txt)和[验证记录](review/验证记录.md)。
+[中文入口](https://jinghai-chronicles.zilongchen1980.chatgpt.site/cn/)　·　[Play in English](https://jinghai-chronicles.zilongchen1980.chatgpt.site/en/)　·　[下载单机版和实机视频](https://github.com/hoangyen341999-cloud/jinghai-chronicles/releases/tag/v5.7.0)　·　[保留的 v5.4.0 御灵新章](https://github.com/hoangyen341999-cloud/jinghai-chronicles/releases/tag/v5.4.0)
 
-## 本机运行
+## 第一次和朋友玩
 
-安装依赖、构建并启动本机服务器。
+1. 用支持 WebGL 2 的浏览器打开上面的入口。在开场左上角选「好友同游」，输入昵称，选「创建队伍」。
+2. 选「复制邀请」，私下发给朋友。对方在手机或电脑打开，取名后点「加入队伍」。不同入口也可手填同一组六位同游码。
+3. 选「组队伏魔」，请队友加入后开始。最多六人。按住 J 出剑，K 闪身，L 格挡。剑意蓄满用 Q 放九剑，两位队友在短时间内接连发动可触发合击。E 回春可以救起倒地同伴。手机直接按屏幕技能。
+4. 「好友切磋」需要对方接受。打开「好友集市」可上架、购买、赠礼、提货。同队时可以互递名帖，双方确认后离队仍能交易。游戏只使用虚拟贝钱，没有现金交易。
+5. 单人探索时从「行游」进入「凌霄翼坊」，选舒展、引路、俯冲、悬停，调前倾和侧倾后试飞。外海的石峰和松林可飞近观赏。
+
+**保存与隐私**　联机共享昵称、预设外观、位置、队伍和战况。联机名帖与交易账本由服务器核对。个人照片、捏脸数据、游记和主线进度留在本机。昵称和邀请码请避开真实姓名等个人信息。房间最多 6 人，掉线约 30 秒后退出。清除浏览器网站数据会丢失本机存档和名帖，请保留原浏览器与网址，换设备前先在设置中导出行囊。行囊不含交易凭证。不同域名的浏览器存档独立。其他单人挑战和剧情仍各自进行。
+
+## Play with friends
+
+Choose **Play Together** in the opening scene, register a nickname and create a team. Copy the invitation and send it privately. Your friends can join from phones or computers with the link or team code. Fight the Mountain Lord, spar by mutual consent, trade and meet in the islands. Hold J to strike, use K to dodge, L to guard, Q for Nine Blades and E to heal. Touch controls are available. Keep using the same site and browser to retain your save and market identity.
+
+The language menu supports 简体中文, English, 日本語, 한국어, Français, Deutsch, Español, Português, Italiano, Русский, العربية, हिन्दी, Bahasa Indonesia, Tiếng Việt and ไทย. Some story passages and help screens use English or Chinese. Chinese poems and writing exercises keep their original text.
+
+## 开发与运行
+
+使用 Node.js 24 和桌面 Chrome。构建命令会生成内嵌素材的 HTML。直接打开文件可以离线玩，线上组队请使用网页入口。
 
 ```sh
 npm ci
 npm run build
+npm test
 npm start
 ```
 
-打开[本机游戏](http://127.0.0.1:4245/)，或用支持 WebGL 2 的浏览器直接打开 `dist/剑气长城-v5.4.0.html`。单文件内嵌人物、原画和七首配乐，支持离线游玩。`dist/沧澜书院.html` 是供测试使用的同内容副本。
+本地打开 [127.0.0.1:4265](http://127.0.0.1:4265/)。在信任的局域网中可运行 `npm run lan`。使用 `npm run friends` 和 `node tests/arena-tour.mjs` 验证本地同游。运行 `npm run movie` 需要 FFmpeg。
 
-本版存档键为 `lingqi-v5`。新旧版独立，本机网址和直接打开的文件也可能各有存档。迁移前请先在设置中导出行囊。`npm run lan` 仅供可信局域网，默认端口 4246。
+线上客户端使用 Three.js，按需加载音频和机偶。可用 `node tools/prepare-site.mjs docs --pages` 重建静态入口。服务端逻辑在 `tools/tide-worker.mjs` 和 `tools/sea-ledger.mjs`，数据表迁移在 `online/drizzle`。如自行部署，请配置自己的 D1 数据库、API 地址和允许来源，避免接入原服。浏览器内的联机凭证、数据库和部署密钥不在仓库中。
 
-## 御灵新章
-
-- `src/ling-rules.js` 管理晶石、野外成功率、灵兽蛋、契约与升阶。`src/ling-shrine.js`、`src/ling-stage.js`、`src/ling-animals.js` 与 `src/ling-hall.js` 负责岛屿渲染、镜头、灵兽动作和互动界面。
-- `full/` 收录 31 张全身定妆照。`src/fitted-form.js` 与 `src/photo-forms.js` 提供各自的身材比例和面部采样。展示、主角和驻岛人物共用骨架和装束。原来的其他可编辑造型仍可按需选择。
-- `src/own-studio.js` 与 `src/own-fit.js` 让玩家自行点选五处进行本地校准。个人脸部纹理保存在用户主动保存的形象、画册和行囊中。同游仅同步预设角色编号等游戏字段。
-- `src/mentors.js` 将十处防区、十四处学堂与游览点、云上宫阙和二十五位岛主一一对应。六位老师兼任岛主，每人各有一名书僮，共三十一位可拜访人物。`src/mentor-world.js` 按距离复用两套立体人物，`src/mentor-hall.js` 管理名册与问答。
-- `src/mentor-notes.js` 为每门十关提供指点。`src/curriculum.js` 管理关内请教、提示和结算。书僮各有三道温习题，可重试、重练。拜访和答题进度记在 `modes.mentors`。
-- `cast/` 提供 47 幅参考写真和小像，`src/cast-data.js` 将人物编号与姓名关联。二十名可试用角色、十五位故人、十二位水榭宾客按人物去重，老师和岛主使用这些造型。`src/cast-stage.js` 管理环看、灯光、表情和原图对照。
-- `src/cast-map.js` 与 `src/portrait-fit.js` 包含从本地原图预先取得的每人 478 个面部特征点及估计深度。`src/portrait-head.js` 将五官贴合可塑形的头部网格。运行时无需摄像头、检测服务或外部素材。
-- `src/portrait-coifs.js`、`src/portrait-hair.js`、`src/portrait-detail.js`、`src/portrait-robes.js`、`src/cast-textiles.js` 和 `src/cast-accents.js` 管理分束头发、金玉头饰、耳颈、服饰和道具。选择其他衣冠会改变外衣，回到「同行」选「游侠」可看专属套装。
-- `src/mirror*.js` 和 `src/visage*.js` 负责照影台。`src/portrait-salon.js` 管理原四侠和试听。`score/` 提供已有配乐。`src/front-rules.js` 推演各岛战况，`src/siege.js` 管理一日进程、灵游和终局。
-
-## 验证和发行
-
-- `npm test` 运行规则与模型单元测试。
-- 构建后运行 `npm run verify`，通过 Playwright 与 Chrome 离线检查拜访、造型、六艺各关、守岛和终局。`npm run regress` 单独运行沿用的回归测试。
-- `npm run plates` 从已构建的游戏中拍摄 47 个角色，排版生成三张实机人物图和一本离线定妆对照册。
-- `npm run movie` 录制角色环看、岛上探索、结契孵化与骑乘，输出 30 秒 MP4 与版本校验记录。需要 Chrome、中文字体及支持 libx264 和 AAC 的 FFmpeg。
-- `npm run release` 依次构建、运行单元测试、导出人物图、录制和打包。另需 zip、unzip。完整浏览器验证请单独运行 `npm run verify`。
-
-## 反馈与发行版
-
-欢迎通过 GitHub Issues 提交玩法建议、视觉问题和复现步骤。请不要在公开 issue 中上传个人照片、导出的行囊或其他私人资料。发行版的单机 HTML、30 秒实机视频和完整离线包请查看仓库 Releases。
-
-当前仓库用于交流和反馈，未附开源许可证。公开仓库不会自动授予代码、模型、图片或音乐的再发布许可。
+欢迎通过 [Issues](https://github.com/hoangyen341999-cloud/jinghai-chronicles/issues) 留下设备、浏览器、进入位置和复现步骤。请遮挡房间码、邀请码和个人信息。

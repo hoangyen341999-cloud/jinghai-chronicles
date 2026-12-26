@@ -2,11 +2,13 @@ import {inspectGuest} from './cast-stage.js'
 import {castThumb} from './cast-images.js'
 import {createReader,cursorOf} from './desk-reader.js'
 import {createWorld} from './desk-world.js'
+import {pineRoom} from './pine-room.js'
 import {basePaper,inks,colors,D} from './desk-paper.js'
 import {studio} from './desk-gallery.js'
 import {pointLimit,sheets} from './desk-works.js'
 import {session,store,undo,canUndo,yourMove,theirMove,advice,finish,levelAt,raise,look,trail,titles,chapters,opponent,replay,leaveReplay,branch,towerLoad,locationName} from './desk-session.js'
 import {pieces,linked,verses} from './desk-ink.js'
+import {readingRoom} from './reading-room.js'
 import {range,clamp} from './desk-rules.js'
 
 const seals={li:'礼',shu:'书',math:'数'}
@@ -43,6 +45,8 @@ export function mount(id,host,ctx){
  let mode='',s,dead=false,lastButton=null,world=null,reader=null,mouse=null,opposing=0,alertClock=0,artTick=0,reportClock=0,pending=false,savedNav='',writing=false
  let origin=0,strokeBudget=0
  const atelier=studio(ctx,{get:()=>s,query:$,control,show,hide,say,sync})
+ const pine=id==='li'?pineRoom(ctx,{get:()=>s,query:$,control,round,init,header,show,hide,say,sync,stars,modal:()=>mode,announce:(i,text)=>reader.say(s,i,text)}):null
+ function saveDesk(){if(s.pine)pine.remember(s,ctx);else store(s,ctx)}
  const signal=new AbortController()
  const on=(el,key,cb)=>el.addEventListener(key,cb,{signal:signal.signal})
  function available(){
@@ -57,21 +61,21 @@ export function mount(id,host,ctx){
   let b=foot.getBoundingClientRect().top-rect.top
   // Connecting a character can wrap the progress message onto a second
   // line. Reserve this space before the player starts a long path.
-  if(id==='shu'&&s&&!s.art&&narrow&&highMobile){
+  if((id==='shu'||s?.pine)&&s&&!s.art&&narrow&&highMobile){
    const tip=$('.d-tip'),style=getComputedStyle(tip)
    const two=2*parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)
    b-=Math.max(0,two-tip.getBoundingClientRect().height)
   }
   return {width:Math.max(10,rect.width),height:Math.max(10,rect.height),top:t+(highMobile?12:6),bottom:Math.max(t+70,b-(narrow?3:6))}
  }
- function init(key,reset=false){
+ function init(key,reset=false,review=false){
   pending=false;clearTimeout(opposing);opposing=0;clearTimeout(reportClock);cancelAnimationFrame(artTick);artTick=0;writing=false
   hide();mouse=null;savedNav=''
-  if(s&&!reset)store(s,ctx)
+  if(s&&!reset)saveDesk()
   if(reset)delete p.drafts[key]
-  s=session(id,ctx,key)
+  s=pine?.start(key,reset,review)??session(id,ctx,key)
   if(Number.isInteger(key))p.recent=key
-  s.paper=basePaper(id,s.q.n)
+  s.paper??=basePaper(id,s.q.n)
   ctx.save()
   header();info();nav()
   if(!world){
@@ -83,9 +87,11 @@ export function mount(id,host,ctx){
   reader.start(s,titles[id])
   world.fit();world.redraw(s)
   if(!s.art)world.canvas.focus({preventScroll:true})
-  if(id==='li'&&s.analysis.turn===2&&!s.q.duo)deferOpponent()
+  if(s.pine)pine.wake()
+  else if(id==='li'&&s.analysis.turn===2&&!s.q.duo)deferOpponent()
  }
  function header(){
+  if(s.pine)return pine.headings(record)
   const {q,key}=s
   const tally=Object.keys(p.stars).filter(k=>/^\d+$/.test(k)&&p.stars[k]).length
   const stage=Number.isInteger(key)?chapters[id][q.tier]+' · '+indexText(key):s.art?'自在挥毫':key==='today'?'今日一题':q.duo?'同席双人':opponent[q.rank]
@@ -95,6 +101,7 @@ export function mount(id,host,ctx){
   record.innerHTML=`<span>${icon('medal')} ${tally} / 40</span>${p.stars[key]?stars(p.stars[key]):''}`
  }
  function message(){
+  if(s.pine)return pine.prompt(s)
   if(s.timeline){
    const n=s.moves.length-s.q.moves.length,total=s.timeline.length-s.q.moves.length
    const info=n===total?(s.analysis.win?'这一手连出胜线。':'棋盘已满。'):(s.analysis.turn===1?'白玉':'墨玉')+'可选 '+s.analysis.legal.length+' 个位置。'
@@ -149,11 +156,12 @@ export function mount(id,host,ctx){
  }
  function nav(){
   let html=''
-  const unavailable=!canUndo(s)?'disabled':''
+  const unavailable=(s.pine?!s.moves.length:!canUndo(s))?'disabled':''
   const again=round('reset','reset','重开本局')
   const previous=control('undo','','undo','d-round',id==='li'?'悔棋':'撤回',''+unavailable)
   const advice=control('hint',s.guide?'收线':'提示','spark')
-  if(s.timeline){
+  if(s.pine)html=pine.nav()
+  else if(s.timeline){
    const first=s.moves.length===s.q.moves.length,last=s.moves.length===s.timeline.length
    html=control('prevMove','','back','d-round','上一手',first?'disabled':'')+control('nextMove','','arrow','d-round','下一手',last?'disabled':'')+control('branch','从这重走','','d-gold','',last||(!s.q.duo&&s.analysis.turn===2)?'disabled':'')+control('terminal','终局')
   }else if(s.view>=0){
@@ -161,18 +169,18 @@ export function mount(id,host,ctx){
    html=`<div class="d-row d-scale">${icon('eye')}${v}</div>${control('bird','回到棋盘','back','d-gold')}`
   }else if(s.over){
    const next=Number.isInteger(s.key)&&s.key<39?control('next','下一题','arrow','d-gold'):control('choose','换一局','book','d-gold')
-   html=(id==='li'?control('replay','复盘','eye'):control('report','战报','medal'))+control('retry','再来','reset')+next
+   html=(id==='li'?control('replay','复盘','eye')+control('pine','六弈','wood'):control('report','战报','medal'))+control('retry','再来','reset')+next
   }else if(s.art){
    const pal=inks.map((color,j)=>control('pigment-'+j,`<i style="--tint:${color}"></i>`,'','d-swatch'+(j===s.ink?' chosen':''),brushNames[j])).join('')
    html=`<div class="d-row d-pal">${pal}${control('thickness',families[widths.indexOf(s.width)],'pen')}${control('sign','钤印','','d-seal '+(s.signed?'chosen':''))}</div><div class="d-row d-draw">${previous}${control('redo','','redo','d-round','重做',s.reversed.length?'':'disabled')}${round('clear','trash','清空画纸')}${control('copy','纸与帖','book')}${control('gallery','墨册','medal','d-gold')}${control('export','存图','camera')}</div>`
   }else if(id==='li'){
-   html=previous+again+(!s.q.duo?advice:'')+control('matches','对弈','user','d-gold')+control('choose','选关','book')
+   html=previous+again+(!s.q.duo?advice:'')+control('pine','六弈','wood','d-gold','松下六弈，换棋法')+control('matches','对弈','user')+control('choose','选关','book')
   }else if(id==='shu'){
    const labels=Array.from(s.q.words).map((w,j)=>{
     const ok=linked(s.q,s.paths[j],j)
     return control('goal-'+j,`<strong style="--tint:${colors[j]}">${w}</strong>${ok?icon('check'):''}`,'','d-word '+(ok?'complete':'')+(j===s.active?' chosen':''),'找「'+w+'」的偏旁')
    }).join('')
-   html=`<div class="d-row d-strip">${labels}</div><div class="d-row">${previous}${again}${advice}${control('paint','写画','pen','d-gold')}${round('choose','book','选关')}</div>`
+   html=`<div class="d-row d-strip">${labels}</div><div class="d-row d-shu-tools">${previous}${again}${advice}${control('literacy','识字','','d-gold')}${control('paint','写画','pen')}${round('choose','book','选关')}</div>`
   }else{
    const cells=range(s.q.n).map(i=>control('number-'+(i+1),i+1,'','d-number '+(s.values[s.active]===i+1?'chosen':''),'填 '+(i+1)+' 层')).join('')
    html=`<div class="d-row d-strip">${cells}${round('number-0','trash','清掉本格')}</div><div class="d-row">${previous}${again}${control('notes','试数','pen',s.noting?'d-gold':'','试数')}${advice}${round('choose','book','选关')}</div>`
@@ -194,6 +202,7 @@ export function mount(id,host,ctx){
   if(lastButton&&pane.contains(lastButton))lastButton.focus({preventScroll:true})
   world.freeze?.(false)
   if(s?.art)info()
+  if(s?.pine)pine.wake()
   if(pending){pending=false;deferOpponent()}
  }
  function levels(){
@@ -213,7 +222,7 @@ export function mount(id,host,ctx){
    const desc=id==='li'?(tier+1)+' 手胜':id==='math'?[3,3,4,4,5][tier]+' 阶':(tier+2)+' 字'
    return `<div class="d-band"><div class="d-band-name"><b>${name}</b><em>${desc}</em></div>${levels}</div>`
   }).join('')
-  const other=id==='li'?control('matches','对弈与双人','user'):id==='shu'?control('paint','写画','pen')+control('gallery','墨册 '+(p.works?.length||0),'medal')+control('letters','藏帖','book'):control('help','塔影图解','eye')
+  const other=id==='li'?control('pine','松下六弈','wood')+control('matches','对弈与双人','user'):id==='shu'?control('literacy','识字与临碑','book')+control('paint','写画','pen')+control('gallery','墨册 '+(p.works?.length||0),'medal')+control('letters','藏帖','book'):control('help','塔影图解','eye')
   const daily=(ctx.seed!==p.day?'今日新题':'今日一题')+(id==='math'?' · '+load('today').label:'')
   show('levels',titles[id]+' · 选题',`<div class="d-options">${control('daily',daily,'sun','d-gold')}${other}</div><div class="d-bands">${pages}</div><footer>所有题目均可自由选择，金点表示局面可续。</footer>`)
  }
@@ -221,9 +230,10 @@ export function mount(id,host,ctx){
   const rank=Number(p.ai??1),span=Number(p.span??5)
   const pieces=[...opponent,'同席双人']
   const notes=['偶尔留出机会，适合练习接招。','会看见下一手威胁，试着堵住他的路线。','先想几步再落子，当心斜线埋伏。','在同一块屏幕上轮番落子，白玉先行。']
-  show('matches','松下弈 · 邀人手谈',`<h4>对手</h4><div class="d-options">${pieces.map((a,k)=>control('rank-'+k,a,'',rank===k?'d-gold':'')).join('')}</div><p>${notes[rank]}</p>${rank<3?'<div class="d-options qyChess">'+control('peer-'+rank,'<img src="'+castThumb(48+rank)+'" alt="">与'+opponent[rank]+'见面　·　环看人物')+'</div>':''}<h4>棋盘</h4><div class="d-options">${[4,5,6].map(v=>control('size-'+v,v+' × '+v+' · '+(v===4?'三':'四')+'连','',span===v?'d-gold':'')).join('')}</div><p>每手须接在上一手的同行或同列。若这一横一竖都满了，便可另择空位。</p><div class="d-options">${control('choose','残局','book')}${control('duel','入局','play','d-gold')}</div>`)
+  show('matches','接子连星 · 邀人手谈',`<h4>对手</h4><div class="d-options">${pieces.map((a,k)=>control('rank-'+k,a,'',rank===k?'d-gold':'')).join('')}</div><p>${notes[rank]}</p>${rank<3?'<div class="d-options qyChess">'+control('peer-'+rank,'<img src="'+castThumb(48+rank)+'" alt="">与'+opponent[rank]+'见面　·　环看人物')+'</div>':''}<h4>棋盘</h4><div class="d-options">${[4,5,6].map(v=>control('size-'+v,v+' × '+v+' · '+(v===4?'三':'四')+'连','',span===v?'d-gold':'')).join('')}</div><p>每手须接在上一手的同行或同列。若这一横一竖都满了，便可另择空位。</p><div class="d-options">${control('pine','六弈','wood')}${control('choose','残局','book')}${control('duel','入局','play','d-gold')}</div>`)
  }
  function help(){
+  if(s.pine)return pine.help()
   const li=`<h4>点青点，接上对方这一手</h4><p>红星标的是上一步。下一手要回应它，只能放在它的同行或同列，其间可以隔着别的棋子。没有能接的位置时，整盘空位都可选。</p><h4>横、竖、斜，先连 ${s.q.k} 子为胜</h4><p>想想你落到某格后，对方还剩哪些位置可走。残局限定的手数是摘满星的目标，超过仍可以下完。对弈可选三位棋友，或邀请身边的人交替执子。若每个落点都会让对方下一手取胜，提示会建议悔棋。终局也能复盘，回到较早的局面换个走法。</p>`
   const shu=s.art?`<p>拖动笔尖写画，速度越慢墨迹越厚。点笔名切换粗细。在「纸与帖」切换素宣、米字格或四方格，也可以选一个字垫在纸下临写。</p><p>「钤印」能给作品盖章。打开「墨册」给画作取名，翻看、回放笔序或续画。收下两幅后还可以叠看，比较笔迹的变化。当前草稿和作品都跟随行囊。普通存图不带格线和底字，带格练习纸可在墨册里另存。</p>`:`<h4>横竖行笔，不走斜线</h4><p>点纸上的一个偏旁，沿空格拖向与它同色的另一半。也可以一步步点格。点底下的字可找出它的偏旁。</p><h4>墨路不能相交，每格都要经过</h4><p>有时走远路才能铺满纸面。沿原路回退，或重新按住一个偏旁重画。虚线提示只给出一种走法，别的解法也算。</p><p>这里按字形把汉字拆作两部分。有些偏旁合在一起时会稍微改变写法。</p>`
   const math=`<h4>横竖每排都要有 1 至 ${s.q.n}</h4><p>浅黄色的塔已固定。选中空位，再点下方数字造塔。青色塔可以随时更改。同行或同列出现相同高度，塔顶会变成橙色。</p><h4>点边数，观察露头的塔</h4><div class="d-silhouette">${icon('eye')}<i>1</i><i>3</i><i>2</i><em>看见 2 座</em></div><p>从左看，1 和 3 露头，2 被 3 遮住。若边数为 1，最靠近你的一座一定最高。边数亮绿代表这一线已经满足。对于拿不准的空位，点「试数」可以同时记下多个备选，再次点击就能恢复造塔。点「提示」会把金框移到推荐的位置。</p>`
@@ -247,7 +257,7 @@ export function mount(id,host,ctx){
  }
  function sync(save=true){
   nav();info();world.redraw(s);reader.update(s)
-  if(save)store(s,ctx)
+  if(save)saveDesk()
  }
  function deferOpponent(){
   clearTimeout(opposing)
@@ -260,6 +270,7 @@ export function mount(id,host,ctx){
  }
  function cell(i,fresh=true){
   if(mode||s.art||opposing)return
+  if(s.pine)return pine.cell(i)
   if(s.view>=0){look(s,-1);sync(false);return}
   if(i<0||s.over&&(id!=='math'||i<s.q.n**2))return
   s.comment='';if(id!=='shu')s.focus=-1
@@ -314,13 +325,13 @@ export function mount(id,host,ctx){
  function selectCopy(){
   const candidates=Array.from(new Set(['沧','澜','山','海','书',...verses.flatMap(([w],i)=>p.stars[i]?Array.from(w):[])]))
   const paper=sheets.map((label,i)=>control('grid-'+i,'<i class="d-grid d-grid-'+i+'"></i>'+label,'',s.grid===i?'chosen':'')).join('')
-  show('copy','纸与帖',`<h4>宣纸</h4><div class="d-options d-grid-options">${paper}</div><h4>临帖</h4><p>点字夹在纸下，过关后能临更多字。底字不会出现在存图里。</p><div class="d-options">${control('template-none','撤去底字','',!s.copy?'d-gold':'')}${candidates.map(w=>control('template-'+w,w,'',s.copy===w?'d-gold':'')).join('')}</div><div class="d-options">${control('close','回到纸上','check','d-gold')}</div>`)
+  show('copy','纸与帖',`<h4>宣纸</h4><div class="d-options d-grid-options">${paper}</div><h4>通用字样</h4><p>点字夹在纸下，过关后能临更多字。底字不会出现在存图里。</p><div class="d-options">${control('template-none','撤去底字','',!s.copy?'d-gold':'')}${candidates.map(w=>control('template-'+w,w,'',s.copy===w?'d-gold':'')).join('')}</div><div class="d-options">${control('literacy','识字与临碑','book')}${control('close','回到纸上','check','d-gold')}</div>`)
  }
  function action(code){
   let [k,v]=code.split('-')
   if(k!=='sound')ctx.sfx('tap')
   if(k==='close')return hide()
-  if(k==='exit'){store(s,ctx);ctx.exit();return}
+  if(k==='exit'){saveDesk();ctx.exit();return}
   if(k==='sound'){
    ctx.toggleMute()
    const button=$('[data-d="sound"]')
@@ -329,6 +340,7 @@ export function mount(id,host,ctx){
    button.setAttribute('aria-label',button.title)
    return
   }
+  if(pine?.action(k,v))return
   if(k==='peer')return inspectGuest(48+Number(v))
   if(k==='matches')return matches()
   if(k==='rank'||k==='size'){if(k==='rank')p.ai=+v;else p.span=+v;return matches()}
@@ -354,6 +366,7 @@ export function mount(id,host,ctx){
    return init('today')
   }
   if(k==='paint')return init('art')
+  if(k==='literacy'&&id==='shu')return readingRoom(ctx,{show,query:$})
   if(k==='gallery'&&!s.art)init('art')
   if(s.art&&atelier.action(k,v))return
   if(k==='letters')return letters()
@@ -436,7 +449,7 @@ export function mount(id,host,ctx){
    if(!mouse){
     if(e.pointerType!=='mouse'||s.art||s.over||s.view>=0)return
     const idx=hit.index
-    const hover=id==='li'&&!s.analysis.legal.includes(idx)?-1:idx
+    const hover=id==='li'&&!s.pine&&!s.analysis.legal.includes(idx)?-1:idx
     if(hover!==s.hover){s.hover=hover;s.focus=-1;world.redraw(s)}
     return
    }
@@ -461,6 +474,7 @@ export function mount(id,host,ctx){
   if(key==='Escape'){
    e.preventDefault()
    if(mode)hide()
+   else if(s.practice)action('poriginal')
    else if(s.timeline)action('terminal')
    else if(s.view>=0)action('bird')
    else action('exit')
@@ -510,12 +524,12 @@ export function mount(id,host,ctx){
   else if(e.target===modal)hide()
  })
  on(window,'keydown',keyboard)
- on(window,'pagehide',()=>store(s,ctx))
- init(p.at??0)
+ on(window,'pagehide',saveDesk)
+ init(pine?.first??p.at??0)
  const size=new ResizeObserver(()=>{if(!dead)world.fit()})
  size.observe(pane);size.observe(foot);size.observe(top)
  return ()=>{
-  dead=true;store(s,ctx);signal.abort();size.disconnect()
+  dead=true;pine?.dispose();saveDesk();signal.abort();size.disconnect()
   clearTimeout(opposing);clearTimeout(alertClock);clearTimeout(reportClock);cancelAnimationFrame(artTick)
   atelier.cancel();world.dispose();pane.remove()
  }

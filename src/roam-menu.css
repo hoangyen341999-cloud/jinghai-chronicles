@@ -1,0 +1,168 @@
+/* 行游 | A gilded compass on the existing HUD. */
+#ocean #excursions .pearl.lxOpen{
+ color:#123846;outline-color:#99683e91;
+ background:linear-gradient(154deg,#fff4c9,#f1bd73);
+ box-shadow:0 3px 12px #0a243844,inset 0 0 0 1px #ffedb7
+}
+#ocean #excursions .lxOpen svg{color:#70451e}
+.lxOpen kbd{font:600 12px/18px var(--sans);letter-spacing:0;border:1px solid #85572073;border-radius:4px;width:18px;background:#fff6d063}
+@media(max-width:960px),(pointer:coarse){.lxOpen kbd{display:none}}
+
+/* The three principal views are photographs of the corresponding 3D scenes. */
+#sheet .roam{
+ --gutter:clamp(16px,2.35vw,30px);
+ --space:clamp(8px,1vw,13px);
+ width:min(95vw,1040px);
+ max-height:min(93vh,940px);
+ max-height:min(93dvh,940px);
+ background:radial-gradient(ellipse at 10% -18%,#23615f 0%,transparent 58%),linear-gradient(125deg,#0c3744,#082439 86%);
+ border:1px solid #d7ba825c;outline-color:#e2c69530
+}
+#sheet .roam>header{
+ margin:0 var(--gutter);padding:9px 0;gap:clamp(20px,3vw,42px);
+ border-color:#ffda8b38
+}
+#sheet .roam h2{font:400 35px/1 var(--brush);letter-spacing:.08em;color:#ffe3ab;white-space:nowrap}
+#sheet .roam>header nav{display:flex;gap:clamp(7px,1.6vw,24px)}
+#sheet .roam nav button{min-width:55px;color:#d1e3dc;font-size:17px;letter-spacing:.08em;white-space:nowrap}
+#sheet .roam nav button[aria-current]{color:#ffe0a0}
+#sheet .roam nav button[aria-current]:after{
+ content:"";position:absolute;bottom:-10px;height:2px;left:0;right:0;
+ background:linear-gradient(90deg,transparent,#ffdd95 20% 80%,transparent)
+}
+#sheet .roam nav button[aria-current]:before{
+ content:"";position:absolute;bottom:-12px;left:calc(50% - 3px);width:6px;height:6px;background:#ffe5af;transform:rotate(45deg)
+}
+#sheet .roam .sheet-scroll{padding:18px var(--gutter) 27px}
+#sheet .roam button:focus-visible{outline:3px solid #ffcf71;outline-offset:-3px}
+.lxPosters,.lxStudies,.lxVisits{display:grid;gap:var(--space);grid-template-columns:repeat(3,minmax(0,1fr))}
+.lxPoster,.lxStudy{
+ isolation:isolate;position:relative;overflow:hidden;text-align:left;
+ font:700 clamp(21px,2.3vw,29px)/1.3 var(--serif);color:#fff5d6;
+ text-shadow:0 2px 4px #041e32,0 0 16px #001422;letter-spacing:.08em;
+ border:1px solid #eacf9473;border-radius:9px;background:#1d4853;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+ padding:clamp(12px,1.6vw,21px);height:clamp(158px,min(22.3vw,28.8vh),258px)
+}
+.lxPoster img,.lxPoster:before,.lxStudy:before,.lxPoster:after{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lxPoster img{width:100%;height:100%;object-fit:cover;object-position:center 17%;z-index:-2}
+.lxPoster:before,.lxStudy:before{content:"";background:linear-gradient(0deg,#031825fa,#041e32ba 18%,transparent 57%)}
+.lxPoster:after{content:"";inset:4px;border:1px solid #ffdf994a;border-radius:5px}
+.lxPoster strong,.lxStudy strong{font-weight:700}
+#sheet .lxPoster small,#sheet .lxStudy small{display:block;color:#ffdfa6;font:500 14px/1.45 var(--sans);margin-top:3px;letter-spacing:.055em}
+.lxVisits{grid-column-gap:0;margin:12px 0;position:relative}
+.lxVisit{
+ min-height:58px;position:relative;display:flex;align-items:center;justify-content:center;
+ gap:13px;color:#fff3d5;font:700 clamp(16px,1.6vw,20px)/1.25 var(--serif);letter-spacing:.06em;
+ border-radius:8px
+}
+.lxVisit svg{color:#fbd48b}
+.lxVisit+.lxVisit:before{content:"";height:74%;width:1px;position:absolute;left:0;top:13%;background:linear-gradient(transparent,#e3c28b85,transparent)}
+.lxStudies{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lxStudy{
+ background-size:cover;background-position:center;height:clamp(82px,min(10vw,13.5vh),116px);
+ font-size:clamp(17px,1.65vw,21px);border-color:#8fcbc375;justify-content:center
+}
+.lxStudy:before{background:linear-gradient(96deg,#041f30f5 3%,#09283db8 45%,#011d3222 94%)}
+#sheet .lxStudy small{color:#d8f4ec;font-size:13px}
+#sheet .roam .lxHeading{display:flex;align-items:center;gap:1em;font-size:21px;letter-spacing:.12em;margin:0 0 14px}
+.lxHeading:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#ffda917a,transparent)}
+.roam [data-stop]+[data-stop]{padding-top:24px}
+#sheet .roam .lxGuide{margin:0 auto 10px;font:500 14px/1.5 var(--sans);color:#c1ddd9}
+#sheet .roam .cloudWays{gap:8px}
+#sheet .roam .cloudWays button{padding-inline:13px}
+#sheet .roam .beastList>h3{font-size:17px}
+#sheet .roam .beastList{margin-top:10px}
+@media (hover:hover){
+ #sheet .roam nav button:hover,#sheet .lxVisit:hover{color:#ffe6a2;background-color:#92e6cd14}
+ #sheet :is(.lxPoster,.lxStudy):hover{filter:brightness(1.11);border-color:#ffe5a6}
+}
+@media(prefers-reduced-motion:reduce){
+ #sheet .roam,#sheet .roam button{animation:none;transition:none}
+}
+@media(max-width:790px){
+ #sheet .roam{--gutter:14px;--space:8px;width:96vw;max-height:95vh;max-height:95dvh}
+ #sheet .roam>header{padding:6px 0;gap:16px}
+ #sheet .roam h2{font-size:28px}
+ #sheet .roam nav button{min-width:48px;font-size:16px}
+ #sheet .roam nav button[aria-current]:after{bottom:-7px}
+ #sheet .roam nav button[aria-current]:before{bottom:-9px}
+ #sheet .roam .sheet-scroll{padding-top:13px}
+ #sheet .lxPoster small,#sheet .lxStudy small{font-size:13px;letter-spacing:0}
+ .lxVisit{gap:8px;min-height:48px}
+ .lxVisit svg{width:27px;height:27px}
+ .lxVisits{margin:8px auto}
+ .lxStudy{padding:10px}
+ #sheet .roam .lxHeading{font-size:19px;margin-bottom:10px}
+ .roam [data-stop]+[data-stop]{padding-top:15px}
+}
+@media(max-width:570px) and (min-height:481px){
+ .lxPosters,.lxStudies{grid-template-columns:1fr 1fr}
+ .lxPoster{height:clamp(128px,40vw,197px);font-size:clamp(18px,5.15vw,22px)}
+ .lxPoster[data-a=wings]{
+  grid-column:1/-1;justify-content:center;height:clamp(73px,22vw,104px);
+  background:linear-gradient(110deg,#073044,#135051)
+ }
+ .lxPoster[data-a=wings] img{width:57%;left:auto;object-position:50% 22%;mask-image:linear-gradient(to right,transparent,#000 25%)}
+ .lxPoster[data-a=wings]:before{background:linear-gradient(90deg,#102d43e8,transparent 70%)}
+ .lxVisits{margin:7px 0}
+ .lxVisit{flex-direction:column;gap:4px;min-height:69px;font-size:15px;letter-spacing:.02em}
+ .lxVisit svg{width:28px;height:28px}
+ .lxStudy{height:clamp(67px,19.7vw,99px);padding:0 13px}
+}
+@media(max-width:480px){
+ #sheet .roam{--gutter:12px;border-radius:14px}
+ #sheet .roam>header{gap:8px}
+ #sheet .roam h2{font-size:25px;letter-spacing:.03em}
+ #sheet .roam>header nav{gap:2px}
+ #sheet .roam nav button{font-size:15px;min-width:44px;letter-spacing:0}
+ #sheet .roam .returnGate span,#sheet .roam .returnGate svg{display:none}
+ #sheet .roam .returnGate{padding:0 5px;justify-content:center}
+ #sheet .roam .cloudWays{gap:6px}
+ #sheet .roam .cloudWays button{padding-inline:10px}
+ #sheet .roam .lxGuide{font-size:13px}
+}
+@media(max-width:360px){
+ #sheet .roam{--gutter:10px;--space:6px}
+ #sheet .roam>header{gap:5px}
+ #sheet .roam .returnGate{font-size:13px;padding:0 2px}
+ #sheet .roam nav button{min-width:41px;font-size:14px}
+ #sheet .roam h2{font-size:22px}
+ #sheet .roam .wh-round{width:35px;min-width:35px}
+ #sheet .roam .sheet-scroll{padding-top:10px}
+ .lxVisit{font-size:14px}
+ .lxPoster,.lxStudy{padding:10px}
+}
+@media(max-height:480px){
+ #sheet .roam{--gutter:13px;--space:7px;max-height:96vh;max-height:96dvh}
+ #sheet .roam>header{padding:2px 0;gap:15px}
+ #sheet .roam h2{font-size:26px}
+ #sheet .roam nav button{font-size:15px}
+ #sheet .roam nav button[aria-current]:after{bottom:-3px}
+ #sheet .roam nav button[aria-current]:before{bottom:-5px}
+ #sheet .roam .sheet-scroll{padding-top:9px}
+ .lxPoster{height:clamp(109px,34.7vh,158px);padding:10px 13px;font-size:19px}
+ .lxPoster:before{background:linear-gradient(0deg,#031825fa,#041e32c2 24%,transparent 68%)}
+ .lxVisit{font-size:15px;min-height:42px}
+ .lxVisit svg{width:24px;height:24px}
+ .lxVisits{margin:5px 0}
+ .lxStudy{height:clamp(58px,18.5vh,77px);font-size:16px;padding:0 10px}
+ #sheet .lxPoster small,#sheet .lxStudy small{font-size:12px;line-height:1.2;margin-top:2px}
+ .roam [data-stop]+[data-stop]{padding-top:12px}
+}
+
+/* The first landing hint is part of the existing button, so it also opens
+   the menu when tapped. It disappears on opening 行游 or leaving the gate. */
+#excursions .lxOpen{position:relative}
+.lxTip{display:none}
+.lxFirst .lxTip{
+ display:block;position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-43%);
+ background:#082c3eee;border:1px solid #ebcd8ac4;color:#ffebbf;border-radius:6px;
+ box-shadow:0 3px 9px #05203455;padding:6px 11px;
+ font:500 14px/1.4 var(--sans);letter-spacing:.02em;white-space:nowrap
+}
+.lxTip:before{content:"";position:absolute;top:-5px;left:43%;background:#082c3e;border:1px solid #ebcd8ac4;border-width:1px 0 0 1px;width:8px;height:8px;transform:rotate(45deg)}
+@media(max-width:630px),(max-height:480px){
+ .lxFirst .lxTip{transform:translateX(-35%);font-size:12px;padding:6px 8px;letter-spacing:0}
+ .lxTip:before{left:35%}
+}

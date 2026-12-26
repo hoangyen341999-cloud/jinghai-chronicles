@@ -13,7 +13,7 @@ try{
  const cdp=await p.context().newCDPSession(p)
  const now=Date.now()
  await clock.install({time:new Date(now)});await clock.pauseAt(new Date(now+521))
- await p.goto(pathToFileURL('dist/剑气长城-v5.4.0.html').href+'#qa')
+ await p.goto(pathToFileURL('dist/剑气长城-v'+JSON.parse(fs.readFileSync('package.json')).version+'.html').href+'#qa')
  await p.waitForFunction(()=>window.lens&&!document.querySelector('#start').disabled,null,{polling:70,timeout:15000})
  await p.evaluate(()=>{Object.assign(lens.s,{quality:'lite',muted:true,started:true})})
  const tick=async(n=1,ms=67)=>{for(let i=0;i<n;i++)await clock.fastForward(ms)}
@@ -64,6 +64,10 @@ try{
  for(const k of '鲸月潮')await real('[data-watch="seal/'+k+'"]')
  await see('weapon');await real('[data-watch=receive]');await see('blessing')
  assert.ok((await war()).relic)
+ // A newly acquired relic receives its own full-screen celebration.
+ assert.equal(await p.locator('.whaleReward[data-kind=star]').count(),1)
+ await real('.whaleReward .wrSkip')
+ assert.equal(await p.locator('.whaleReward').count(),0)
  await real('[data-watch="look/forge"]');await real('[data-watch=deploy]')
  assert.equal((await report()).id,'forge')
  await p.keyboard.down('w');await tick(7,96);await p.keyboard.up('w')

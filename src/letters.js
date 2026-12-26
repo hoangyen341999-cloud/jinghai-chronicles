@@ -1,7 +1,8 @@
+import {celebrate} from './reward.js'
 import {islands,lookup,poems,pigment,clamp,dateKey} from './atlas.js'
 import {found,chronicle,report} from './memory.js'
 import {btn,esc,round,icon} from './mark.js'
-import {paper} from './chart.js'
+import {dialogue} from './dialogue.js'
 const stories={
  east:{
  who:'闻川',job:'听鲸人',art:'keeper',title:'鲸落下的半句',thing:'回声',
@@ -81,14 +82,25 @@ export function meet(sheet,s,id,im,api,alt=false,candidate=null){
   actions=btn('back','回头再说','wind')
  }else if(current.done){
   body=`<p>${x[5]}</p><blockquote>「${x[6]}」</blockquote><p class="token">收下了${q.who}的「${q.thing}」 · 灯会新曲 ${replies(s).length} / 5</p>`
-  actions=(id==='east'?btn('choir','与鲸对歌','music','solid'):'')+btn('listen','听回信','music')+btn('notes','看游记','book')+btn('direct/show','去灯会','spark','solid')+btn('revise','另一种答法','reset')
+  actions=(s.road==='peace'?btn('story',replies(s).length===5?'回到终章':'下一封来信','arrow','solid'):'')+(id==='east'?btn('choir','与鲸对歌','music','solid'):'')+btn('listen','听回信','music')+btn('notes','看游记','book')+btn('direct/show','去灯会','spark','solid')+btn('revise','另一种答法','reset')
  }else{
   body=`<p>${q.first}</p><blockquote>${q.words}</blockquote><p>你说「${x[0]}」。</p><p class="token">${canDeliver?(candidate?'读完这封回音，才会换掉原来的旋律。':'现在可以回信了。'):x[1]+(candidate?'。回来再选这条路，原来的信会留着。':'。离开后，随时可在游记里续上。')}</p>`
-  actions=(canDeliver?btn('deliver','读回音','heart','solid'):btn(x[2]==='notes'?'notes':'direct/'+x[2],x[4],'arrow','solid'))+btn('revise','换个答法','reset')+btn('back','先离开')
+  actions=(canDeliver?btn('deliver',s.road==='peace'?'回信 · 读回音':'读回音','heart','solid'):btn(x[2]==='notes'?'notes':'direct/'+x[2],x[4],'arrow','solid'))+btn('revise','换个答法','reset')+btn('back','先离开')
  }
- sheet.innerHTML=paper('stories',`<div class="storyBox"><div class="folio"></div><div><small>${island.name}　·　${q.job}　${q.who}</small><h3>${q.title}</h3>${body}<div class="dock">${actions}</div></div></div>`,'海上来信')
+ sheet.innerHTML=dialogue({
+  kind:'stories',label:'海上来信 · '+q.who,who:q.who,job:q.job,art:im[q.art].src,
+  header:`<span>${icon('sail')}海上来信</span><small>${island.name}</small>${round('back','close','合上')}`,
+  body:`<div class="storyBox"><h3>${q.title}</h3>${body}<div class="dock">${actions}</div></div>`
+ })
  const frame=sheet.querySelector('.storyBox')
- frame.querySelector('.folio').style.backgroundImage='url("'+im[q.art].src+'")'
+ // A fresh sheet starts at scrollTop 0. On a small screen bring the new
+ // action into view even if larger text pushed it below the last line.
+ if(current&&matchMedia('(max-height:530px), (max-width:690px)').matches){
+  const pane=frame.closest('.sheet-scroll')
+  const next=frame.querySelector('.dock button')
+  const overflow=next.getBoundingClientRect().bottom-pane.getBoundingClientRect().bottom
+  if(overflow>0)pane.scrollTop=overflow+10
+ }
  frame.onclick=e=>{
   const cmd=e.target.closest('[data-a]')?.dataset.a
   if(!cmd)return
@@ -100,10 +112,10 @@ export function meet(sheet,s,id,im,api,alt=false,candidate=null){
     meet(sheet,s,id,im,api,false,trial);return
    }
    s.trip[id]={n,day:dateKey(),done:false}
-   api.save();api.sfx('note',2);meet(sheet,s,id,im,api);return
+   api.save();api.refreshStory?.();api.sfx('note',2);meet(sheet,s,id,im,api);return
   }
   if(cmd==='deliver'&&canDeliver){
-   current.done=true;s.trip[id]=current
+   current.done=true;s.trip[id]=current;s.storyReply=id
    const first=found(s,'reply/'+id,'回信 · '+q.title,x[6],id)
    if(!first)chronicle(s,'再回信 · '+q.title,x[6],id,'新答法')
    if(first&&replies(s).length===5)found(s,'sea-letters','五岛齐鸣','鲸海灯会，五岛的来信谱成一曲。','show')
@@ -113,6 +125,7 @@ export function meet(sheet,s,id,im,api,alt=false,candidate=null){
    }
    api.save();api.sfx('good')
    meet(sheet,s,id,im,api);api.renew()
+   celebrate('journey','回信 · '+q.title,'五岛来信 '+replies(s).length+' / 5')
   }
  }
 }

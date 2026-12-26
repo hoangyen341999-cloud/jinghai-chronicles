@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {people,recordVisit} from './mentors.js'
 import {consumed,boundary,fronts,front,newWar,restoreWar,tickWar} from './front-rules.js'
 import {orderMap,updateOrders,shrine,ritual} from './front-chart.js'
@@ -23,7 +24,8 @@ export function siege(s,api){
  <div class="sqLine"></div>
  <div class="sqVeil" hidden></div>
  <canvas class="sqAsh" hidden></canvas>
- <div class="sqNight" hidden></div>`
+ <div class="sqNight" hidden></div>
+ ${action('home',icon('home')+' 回封面','sqHome','hidden')}`
  const $=q=>root.querySelector('.sq'+q)
  const dial=$('Dial'),note=$('Note'),meet=$('Meet'),links=$('Line'),veil=$('Veil'),dark=$('Night')
  const ash=ashCurtain($('Ash'),s),beacon=root.querySelector('.ftBeacon')
@@ -109,7 +111,7 @@ export function siege(s,api){
  function leaveBattle(){
   if(w.outcome==='won'){
    show('won',`<section class="sqEnd"><small>剑 气 长 城　 /　 第 ${w.cycle} 日</small><h2>人间天又青</h2>
-   <p>朱桥上，沈雁回收起了伞。<br>阿弦弹完了那支一直少一拍的曲子。<br>从今往后，你的山海再也不用倒数。</p>
+   <p>鲸在云里翻了个身，十岛的灯一盏盏亮起。<br>沈雁回把你守下的灯挂回朱桥。<br>「这回，换我替你照路。」</p>
    ${action('back','回去看看他们','sqBright')}</section>`)
   }else if(w.outcome==='active'){
    tell(w.known<4&&!w.revived?'点上方手记，去见'+residents[w.known].name+'。':'长城仍在，随时可以再战。')
@@ -129,6 +131,14 @@ export function siege(s,api){
  }
  const handle=(id)=>{
   const [k,v]=id.split('/')
+  if(k==='home'&&!api.qa){
+   hide();soul.update(0,false);root.hidden=true
+   document.body.classList.remove('sqRuins','sqTelling','lyDead','sqRaised')
+   if(!dark.hidden){ash.clear();dark.hidden=true;dark.innerHTML=''}
+   oldPhase=-1
+   api.home()
+   return
+  }
   if(w.fallen&&!(w.outcome==='lost'&&k==='restart'))return
   if(w.outcome==='lost'&&!['restart','echo'].includes(k))return
   switch(k){
@@ -152,6 +162,7 @@ export function siege(s,api){
     war.relic=true;war.pulse=0;api.sfx('win')
     found(s,'fronts/relic','仙宫 · 长明星','群岛危急时，曾在云上仙宫接过一把星光。')
     api.save();warTable()
+    celebrate('star','仙宫 · 长明星','已取得神器')
    }break
    case 'book':book();break
    case 'talk':speak(+v);break
@@ -160,7 +171,9 @@ export function siege(s,api){
    case 'ask':case 'more':case 'memory':speak(person,k);break
    case 'reply':{
     const yes=answer(w,person,+v)
-    api.sfx(yes?'win':'tap');speak(person,yes?'hit':'wrong');break
+    api.sfx(yes?'win':'tap');speak(person,yes?'hit':'wrong')
+    if(yes)celebrate('seal',residents[person].name+' · '+residents[person].sign,'剑印 '+w.known+' / 4'+(w.known===4?'　·　四印齐聚':''),{small:w.known<4})
+    break
    }
    case 'battle':battle();break
    case 'back':hide();break
@@ -184,13 +197,14 @@ export function siege(s,api){
   return residents.findIndex((q,i)=>reachable(w,q)&&Math.hypot(p.x-q.x,p.z-q.z)<6.5&&Math.abs(p.y-api.world.defense.villagers[i].y)<4)
  }
  window.addEventListener('keydown',e=>{
-  if(api.mode==='title'||api.mode==='studio'||e.metaKey||e.ctrlKey||e.altKey)return
+  if(!root.isConnected||api.mode==='title'||api.mode==='studio'||e.metaKey||e.ctrlKey||e.altKey)return
   if(isShade(w)){e.stopImmediatePropagation();soul.keys(e);return}
   if(panel||w.outcome==='lost'){
    e.stopImmediatePropagation()
    if(e.code==='Escape'&&panel)hide()
    if(e.code==='Tab'){
     const els=[...(panel?veil:dark).querySelectorAll('button:enabled')]
+    if(!$('Home').hidden)els.push($('Home'))
     if(!els.length)return
     const j=els.indexOf(document.activeElement)
     e.preventDefault();els[(j+(e.shiftKey?-1:1)+els.length)%els.length].focus()
@@ -225,7 +239,7 @@ export function siege(s,api){
    tell(['','天魔越关　·　外岛正在消散','书院将倾　·　前往你要守的地方',siteName(other(w.last))+'开始消散　·　守住'+siteName(w.last),siteName(w.last)+'尚在　·　还可一战','万物成尘　·　出剑！'][n],n===5?2:5)
    api.sfx('wind')
   }else if(first&&n===0&&w.elapsed<4&&w.outcome==='active'){
-   tell('一秒走一分　·　点烽火驰援十岛',6)
+   tell('点上方手记　·　去朱桥找沈雁回取第一印',6)
   }
  }
  function step(dt){
@@ -286,6 +300,7 @@ export function siege(s,api){
   const n=phase(w),a=age(w),inFight=api.idle==='rampart',dead=w.outcome==='lost'
   const alone=!!(api.idle||api.mode!=='world'||api.modal)
   const spirit=isShade(w),roaming=!alone&&!panel&&!dead&&!spirit
+  $('Home').hidden=api.qa||!!panel||alone||!(spirit&&!root.querySelector('.lyGhost')?.hidden&&root.querySelector('.lyPassing')?.hidden||dead&&dark.classList.contains('stArrived')||n&&roaming)
   const key=[n,sharpTime(),w.known,w.outcome,alone,w.revived,spirit].join('/')
   if(dialKey!==key){
    dialKey=key
@@ -332,7 +347,15 @@ export function siege(s,api){
   }else if(dead)ash.finish(dark,dtFinish);else ash.clear()
  }
  function sharpTime(){return w.outcome==='won'?'':' '+clockText(w)}
- return {step,after,battle,book,speak,fronts:warTable,win,fall,leaveBattle,view,get fallen(){return !!w.fallen},get busy(){return !!w.fallen||!!panel||w.outcome==='lost'||sky>w.elapsed},
+ function mount(active){
+  if(active){
+   if(!root.isConnected)document.body.append(root)
+  }else{
+   root.hidden=true;root.remove()
+   document.body.classList.remove('sqRuins','sqTelling','lyDead','sqRaised')
+  }
+ }
+ return {mount,step,after,battle,book,speak,fronts:warTable,win,fall,leaveBattle,view,get fallen(){return !!w.fallen},get busy(){return !!w.fallen||!!panel||w.outcome==='lost'||sky>w.elapsed},
   get line(){return age(w)>=0?w.last||here(api.world?.p)||'wall':'wall'},
   get stage(){return phase(w)},get clues(){return clarity(w)},get lost(){return w.outcome==='lost'},
   status(){return {fallen:!!w.fallen,panel,person,part,line:this.line,age:age(w),phase:phase(w),clock:clockText(w),panorama:sky>w.elapsed}}}

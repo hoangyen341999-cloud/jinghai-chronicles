@@ -1,8 +1,8 @@
+import {newFace} from '../src/cast.js'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-// Real frames of the release HTML. Use the existing #qa atelier camera
-// and live interactions from entering the island to mounting the hatchling.
 import {chromium} from 'playwright'
+import sharp from 'sharp'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -12,190 +12,325 @@ const qa=process.argv.includes('--verify')
 const v=JSON.parse(fs.readFileSync('package.json')).version
 const file=process.env.MENTOR_HTML||'dist/剑气长城-v'+v+'.html'
 const dir=process.env.MENTOR_HTML?'tmp/mentor-film/':'tmp/asc/'
-const game=createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+const hash=path=>createHash('sha256').update(fs.readFileSync(path)).digest('hex')
+const game=hash(file)
 const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader']})
 const fps=24,frames=30*fps
 fs.mkdirSync(dir,{recursive:true})
 if(!qa)fs.rmSync(dir+'capture.json',{force:true})
-
-const title='鲸海纪元 · 剑气长城 · 御灵新章 v'+v
+const title='鲸海纪元 · 剑气长城 · 凌霄篇 v'+v
 const out=dir+'xinghuo.mp4'
+
+// Absolute frames, half-open ranges. The camera, animation, collision,
+// equipment and damage all come from the offline game. One fresh save
+// carries the same character from 听潮阁 to the top of 镇岳天隙.
+const shots=[
+ {at:0,id:'prologue',ms:3280,samples:[0,12,29,53]},
+ {at:54,id:'whale',mix:8,ms:4710,samples:[0,9,18,32,46,58,64]},
+ {at:119,id:'music',mix:9,samples:[0,10,26,40,65]},
+ {at:185,id:'roam',mix:6,samples:[0,7,23,35]},
+ {at:221,id:'studio',mix:4,samples:[0,8,15,22,29,39,50,62,70]},
+ {at:292,id:'flight',mix:7,caption:'凌霄翼坊',line:'花信　·　引路飞姿',samples:[0,8,13,19,29,38,47,60,73,89,102,107]},
+ {at:400,id:'arena',mix:6,caption:'偃师擂台',line:'照雪剑屿　·　近身切磋',samples:[0,8,26,34,38,40,44,47,49,53,58,65,69,71,72,78,88]},
+ {at:489,id:'ascent',mix:7,ms:4224,caption:'镇岳天隙',line:'负岳魔君',samples:[0,8,12,20,27,34,40,45,52,58,65]},
+ {at:555,id:'duel',mix:5,ms:3792,samples:[0,7,18,29,43,57,66,73,78]},
+ {at:634,id:'nine',ms:792,samples:[0,3,6,9,12,15,18,21,24,27,30,33,35]},
+ {at:670,id:'dawn',ms:1710,samples:[0,9,18,30,42,49]}
+]
+
+// Keep the original stereo score intact. The Foley cues are local game
+// samples, with short transients centred on the contact frames.
+const cues=[
+ [119,'chime0',-6],[221,'chime1',-4],[292,'chime1',-3],
+ [427,'motor0',-2],[438,'chime0',-2],[447,'blow2',0],
+ [458,'blow1',0],[471,'blow3',0],[501,'chime1',-3],[543,'blow0',-4],
+ [634,'chime1',-1],[661,'blow3',-1],[669,'chime0',-3]
+]
+const levels=['[1:a]aresample=48000,atrim=start=0:duration=30,asetpts=PTS-STARTPTS,volume=-1.6dB[score]',
+ ...cues.map(([n,file,dB],i)=>{
+  const lead=file==='motor0'?.105:file==='chime1'?.092:.044
+  return '['+(i+2)+':a]aresample=48000,aformat=channel_layouts=stereo,volume='+dB+'dB,adelay='+Math.round((n/fps-lead)*48000)+'S:all=1[fx'+i+']'
+ }),
+ '[score]'+cues.map((_,i)=>'[fx'+i+']').join('')+'amix=inputs='+(1+cues.length)+':normalize=0:duration=first,afade=t=in:d=0.085,afade=t=out:st=29.1:d=0.9[reel]']
 const encode=[
  '-hide_banner','-loglevel','error','-y','-f','image2pipe','-framerate','24','-vcodec','mjpeg','-i','pipe:0',
- '-i','score/sky.mp3','-map','0:v','-map','1:a','-t','30','-r','24',
+ '-i','score/sky.mp3',...cues.flatMap(([,file])=>['-i','foley/'+file+'.wav']),
+ '-filter_complex',levels.join(';'),'-map','0:v','-map','[reel]','-t','30','-r','24',
  '-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,fade=t=out:st=29.63:d=0.37',
  '-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-color_range','tv',
  '-c:v','libx264','-crf','16','-preset','fast','-threads','5',
- '-af','aresample=48000,atrim=start=0:duration=30,asetpts=PTS-STARTPTS,volume=-1.6dB,afade=t=in:d=0.085,afade=t=out:st=29.1:d=0.9',
  '-c:a','aac','-b:a','192k','-metadata','title='+title,'-metadata','comment='+game,
  '-movflags','+faststart',out
 ]
-
 const movie=qa?null:spawn('ffmpeg',encode,{stdio:['pipe','ignore','inherit']})
 const closed=movie&&once(movie,'close')
 let writeError
 movie?.stdin.on('error',e=>{writeError=e})
-const shots=[
- {start:0,id:'keeper',code:'M04',role:'御灵岛主',name:'祁逐浪',tag:'御灵新章　·　守门人',light:0,
-   from:[-.57,.065,1.25,1.50],to:[.08,.012,3.86,.855]},
- {start:82,id:'teacher',code:'N02',name:'阿弦',role:'听潮阁主',tag:'六艺师徒　·　衣冠入画',light:1,
-   from:[-.55,.04,3.88,.835],to:[.28,.02,1.18,1.514]},
- {start:154,id:'sword',code:'N04',name:'陆照霜',role:'照雪岛主',tag:'山海群英录　·　环看衣饰',light:0,
-   from:[-2.9,.023,2.45,1.225],to:[-.068,.015,1.02,1.543]},
- {start:245,id:'island',tag:'御灵岛　·　穿过石林，寻见菱晶'},
- {start:312,id:'gate',tag:'御兽之门　·　领取召唤晶石'},
- {start:366,id:'fox',tag:'桃花坳　·　遇见丹霞灵狐'},
- {start:429,id:'nest',tag:'草丛里的微光　·　拾起一枚未知灵兽蛋'},
- {start:498,id:'altar',tag:'回到法阵　·　唤醒小小的心跳'},
- {start:550,id:'birth',tag:'破壳　·　与灵兽缔结契约'},
- {start:636,id:'ride',tag:'鲸海纪元　·　从此一同远行'}
-]
-function take(shot,t){
- const k=(1-Math.cos(Math.PI*t))/2
- const [yaw,pitch,zoom,y]=shot.from.map((v,i)=>v+(shot.to[i]-v)*k)
- return {yaw,pitch,zoom,y,t:.86+t*2.25,pose:shot.pose||'calm'}
+
+const errors=[]
+const ease=t=>(1-Math.cos(Math.PI*Math.min(1,Math.max(0,t))))/2
+const key=n=>String(n).padStart(4,'0')
+let p,cdp,last
+const hit=selector=>p.evaluate(sel=>{
+ const b=document.querySelector(sel)
+ if(!b||b.disabled)throw Error('Missing control '+sel)
+ b.click()
+},selector)
+const a=value=>hit('[data-a="'+value+'"]')
+const shortcut=value=>hit('[data-stop=first] [data-a="'+value+'"]')
+const press=key=>p.keyboard.press(key)
+const down=key=>p.keyboard.down(key)
+const up=key=>p.keyboard.up(key)
+const step=ms=>p.clock.fastForward(ms)
+const check=fn=>p.waitForFunction(fn,null,{polling:65,timeout:30000})
+// A 1440 CSS pixel layout keeps menu lettering readable. CDP receives the
+// same physical scale as the WebGL backing store, including fractional DPR.
+const stage={width:1440,height:810},scale=4/3
+const capture=async()=>Buffer.from((await cdp.send('Page.captureScreenshot',{
+ format:'jpeg',quality:96,fromSurface:true,optimizeForSpeed:true,
+ clip:{x:0,y:0,...stage,scale}
+})).data,'base64')
+
+const css=`
+ #yunIntro .yunVersion,#yunIntro .yunLeft,#yunIntro .yunRight,.yunTime,#callout,.wrSkip,
+ .mcArena .mcTop,.mcArena .mcPad,.mcArena .mcHands,.mcArena .mcTip,.mcArena .mcLinks,
+ .txTools,.txMove,.txAscent,.txBlows,.txPick,.txSkip,.txReveal,.txNotice,.txLock,.txNumbers,.txWarn,.txPlayer{display:none!important}
+ #pilot>:not(#rest),#wmarks,#progress,#sqWatch{visibility:hidden!important}
+ #sheet,#sheet>*,#voyager,.mcArena *,.txBattle *{transition:none!important;animation:none!important}
+ .mcArena .mcVitals{width:59%!important}
+ .mcArena .mcImpact{bottom:7%!important}
+ .txBattle .txEnemy{top:4.2vh!important}
+ #reel{position:fixed;inset:0;z-index:30000;pointer-events:none;color:#fff6dc;
+   font:500 18px/1.4 var(--serif);text-shadow:0 2px 7px #021726,0 0 14px #041729bb;
+   background:radial-gradient(ellipse 326px 114px at 98px 32px,#0013259c,transparent)}
+ #reel header{position:absolute;top:24px;left:33px;display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 10px;letter-spacing:3px;white-space:nowrap}
+ #reel header svg{grid-column:1/3;justify-self:center;color:#ffda92;width:78px!important;height:auto!important}
+ #reel header small{font:500 21px/1.1 Georgia;letter-spacing:1px;color:#ffe2a5}
+ #reel aside{position:absolute;left:5%;bottom:9%}
+ #reel aside b{font:400 57px/1.2 var(--brush);letter-spacing:5px}
+ #reel aside span{display:flex;align-items:center;gap:13px;letter-spacing:4px;font-size:17px;color:#ffe2aa;margin:6px 0 0 4px}
+ #reel aside span:before{content:"";display:block;width:40px;height:1px;background:#ffdb88}
+ #reel aside[hidden],#reel footer[hidden]{display:none}
+ #reel.flight,#reel.ascent,#reel.arena{background:linear-gradient(0deg,#0217299e,transparent 24%,transparent 87%,#0217296a),radial-gradient(ellipse 440px 177px at 126px 91%,#05142b6b,transparent)}
+ #reel footer{position:absolute;left:0;width:100%;bottom:8%;font-size:27px;text-align:center;color:#ffe6aa;letter-spacing:7px}
+ #reel footer:before,#reel footer:after{content:"";display:inline-block;width:92px;height:1px;background:linear-gradient(90deg,transparent,#ffdc8e);margin:0 21px 9px}
+ #reel footer:after{transform:scaleX(-1)}
+ #reel img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+`
+async function open(qaEntry){
+ if(p)await p.close()
+ p=await browser.newPage({viewport:stage,offline:true,deviceScaleFactor:scale,reducedMotion:'no-preference'})
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,200))})
+ p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('unexpected remote request')})
+ cdp=await p.context().newCDPSession(p)
+ const now=Date.now()
+ await p.clock.install({time:new Date(now)})
+ await p.clock.pauseAt(new Date(now+500))
+ await p.goto(pathToFileURL(file).href+(qaEntry?'#qa':''))
+ await check(()=>!document.querySelector('#start').disabled)
+ assert.equal(await p.title(),title)
+ assert.equal(await p.evaluate(()=>!!window.lens),qaEntry)
+ await p.addStyleTag({content:css})
+ await p.evaluate(async ({v,face})=>{
+  if(face){
+   Object.assign(lens.s,{quality:'high',muted:true,guide:false,started:true,costume:'sail',bareCape:true})
+   lens.s.modes.visage.face=face
+  }else if(document.querySelector('#yunIntro')?.dataset.step!=='intro')throw Error('Missing prologue')
+  const r=window.reel=document.createElement('div')
+  r.id='reel'
+  r.innerHTML='<header>'+document.querySelector('.crest svg').outerHTML+'凌霄篇 <small>v'+v+'</small></header>'+
+   '<aside hidden><b></b><span></span></aside><footer hidden>鲸海纪元　·　剑气长城</footer><img hidden>'
+  document.body.append(r)
+  await document.fonts.ready
+ },{v,face:qaEntry?newFace(28):null})
 }
 
-try{
- const p=await browser.newPage({viewport:{width:1920,height:1080},offline:true,deviceScaleFactor:1})
- const errors=[],clock=p.clock
- p.on('pageerror',e=>{if(!errors.length)console.error(e.stack?.slice(0,300));errors.push(e.message)})
- p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,175))})
- p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('unexpected remote request')})
- const cdp=await p.context().newCDPSession(p)
- const now=Date.now()
- await clock.install({time:new Date(now)});await clock.pauseAt(new Date(now+321))
- await p.goto(pathToFileURL(file).href+'#qa')
- await p.waitForFunction(()=>window.lens&&!document.querySelector('#start').disabled,null,{polling:70,timeout:30000})
- await p.evaluate(()=>Object.assign(lens.s,{quality:'high',muted:true,guide:true,started:true}))
- const brush=fs.readFileSync('node_modules/@fontsource/ma-shan-zheng/files/ma-shan-zheng-chinese-simplified-400-normal.woff2').toString('base64')
- await p.addStyleTag({content:`
- @font-face{font-family:filmbrush;src:url(data:font/woff2;base64,${brush})}
- body *{transition:none!important;animation:none!important}
- #callout,.mr-stage>:not(canvas),.mr-stage:after,#qyTheatre .qyBay>:not(canvas),#qyTheatre .qyBay:after,#qyTheatre .qyBay:before{display:none!important}
- #qyTheatre[open],.mr-work.finish54{grid-template-columns:100vw!important}
- #qyTheatre .qyShelf,.mr-work.finish54>.mr-paper{display:none!important}
- .mr-paper [data-face=eyeWidth],.mr-paper [data-face=tilt]{outline:2px solid #a14e2b;outline-offset:4px;border-radius:5px}
- .mr-range:has([data-face=eyeWidth]),.mr-range:has([data-face=tilt]){color:#9c3a26}
- .film54{position:fixed;inset:0;z-index:999;pointer-events:none;color:#fff5dc;
-  background:linear-gradient(90deg,#081726ab,#08172622 17%,transparent 33%),linear-gradient(0deg,#06162674,transparent 19%,transparent 87%,#06162640);
-  text-shadow:0 3px 9px #071c2ebd,0 0 26px #071c2e52;font:500 26px var(--serif)}
- .film54.world{background:linear-gradient(0deg,#06142192,transparent 18%,transparent 85%,#0816255e)}
- .film54>header{position:absolute;left:76px;top:58px;display:flex;align-items:center;gap:22px;letter-spacing:5px;font-size:32px}
- body .film54>header svg{color:#f8d7a6;width:84px!important;height:auto!important}
- .film54>header small{font:400 29px Georgia;letter-spacing:1px;color:#ffe6b0}
- .film54>aside{position:absolute;left:122px;top:28%;display:flex;align-items:flex-start;gap:22px}
- .film54>aside b{writing-mode:vertical-rl;font:400 114px/1 filmbrush;letter-spacing:12px;color:#fff8e6}
- .film54>aside span{writing-mode:vertical-rl;margin-top:17px;letter-spacing:5px;color:#ffeaca;background:#9d3828d9;outline:1px solid #f5d497;
-  box-shadow:0 0 0 5px #a43b2cec,0 4px 12px #0914204d;font:600 27px/1 var(--serif);padding:10px 6px 6px;border-radius:2px;text-shadow:none}
- .film54>footer{position:absolute;bottom:63px;left:84px;font:500 25px var(--sans);letter-spacing:3px;display:grid;grid-template-columns:42px auto;align-items:center;gap:11px 15px;text-shadow:0 2px 6px #041420,0 0 22px #041420}
- .film54>footer span{grid-column:1/-1}
- .film54>footer i{display:block;width:42px;height:2px;background:#e9bf77}
- .film54>footer strong{font:600 32px var(--serif);letter-spacing:3px;color:#ffdd9b}
- #pilot,#wmarks,#progress,#callout,#sqWatch{visibility:hidden!important}
- #sheet .lgPanel{transform:scale(1.22);transform-origin:right center}
- .film54.world>footer{bottom:55px}
- `})
- await p.evaluate(async version=>{
-  const element=document.createElement('div')
-  element.className='film54'
-  element.innerHTML='<header>'+document.querySelector('.crest svg').outerHTML+'鲸海纪元 <small>v'+version+'</small></header>'+
-   '<aside><b></b><span></span></aside><footer><span>剑气长城　/　3D 实机</span><i></i><strong></strong></footer>'
-  window.caption54=element
-  await document.fonts.load('114px filmbrush','祁逐浪阿弦陆照霜')
-  await document.fonts.ready
- },v)
- const capture=async()=>Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:96,fromSurface:true,optimizeForSpeed:true})).data,'base64')
- async function prepare(shot){
-  await p.evaluate(({id,code,light})=>{
-   const hit=selector=>{
-    const button=document.querySelector(selector)
-    if(!button||button.disabled)throw Error('missing '+selector)
-    button.click()
-   }
-   const gallery=k=>hit('[data-qy="'+k+'"]')
-   const action=k=>hit('[data-a="'+k+'"]')
-   const island=k=>hit('#sheet [data-a="'+k+'"]')
-   switch(id){
-    case 'keeper':hit('#codex-open');gallery('view/'+code);break
-    case 'teacher':case 'sword':gallery('view/'+code);break
-    case 'island':gallery('back');hit('#ling-start');break
-    case 'gate':hit('.lgStrip [data-a="ling-gate"]');break
-    case 'fox':island('ling-book');island('ling-wild/fox');break
-    case 'nest':island('ling-book');island('ling-pick');break
-    case 'altar':island('ling-altar');break
-    case 'birth':island('ling-hatch');break
-    case 'ride':island('ling-ride/'+lens.s.modes.ling.following);break
-   }
-   if(code)gallery('light/'+light)
-  },shot)
-  if(shot.code)await p.waitForFunction(k=>document.querySelector('#qyTheatre')?.dataset.ready===k,shot.code,{polling:60,timeout:20000})
-  await clock.fastForward(66)
-  if(!shot.from){
-   const count=shot.id==='island'?6:shot.id==='birth'?0:2
-   for(let n=0;n<count;n++)await clock.fastForward(44)
-  }
-  await p.evaluate(async ({id,tag,name,role,from})=>{
-   const el=window.caption54
-   const theatre=document.querySelector('#qyTheatre')
-   ;(theatre||document.body).append(el)
-   el.classList.toggle('world',!from)
-   el.querySelector('aside').hidden=!name
-   el.querySelector('aside b').textContent=name||''
-   el.querySelector('aside span').textContent=role||''
-   el.querySelector('footer strong').textContent=tag
-   if(from&&typeof window.atelierShot!=='function')throw Error('missing atelier camera')
-   if(!from){
-    if(!lens.world||(!['island','ride'].includes(id)&&lens.modal!=='ling'))throw Error('missing island view '+id+' / '+lens.modal)
-    if(id==='ride'&&!lens.world.trek.beast)throw Error('ride failed')
-    await Promise.all([...document.querySelectorAll('#sheet img')].map(img=>img.decode()))
-   }
-   await document.fonts.ready
-  },shot)
-  await p.waitForTimeout(225)
-
+const read=()=>p.evaluate(()=>lens.course)
+async function evade(s){
+ assert.equal(s.page,'play')
+ if(s.hazard&&!s.hazard.resolved&&s.until<.18&&!s.cooldown)await press('k')
+}
+let striking=false
+async function prepare(shot){
+ const {id,mix,caption,line}=shot
+ if(id==='prologue')await open(false)
+ if(id==='whale'){
+  await open(true);await hit('#start');await step(52)
+  await p.evaluate(()=>{if(!lens.world)throw Error('No 3D world');lens.world.opening()})
  }
+ if(id==='music'){
+  await a('mentors');await a('audience/music')
+  await step(58)
+  await check(()=>document.querySelector('.talkPhoto img')?.naturalWidth>=1000)
+  assert.equal(await p.locator('.talkScene h2').textContent(),'阿弦')
+ }
+ if(id==='roam'){
+  await hit('.talkScene header [data-a=back]')
+  await p.evaluate(()=>lens.world.go('gate',true))
+  await step(42);await hit('#excursions [data-a=roam]')
+  assert.equal(await p.locator('[data-stop=first] button').count(),10)
+ }
+ if(id==='studio'){
+  await shortcut('wings');await step(62)
+  assert.equal(await p.locator('[data-wing-type]').count(),6)
+ }
+ if(id==='flight'){
+  await hit('[data-wing-save=fly]')
+  assert.deepEqual(await p.evaluate(()=>[lens.s.wings.id,lens.s.wings.pattern,lens.world.trek.mode]),['elf',4,'wing'])
+  await p.evaluate(()=>{lens.world.p.zoom=7.5})
+  await down('Space')
+ }
+ if(id==='arena'){
+  await up('w');await up('Shift');await up('d')
+  await hit('#excursions [data-a=roam]');await shortcut('mech')
+  await check(()=>document.querySelector('.mcArena')?.dataset.page==='menu')
+  await step(61);await hit('[data-mech=start3]')
+ }
+ if(id==='ascent'){
+  assert.equal(await p.locator('.mcVitals>div:last-child small').textContent(),'121')
+  await hit('[data-mech=pause]');await hit('[data-mech=exit]');await step(61)
+  await hit('#excursions [data-a=roam]');await shortcut('titan');await step(61)
+  await hit('[data-titan="rank/0"]');await hit('[data-titan=ground]')
+  assert.equal((await read()).craft,'sword')
+  await p.mouse.move(730,380)
+  await p.evaluate(()=>document.querySelector('.txBattle').dispatchEvent(new WheelEvent('wheel',{deltaY:570})))
+  assert.ok((await read()).zoom>8)
+ }
+ if(id==='duel'){
+  // Play the middle of this same fight off camera, without setting stats
+  // or teleporting. Save the full charge for the last nine swords.
+  let s=await read()
+  assert.ok(s.maxHeight>70)
+  for(let i=0;s.enemy>590&&i<145;i++){
+   await evade(s);await step(108);s=await read()
+  }
+  assert.equal(s.chi,100);assert.equal(s.armour[3],0);assert.ok(s.perfect>=1)
+  striking=true
+ }
+ if(id==='nine'){
+  const s=await read()
+  console.log('Last charge',s.enemy,'hp,',s.perfect,'parries,',Math.round(s.y),'above ground')
+  assert.ok(s.enemy>0&&s.enemy<=288&&s.chi===100)
+  await press('q')
+ }
+ if(id==='dawn'){
+  const s=await read()
+  assert.equal(s.page,'drop');assert.equal(s.enemy,0);assert.ok(s.loot?.gifts.length)
+  await up('d')
+ }
+ await p.evaluate(async ({id,caption,line,previous})=>{
+  const r=window.reel
+  r.className=id
+  r.querySelector('aside').hidden=!caption
+  r.querySelector('aside b').textContent=caption||''
+  r.querySelector('aside span').textContent=line||''
+  r.querySelector('footer').hidden=id!=='dawn'
+  const still=r.querySelector('img')
+  still.hidden=!previous
+  if(previous){still.src='data:image/jpeg;base64,'+previous;await still.decode()}
+  await Promise.all([...document.querySelectorAll('#yunIntro img,#sheet img')].filter(im=>im.src&&im.offsetWidth).map(im=>im.decode()))
+  await document.fonts.ready
+ },{id,caption,line,previous:mix&&last.toString('base64')})
+}
+async function control(id,j,t){
+ if(id==='music'&&j===37)await hit('[data-m-note="0"]')
+ if(id==='roam'&&j===16){
+  const b=await p.locator('.lxPoster[data-a=wings]').boundingBox()
+  await p.mouse.move(b.x+b.width*.5,b.y+b.height*.6)
+ }
+ if(id==='studio'){
+  if(j===15)await hit('[data-wing-type=dragonfly]')
+  if(j===29)await hit('[data-wing-type=elf]')
+  if(j===39)await hit('[data-wing-pattern="4"]')
+  if(j===48)await hit('[data-wing-tone="4"]')
+  if(j===52)await hit('[data-wing-pose=reach]')
+  if(j>=49&&j<=65)await p.evaluate(span=>{
+   const input=document.querySelector('[data-wing-value=span]')
+   input.value=span;input.dispatchEvent(new Event('input',{bubbles:true}))
+  },100+Math.round(15*ease((j-49)/16)))
+ }
+ if(id==='flight'){
+  if(j===15)await down('w')
+  if(j===32)await down('Shift')
+  if(j===55)await up('Space')
+  if(j===78)await down('d')
+  await p.evaluate(q=>{Object.assign(lens.world.p,q)},
+   {zoom:6.8+1.9*ease(t),pitch:-.085-.205*ease(t),view:-.61*ease((t-.23)/.77)})
+ }
+ if(id==='arena'){
+  if(j===19)await down('l')
+  if(j===41)await up('l')
+  if(j===42||j===65)await press('k')
+  if(j===55)await press('j')
+ }
+ if(id==='ascent'){
+  if(j===12)await down('Space')
+  if(j===24)await down('w')
+  if(j===31)await down('j')
+  if(j===48)await up('w')
+  if(j===51)await down('d')
+  if(j===62)await up('Space')
+  await evade(await read())
+ }
+ if(id==='duel'){
+  // Drag the in-game orbit camera so the glow clears the hero's silhouette.
+  if(!j){await p.mouse.move(750,382);await p.mouse.down({button:'right'})}
+  await p.mouse.move(750-181*ease(t),382-39*ease(t))
+  if(t===1)await p.mouse.up({button:'right'})
+  const s=await read()
+  if(striking&&s.enemy<=285){await up('j');striking=false}
+  await evade(s)
+ }
+}
+try{
  for(const [i,shot] of shots.entries()){
-  const end=shots[i+1]?.start??frames
-  const stills=[shot.start,Math.floor((shot.start+end)/2),end-1]
+  const {at,id,mix=0,samples}=shot
+  const count=(shots[i+1]?.at??frames)-at
+  assert.ok(samples.includes(count-1))
+  const duration=shot.ms??Math.round(count*1000/fps)
+  const start=performance.now()
   await prepare(shot)
-  let previous=shot.start
-  for(const n of qa?stills:Array.from({length:end-shot.start},(_,k)=>k+shot.start)){
-   const t=(n-shot.start)/(end-shot.start-1)
-   if(shot.from){
-    const frame=take(shot,t)
-    await p.evaluate(frame=>window.atelierShot(frame),frame)
-   }else{
-    const next=Math.round(1000*n/fps)-Math.round(1000*previous/fps)
-    const steps=qa?Math.max(1,n-previous):1
-    if(shot.id==='gate'&&previous<338&&n>=338)await p.evaluate(()=>document.querySelector('#sheet [data-a="ling-take"]').click())
-    if(shot.id==='nest'&&previous<461&&n>=461)await p.evaluate(()=>document.querySelector('#sheet [data-a^="ling-lift/"]').click())
-    if(shot.id==='island'||shot.id==='ride'){
-     await p.evaluate(({id,t})=>{
-      const w=lens.world,p=w.p
-      if(id==='island'){p.view=-.21+.32*t;p.pitch=-.23+.295*t;p.zoom=9.1-2.6*t}
-      if(id==='ride'){p.view=-.14-1.12*t;p.pitch=-.19-.06*t;p.zoom=7.29+.83*t;w.glide(t<.57);w.joy(t<.45?0:.53,t<.32?0:.63)}
-     },{id:shot.id,t})
-    }
-    for(let i=0;i<steps;i++)await clock.fastForward(Math.max(1,Math.round(next/steps)))
-    previous=n
-   }
+  let elapsed=0
+  for(let j=0;j<count;j++){
+   const n=at+j,t=j/(count-1)
+   await control(id,j,t)
+   const ms=Math.round(duration*(j+1)/count)
+   await step(ms-elapsed)
+   elapsed=ms
+   await p.evaluate(({id,alpha,rise})=>{
+    const r=window.reel
+    const still=r.querySelector('img')
+    still.hidden=!alpha;still.style.opacity=alpha
+    const label=r.querySelector(id==='dawn'?'footer':'aside')
+    label.style.opacity=rise;label.style.transform='translateY('+(12*(1-rise))+'px)'
+    if(id==='prologue'&&document.querySelector('#yunIntro').dataset.shot!=='0')throw Error('Unexpected prologue')
+    if(id==='flight'&&lens.world.trek.mode!=='wing')throw Error('Wing lost')
+    if(id==='dawn'&&lens.course.page!=='drop')throw Error('End title expired')
+   },{id,alpha:j<mix?1-ease((j+1)/mix):0,rise:ease((j-mix)/12)})
    if(errors.length)throw Error(errors[0])
-   const image=await capture(),key=String(n).padStart(4,'0')
+   if(qa&&!samples.includes(j))continue
+   const image=await capture()
+   assert.ok(image.length>5800)
+   if(j===0){
+    const {width,height}=await sharp(image).metadata()
+    assert.deepEqual([width,height],[1920,1080],'Physical frame size changed in '+id)
+   }
    if(movie){
-    assert.ok(image.length>5800)
     if(writeError)throw writeError
     if(!movie.stdin.write(image))await once(movie.stdin,'drain')
    }
-   if(stills.includes(n))fs.writeFileSync(dir+'check-'+key+'.jpg',image)
+   if(samples.includes(j))fs.writeFileSync(dir+'check-'+key(n)+'.jpg',image)
+   if(j===count-1)last=image
   }
-  console.log(shot.id,shot.start,end-1)
+  console.log(id,at,at+count-1,((performance.now()-start)/1000).toFixed(1)+'s')
  }
  assert.deepEqual(errors,[])
  if(movie){
   movie.stdin.end()
   assert.equal((await closed)[0],0)
+  assert.equal(hash(file),game,'HTML changed while recording')
   fs.writeFileSync(dir+'capture.json',JSON.stringify({game,v,fps,frames}))
  }
- console.log(qa?'Island film preflight passed':'Recorded '+frames+' gameplay frames')
+ console.log(qa?'Lingxiao film preflight passed':'Recorded '+frames+' gameplay frames')
 }finally{movie?.stdin.end();await browser.close()}

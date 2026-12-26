@@ -61,6 +61,7 @@ export function inspectGuest(code='N04',tryFace=null){
   paused=on;image.hidden=!on
   const both=hasPlate(pick.id)
   at('near').hidden=!on||!both
+  at('near').dataset.near=String(near)
   at('near').textContent=near?'查看全身':'查看近照'
   if(on)image.src=both&&!near?fullPlate(pick.id):castPhoto(pick.id)
   image.alt=pick.name+(both&&!near?'全身定妆照':'面容近照')
@@ -125,7 +126,7 @@ export function inspectGuest(code='N04',tryFace=null){
   const [key,arg]=b.dataset.qy.split('/')
   if(key==='back')close()
   if(key==='source')ref(!paused)
-  if(key==='near')ref(true,at('near').textContent==='查看近照')
+  if(key==='near')ref(true,at('near').dataset.near!=='true')
   if(key==='tab'){tab(+arg);view(volumes[slot][1][0])}
   if(key==='view')view(arg)
   if(key==='light')light(+arg)

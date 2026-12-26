@@ -22,30 +22,59 @@ function mist(root,seed){
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
  const group=new T.Group(),planes=[]
  root.add(group)
- const materials=[0,1,2].map(()=>new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
+ // Put the cloud bank *under* the terraces. A large facing sprite near
+ // the lens used to cover both the horizon and the moon while taking off.
+ const cloudMaterial=()=>{
+  const mat=new T.SpriteMaterial({map,transparent:true,depthWrite:false})
+  mat.onBeforeCompile=shader=>{
+   shader.vertexShader='varying float cloudFade;\n'+shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+    cloudFade=smoothstep(10.,42.,length(modelViewMatrix[3].xyz));`)
+   shader.fragmentShader='varying float cloudFade;\n'+shader.fragmentShader.replace('#include <alphatest_fragment>',`diffuseColor.a*=cloudFade;
+    #include <alphatest_fragment>`)
+  }
+  return mat
+ }
+ const materials=[0,1,2].map(cloudMaterial)
+ // Small, anchored wisps cradle the island. Their angular size shrinks
+ // with distance instead of blanketing the player's entire flight line.
+ const skirts=cloudMaterial()
+ for(let i=0;i<11;i++){
+  const a=i*TAU/11,s=new T.Sprite(skirts)
+  s.position.set(cos(a)*27,-8.3+sin(a*4)*2.1,sin(a)*29-3)
+  s.scale.set(42+11*cos(a*3),12+4*sin(a*2),1)
+  group.add(s)
+ }
  for(let i=0;i<126;i++){
   const a=i*2.399,d=i<32?25+seed()*32:38+Math.sqrt(seed())*78
   const l=i%3,s=new T.Sprite(materials[l]),w=(d>65?50:22)+seed()*48
   s.scale.set(w,w*(.26+seed()*.17),1)
   s.position.set(d*cos(a),-9+seed()*4-(d<40?1.7:0)-l*1.35+(d>65?3:0),d*sin(a))
+  if(i>=32&&i%3!==0)continue
+  s.position.y-=2.4+Math.max(0,d-52)*.089
+  s.scale.multiplyScalar(d>65?.61:.81)
   s.userData.center=s.position.x;group.add(s);planes.push(s)
  }
  // A second, cooler bank fades the seam between the sky and the water.
- const band=new T.SpriteMaterial({map,depthWrite:false,transparent:true})
+ const band=cloudMaterial()
  for(let i=0;i<32;i++){
   const a=i*2.4,d=125+seed()*39,s=new T.Sprite(band)
   s.position.set(d*cos(a),-1+seed()*8,d*sin(a))
-  s.scale.set(91+seed()*89,26+seed()*19,1)
+  s.scale.set(69+seed()*56,14+seed()*8,1)
+  if(i%3!==0)continue
+  s.position.y-=18
   group.add(s)
  }
  const sun=new T.Color(0xfff5de),moon=new T.Color(0x6e88c0)
- return (t,night,alt)=>{
+ return (t,night,alt,distance)=>{
   group.visible=alt>18
   if(!group.visible)return
   band.color.copy(sun).lerp(moon,night)
-  band.opacity=.53*smooth((alt-34)/32)
+  const vicinity=smooth((218-distance)/104)
+  band.opacity=.26*smooth((alt-34)/32)*vicinity
+  skirts.color.copy(sun).lerp(moon,night)
+  skirts.opacity=.79*smooth((alt-18)/31)*smooth((218-distance)/21)
   for(let i=0;i<3;i++){
-   const mat=materials[i];mat.color.copy(sun).lerp(moon,night).multiplyScalar(1.35-.22*i);mat.opacity=smooth((alt-18)/32)*(.77-i*.08)
+   const mat=materials[i];mat.color.copy(sun).lerp(moon,night).multiplyScalar(1.35-.22*i);mat.opacity=smooth((alt-18)/32)*(.63-i*.09)*vicinity
   }
   for(const s of planes)s.position.x=s.userData.center+2.8*sin(t*.088+s.position.z)
  }
@@ -86,6 +115,23 @@ export function cloudPalace(scene,bough,state,halo){
  const far=new Batch(),b=new Batch(),glint=new Batch(),flooring=new Batch(),leaves=new Batch(),seed=random(776),bounds=[]
  const stop=(x,z,w,d,base,cap)=>bounds.push(box(court.x+x,court.z+z,w,d,court.y+base,court.y+cap))
  const solid=(x,z,r,base,cap)=>bounds.push({x:court.x+x,z:court.z+z,r,low:court.y+base,h:court.y+cap})
+ // Silhouette and lamp slits for the distant palace. Each roof uses
+ // two strips per face and shares the masonry draw call.
+ function skyline(x,y,z,w,d,h,tint){
+  for(let j=0;j<4;j++){
+   const a=j*PI*.5,co=cos(a),si=sin(a),W=j%2?d:w,D=j%2?w:d
+   const edge=(t,v,lift=0)=>{
+    const u=W*t*(1.-v*.65),b=D*(1.-v*.65)
+    return [x+co*u+si*b,y+h*(v+.29*t*t*(1.-v))+lift,z+co*b-si*u]
+   }
+   for(let i=-2;i<2;i++){
+    const u=i*.5,v=u+.5
+    far.tile(edge(u,0),edge(v,0),edge(v,1),edge(u,1),tint)
+    far.tile(edge(u,0,-.145),edge(v,0,-.145),edge(v,0),edge(u,0),gold)
+   }
+  }
+  far.cub(x,y+h,z,w*.72,.092,d*.72,gold)
+ }
  const star=new T.Group(),water=new T.Group()
  const mesh=(g)=>{root.add(g);return g}
  function tower(x,z,y,w,n,k=1){
@@ -93,8 +139,15 @@ export function cloudPalace(scene,bough,state,halo){
   let r=w,h=0
   for(let i=0;i<n;i++){
    const H=(i?2.59:3.65)*k
-   far.cub(x,y+h+H*.5,z,1.57*r,H,1.57*r,0xb47247)
-   far.pole(x,y+h+H,z,(i===n-1?r*.91:.88*k),r*1.62,teal,i===n-1?.065:.84*r,8)
+   far.cub(x,y+h+H*.5,z,1.57*r,H,1.57*r,0x783929)
+   for(let side=0;side<4;side++){
+    const a=side*PI/2,co=cos(a),si=sin(a)
+    for(let j=-1;j<=1;j++){
+     const u=j*r*.46,b=r*.796
+     far.cub(x+co*u+si*b,y+h+H*.54,z+co*b-si*u,r*.29,H*.56,.051,0xffcc7a,a)
+    }
+   }
+   skyline(x,y+h+H,z,r*1.24,r*1.24,i===n-1?r*.91:r*.42,i%2?teal:jade)
    b.cub(0,h+H*.47,0,r*1.53,H,r*1.53,0x683328)
    for(let j=0;j<4;j++)for(let u=-1;u<=1;u++){
     const a=j*PI/2,co=cos(a),si=sin(a)
@@ -168,7 +221,9 @@ export function cloudPalace(scene,bough,state,halo){
   b.cub(x,slab-depth*.5,z,w*2,depth,d*2,0xcac6ae)
   for(const [h,e,c] of [[.2,.07,gold],[.33,.22,jade],[.68,.04,bronze]])b.cub(x,y-h,z,2*(w+e),.095,2*(d+e),c)
   b.cub(x,y-.79*depth,z,w*1.87,depth*.73,d*1.86,0x557681)
-  far.cub(x,y-depth*.5,z,2*w,depth,2*d,0xb1ae9d)
+  far.cub(x,y-depth*.5,z,2*w,depth,2*d,0x839ba1)
+  far.cub(x,y-.25,z,2*w+.24,.38,2*d+.24,jade)
+  far.cub(x,y-.033,z,2*w+.32,.116,2*d+.32,gold)
   if(depth>2.2){
    const S=Math.min(w,d),length=S*1.65
    b.pole(x,y-depth-length,z,length,.59,0x526e77,S*1.06,11)
@@ -178,6 +233,7 @@ export function cloudPalace(scene,bough,state,halo){
     const t=k*2.4,X=x+.56*w*cos(t),Z=z+.55*d*sin(t),L=length*(.36+.51*(.5+.5*sin(k*98)))
     b.pole(X,y-depth-L,Z,L+.36,.021,k%2?0x627d79:0x819294,S*.389,6)
     b.pole(X,y-depth-L-.54,Z,.66,.01,gold,.195,6)
+    far.pole(X,y-depth-L,Z,L+.56,.038,k%2?0x576e76:0x849894,S*.435,6)
     solid(X,Z,S*.235,y-depth-L-.42,y-depth)
    }
    for(let k=0;k<3;k++)b.cub(x,y-depth*(1-.17*k),z,w*(1.9+.056*k),k===1?.23:.105,d*(1.9+.056*k),k===1?jade:gold)
@@ -281,9 +337,13 @@ export function cloudPalace(scene,bough,state,halo){
  b.pole(0,3.55,-5,.63,.91,bronze,.43,18)
  far.cub(0,9,-5,19,.77,12,teal)
  far.cub(0,11.6,-5,14,4,7.3,cinnabar)
- far.cub(0,13.7,-5,17,.89,9.7,jade)
+ skyline(0,9.2,-5,10.42,6.9,3.13,teal)
+ skyline(0,13.3,-5,8.5,5.23,3.59,jade)
+ for(let j=-5;j<=5;j++)far.cub(j,12.47,-1.318,.74,1.25,.09,0xffcc7a)
+ for(let side of [-1,1])for(let j of [-1,1])far.pole(side*8.35,3,-5+j*4.87,6.2,.31,cinnabar,.29,5)
  for(const s of [-1,1]){
-  far.cub(s*30,7.8,0,10,.85,10,teal)
+  skyline(s*30,7.8,0,6.1,5.68,2.7,teal)
+  for(let u of [-1,1])for(let v of [-1,1])far.pole(s*30+u*4.45,3,v*3.9,4.81,.22,cinnabar,.19,5)
   for(const [x,z] of [[27*s,-23],[14*s,-35]])far.pole(x,-19,z,20,2.3,0x566975,6.6,9)
  }
  const mistStep=mist(root,seed)
@@ -305,14 +365,20 @@ export function cloudPalace(scene,bough,state,halo){
  const spray=new T.MeshBasicMaterial({transparent:true,opacity:.63,depthWrite:false,vertexColors:true,side:T.DoubleSide})
  water.add(stream.mesh(spray,false,false));root.add(water)
  const low=mesh(far.mesh(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,false))
+ const windowLight={value:0}
+ low.material.onBeforeCompile=shader=>{
+  shader.uniforms.palaceNight=windowLight
+  shader.fragmentShader='uniform float palaceNight;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   totalEmissiveRadiance+=step(.98,vColor.r)*step(.56,vColor.g)*vec3(1.,.49,.125)*(.19+.99*palaceNight);`)
+ }
  const details=[walls,pave,windows,canopy,water,star,...root.children.filter(q=>q.isSprite)]
  return {bounds,pave,root,step(p,t,night,hidden){
   root.visible=!hidden&&hypot(p.x-court.x,p.z-court.z)<218
   if(!root.visible)return
   const close=hypot(p.x-court.x,p.z-court.z,p.y-court.y)<118
-  low.visible=!close
+  low.visible=!close;windowLight.value=night
   for(const obj of details)obj.visible=close
-  mistStep(t,night,p.y);skyDial(t,night)
+  mistStep(t,night,p.y,hypot(p.x-court.x,p.z-court.z));skyDial(t,night)
   if(!close)return
   walls.material.emissive.setHex(night>.63?0x13172c:0x090605)
   lit.color.setScalar(.7+night*.96)

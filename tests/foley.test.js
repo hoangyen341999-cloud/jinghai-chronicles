@@ -1,0 +1,50 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {foley,localVoice} from '../src/foley.js'
+const wait=()=>new Promise(done=>setImmediate(done))
+const raw={steps:['AQ==','Ag==','Aw=='],whoosh:['BA=='],impact:['BQ=='],motor:['Bg=='],clang:['Bw==']}
+const clips=Object.fromEntries(Object.entries(raw).map(([key,list])=>[key,list.map(b=>'data:audio/wav;base64,'+b)]))
+test('网页版按需取音，下载完成后才能播放，断网使用合成回退',async ctx=>{
+ const requests=[]
+ ctx.mock.method(globalThis,'fetch',async url=>{
+  requests.push(url)
+  return url==='a/test.wav'?new Response(Uint8Array.of(27)):new Response(null,{status:404})
+ })
+ const bank=foley({decodeAudioData:async data=>new Uint8Array(data)[0]},{steps:['a/test.wav'],clang:['a/missing.wav']})
+ assert.equal(bank.take('stone',0),undefined)
+ await wait()
+ assert.deepEqual(requests,['a/test.wav','a/missing.wav'])
+ assert.equal(bank.take('stone',1)?.buffer,27)
+ assert.equal(bank.take('clang',1),undefined)
+})
+test('脚步沿用同一对鞋，木、石、沙、草、雪另叠地面质感，挥击和格挡按声类防叠',async()=>{
+ const bank=foley({decodeAudioData:async data=>new Uint8Array(data)[0]},clips)
+ assert.equal(bank.take('stone',0),undefined)
+ await wait()
+ const steps=['stone','plank','grass','sand','snow','landing'].map((n,i)=>bank.take(n,i*.25))
+ assert.deepEqual(steps.map(t=>t.buffer),[1,2,3,1,2,3])
+ assert.ok(steps.every(t=>t.layer>0&&t.layer<1))
+ assert.equal(bank.take('horse',2),undefined)
+ assert.equal(bank.take('stroke',2),undefined)
+ assert.equal(bank.take('hit',2),undefined,'棋盘落子不应触发打击音效')
+ assert.equal(bank.take('slash',3).buffer,4)
+ assert.equal(bank.take('whoosh',3.018),false)
+ assert.equal(bank.take('impact',3.018).buffer,5)
+ assert.equal(bank.take('motor',3.018).buffer,6)
+ assert.equal(bank.take('clash',3.036).buffer,7)
+ assert.equal(bank.take('clang',3.06),false)
+ assert.ok(bank.take('arrow',3.2).rate>1)
+ bank.reset()
+ assert.equal(bank.take('parry',3.06).buffer,7)
+ bank.dispose()
+ assert.equal(bank.take('arrow',3.5),undefined)
+})
+test('音频解码失败只影响该片段，保留本地合成音效',async()=>{
+ const bank=foley({decodeAudioData:async()=>{throw Error('decode failed')}},clips)
+ await wait()
+ assert.equal(bank.take('impact',1),undefined)
+ assert.equal(localVoice('impact'),'landing')
+ assert.equal(localVoice('clang'),'clash')
+ assert.equal(localVoice('arrow'),'slash')
+ assert.equal(localVoice('hit'),'hit')
+})

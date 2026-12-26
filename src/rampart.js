@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {advance,battle,threat,danger,changeLine,fitsLine,lines,signs,stages,warnings} from './rampart-rules.js'
 import {battleView} from './rampart-battle.js'
 import {clamp} from './atlas.js'
@@ -75,6 +76,7 @@ export function rampart(root,s,api){
   if(knob)knob.style.transform=''
  }
  function show(to){
+  if(to==='win'&&page==='seal')celebrate('siege','剑气长城 · 万剑归一',g.time.toFixed(1)+' 秒　·　破招 '+g.parries+' 次　·　唤烽 '+g.beacons+' 次')
   clear()
   page=to;host.dataset.screen=page
   ui.innerHTML=panel(page,g)

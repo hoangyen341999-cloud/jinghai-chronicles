@@ -1,0 +1,127 @@
+/* The register, folded merchant's ledger and each item's inlaid setting. */
+#ocean .sheet-in.lxChest{width:min(94%,780px);background:radial-gradient(ellipse at 8% 5%,#1c575a 0%,transparent 78%),linear-gradient(127deg,#0d3445fa,#101e32fc)}
+#ocean .lxChest .sheet-scroll{padding:12px clamp(14px,2.5vw,32px) 23px}
+#ocean .lxChest .sheet-scroll :is(.pearl,.solid),#ocean .party .ledger :is(.pearl,.solid){font-size:15px;min-height:40px;line-height:1.25;padding:0 15px}
+#ocean .lxChest :disabled,#ocean .crewAnvil :disabled{opacity:.42;cursor:default}
+#ocean .lxTabs,.lxControls,.lxColors,.lxSummary,.lxMoney,.lxGift,.lxReview,.lxOffer,.lxParcel,.lxCounter,.lxName,
+#ocean .crewWays,.crewMember,.crewForge,.crewAddressBook{display:flex;align-items:center;gap:9px}
+#ocean .lxTabs{justify-content:space-between;border-radius:9px;background:#04253585;gap:4px;padding:4px}
+#ocean .lxTabs button{flex:1;color:#acd8d9;border-radius:7px;min-height:37px;white-space:nowrap;font:600 16px var(--serif);letter-spacing:.06em}
+#ocean .lxTabs .lxOn{color:#ffedbd;background:linear-gradient(115deg,#407276,#39636370);box-shadow:inset 0 0 0 1px #ffd98e61}
+.lxSummary,.lxCounter,.lxOffer,.lxReview,.lxParcel{justify-content:space-between}
+.lxSummary{padding:12px 2px;color:#cae6e1;font-size:14px}
+.lxSummary>span:first-child{margin-right:auto;overflow-wrap:anywhere}
+.lxMoney{color:#ffdc98;font:600 15px var(--serif);gap:5px;white-space:nowrap}
+.lxMoney b{font:600 19px Cinzel,serif}
+.lxMoney i{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(#704821 23%,#ffdc7b 29%,#ba692d 50%,#ffed98 56%,#cb773a 72%);box-shadow:0 0 8px #ffdb8f45}
+.lxBody{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:16px}
+.lxItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lxItem,.lxDetail{border-radius:11px;border:1px solid #ecd8ad44;background:linear-gradient(141deg,#3467678a,#102c3e99);position:relative}
+.lxItem{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11px 0 9px;gap:5px;font:600 16px/1.2 var(--serif);color:#f6eccd}
+#ocean .lxItem small{font-size:13px;line-height:1.3}
+#ocean .lxItem small strong{color:#ffe2a9;font-weight:500}
+#ocean .lxChosen{border-color:#f9d59b;outline:1px solid #ffe2aa36;outline-offset:-5px;background:linear-gradient(128deg,#5d7262af,#19454bd6);box-shadow:inset 0 -8px 16px #f8d08111,0 0 8px #ffc36617}
+#ocean .lxJewel{width:65px;height:65px;position:relative;filter:drop-shadow(0 1px 5px #03172885)}
+#ocean .lxChosen .lxJewel{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--gem),transparent 53%))}
+.lxDetail{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:15px 18px;overflow:hidden;background:radial-gradient(ellipse at 14% 3%,color-mix(in srgb,var(--gem) 19%,transparent),transparent 73%),#091d2c90}
+.lxName{gap:16px}
+#ocean .lxName h3{font-size:24px;letter-spacing:.12em;color:var(--gem);margin-bottom:2px}
+#ocean .lxName .lxJewel{width:78px;height:78px}
+#ocean .lxDetail p{font-size:15px;min-height:3.3em;line-height:1.65;margin:12px 0 14px}
+#ocean .lxControls{flex-wrap:wrap;gap:7px}
+#ocean .lxControls button{flex:1}
+.lxColors{padding:0 0 12px}
+.lxColors button{width:32px;height:32px;background:var(--swatch);border-radius:50%;outline:1px solid #fff6;outline-offset:-4px;color:white}
+.lxColors [aria-pressed=true]{outline:2px solid #ffd88f;outline-offset:1px}
+#ocean .lxNote{color:#ffdd95;line-height:1.54;margin:14px 0 8px;min-height:1.54em;overflow-wrap:anywhere}
+.lxTip,.lxBook,.lxWelcome,.lxReview{line-height:1.65;font-size:14px;color:#c1d8d6}
+.lxBook{margin:12px 0 0;padding:11px 0 6px;border-top:1px solid #ffe9b232}
+.lxBook summary{cursor:pointer;color:#e8e3c6}
+.lxBook ol{padding:0;list-style:none;margin:10px 0 0}
+.lxBook li{font-size:14px;color:#cfe2df;padding:5px 2px;overflow-wrap:anywhere;border-bottom:1px solid #def1ed18;font-variant-numeric:tabular-nums}
+.lxWelcome{text-align:center;padding:23px 0 10px;max-width:430px;margin:auto}
+#ocean .lxWelcome .lxJewel{width:85px;height:85px}
+#ocean .lxWelcome h3{margin:6px 0}
+#ocean .lxWelcome p{font-size:15px;margin:8px 0 16px}
+#ocean .lxWelcome :is(.pearl,.solid){padding:0 25px;min-height:44px}
+.lxGift,.lxCounts{gap:7px}
+.lxGift{margin-top:10px}
+.lxCounts{display:grid;grid-template-columns:1fr 1.1fr auto;align-items:center}
+.lxCounts label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;color:#f8e1ba;font-size:14px;min-width:0}
+.lxGift select,.lxCounts input{padding:6px 8px;min-height:38px;min-width:0;width:0;flex:1;border:1px solid #c8dccc57;border-radius:8px;background:#052233;color:#fff1cb;font-size:16px;touch-action:auto;user-select:text}
+.lxGift select{min-width:54px;text-overflow:ellipsis;color-scheme:dark}
+.lxGift select:disabled{opacity:.65}
+.lxCounts input{min-width:40px;max-width:74px}
+.lxReview{flex-direction:column;align-items:flex-start;background:#4f594757;border:1px solid #ffdc8978;color:#ffe4a5;border-radius:9px;padding:12px;gap:10px;overflow-wrap:anywhere}
+.lxReview>div{display:flex;gap:8px}
+.lxCounter,.lxParcel{margin:13px 0 8px;padding-top:12px;border-top:1px solid #ffe9b232;font:600 17px var(--serif)}
+.lxOffer{gap:16px;padding:6px 0;border-top:1px solid #d7dcca27}
+.lxOffer>span:first-child{flex:1;overflow-wrap:anywhere}
+.lxOffer small,.crewForge small{display:block}
+#ocean .crewWays{margin:14px 0;flex-wrap:wrap;gap:7px}
+#ocean .crewWays button{flex:1}
+#ocean .ledger .onlineCrew{display:block}
+.crewMember,.crewForge,.crewAddressBook{justify-content:space-between;gap:8px;margin:7px 0}
+.crewMember>span,.crewMember .shipmate{flex:1;min-width:0;overflow-wrap:anywhere}
+.crewMember .shipmate{justify-content:space-between}
+.crewMember .shipmate b{margin-right:auto}
+.crewForge{border-radius:11px;color:#ffe5ad;background:linear-gradient(107deg,#6833318a,#97522f30);border:1px solid #f0b8745c;padding:12px}
+#ocean .crewForge small{color:#e8ddd0;line-height:1.5;margin-top:3px}
+#ocean .ledger #crewShare{margin:8px 0;width:100%}
+.crewAddressBook{border-top:1px solid #dfebcf30;padding:8px 0 0;color:#bfe0d9;font-size:14px}
+#ocean .crewAnvil button:first-child{color:#99f5ff}
+#ocean .crewAnvil button:last-child{color:#ffcd8b}
+#ocean .crewAnvil button:disabled{opacity:.71}
+@media(max-width:754px){
+ .lxBody{gap:10px;grid-template-columns:minmax(0,1fr) minmax(287px,1.04fr)}
+ .lxItems{gap:6px}
+ .lxDetail{padding:12px}
+ #ocean .lxChest .sheet-scroll :is(.pearl,.solid){padding:0 12px;font-size:14px}
+ #ocean .lxItem small{font-size:12px}
+}
+@media(max-width:620px){
+ .lxBody{grid-template-columns:minmax(0,1fr)}
+ .lxItem{padding:6px 0;gap:3px;font-size:15px}
+ #ocean .lxJewel{width:42px;height:42px}
+ #ocean .lxName .lxJewel{width:52px;height:52px}
+ #ocean .lxName h3{font-size:20px;margin-bottom:0}
+ #ocean .lxTabs button{font-size:14px;letter-spacing:0;min-height:36px}
+ #ocean .lxChest .sheet-scroll{padding-top:10px}
+ .lxSummary{font-size:13px;padding:8px 0}
+ .lxName{gap:13px}
+ #ocean .lxDetail p{font-size:14px;margin:7px 0;min-height:0}
+ .lxTip{font-size:13px}
+ .lxMoney{font-size:14px}
+ #ocean .party .ledger :is(.pearl,.solid){font-size:14px;padding:0 12px}
+ #ocean .ledger .roomCode{padding:8px;gap:6px}
+ .roomCode strong{font-size:21px;letter-spacing:.12em}
+ #ocean .crewWays button svg,#ocean .ledger .roomCode button svg{display:none}
+ .crewMember .shipmate{padding:10px}
+ .crewMember .shipmate b{margin:0}
+ .crewForge{flex-wrap:wrap}
+ #ocean .crewForge button{width:100%}
+ #ocean .crewAnvil button{font-size:14px;padding:0 11px}
+}
+@media(max-width:385px){
+ #ocean .lxTabs button{font-size:13px;padding:0}
+ #ocean .party .ledger :is(.pearl,.solid),#ocean .lxChest .sheet-scroll :is(.pearl,.solid){font-size:13px;padding:0 9px}
+ .lxGift{flex-wrap:wrap}
+ .lxOffer{gap:8px}
+ .lxOffer .lxMoney i{display:none}
+ #ocean .lxItem small{font-size:11.5px}
+ #ocean .ledger .roomCode .pearl,#ocean .ledger .roomCode .solid{padding:0 8px}
+ #ocean .crewMember svg{display:none}
+ .lxColors button{width:34px;height:34px}
+}
+@media(min-width:621px) and (max-height:510px){
+ #ocean .lxChest .sheet-scroll{padding-top:6px}
+ #ocean .lxTabs button{min-height:30px;font-size:14px}
+ #ocean .lxSummary{padding:5px 0}
+ .lxItem{padding:4px 0;gap:2px}
+ #ocean .lxJewel{width:39px;height:39px}
+ #ocean .lxName .lxJewel{width:45px;height:45px}
+ #ocean .lxName h3{font-size:19px}
+ #ocean .lxDetail p{font-size:14px;margin:4px 0;min-height:0}
+ .lxDetail{padding:8px 11px}
+ #ocean .lxChest .sheet-scroll :is(.pearl,.solid){min-height:36px}
+}

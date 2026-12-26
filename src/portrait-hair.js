@@ -1,3 +1,4 @@
+import {hasSilhouette,portraitForelocks,strandInertia} from './portrait-strands.js'
 import * as T from 'three'
 import {portraitCoif,updo,combPalette,regalia} from './portrait-coifs.js'
 import {wisps,drops} from './portrait-weaves.js'
@@ -19,7 +20,7 @@ const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i/(n-1),i))
 function groom(id){
  const pos=[],norm=[],axis=[],uv=[],index=[],flow=[]
  const rng=random(3131+id),noise=()=>rng()-.5
- const style=portraitCoif(id),styled=hasPlate(id)
+ const style=portraitCoif(id),special=hasSilhouette(style),styled=hasPlate(id)||special
  const arch=id===8||style?.front==='sweep',general=id===7||style?.front==='comb',lotus=id===9||style?.front==='part'
  const cap=['sage','scholar','official'].includes(style?.pin)
  const straw=style?.pin==='straw'
@@ -45,7 +46,7 @@ function groom(id){
   const sample=curve?t=>curve.getPoint(t):path
   const pts=seq(n+1,sample)
   const key=rng()*110,f=typeof r==='function'?r:t=>r*(.21+s(t*6)*.79)*max(.005,1-pow(t,2.4))**.8
-  const density=max(1,f(.4)*2.61)
+  const density=max(1,f(.4)*(special?4.26:2.61))
   let u
   for(let j=0;j<=n;j++){
    const t=j/n,p=pts[j],d=pts[min(n,j+1)].clone().sub(pts[max(0,j-1)]).normalize()
@@ -105,7 +106,7 @@ function groom(id){
   }
   if(abs(a)<1.42){
    // Irregular baby hairs break up the skin/follicle transition.
-   for(let j=0;j<(styled?2:4);j++){
+   for(let j=0;j<(special?0:styled?2:4);j++){
     const b=a+noise()*.13
     const side=sin(b)>=0?1:-1,y=4+rng()*6
     lock(t=>{
@@ -133,7 +134,8 @@ function groom(id){
    lock(path.map(([x,y,z])=>[x+noise()*4,y+6,z-8]),.83,{n:14,m:3,value:1.52})
   }
  }
- for(const sign of [-1,1]){
+ if(special)portraitForelocks(style,{lock,spline,noise,rng,s})
+ else for(const sign of [-1,1]){
   const side=p=>p.map(([x,y,z])=>[sign*x,y,z])
   const lift=style?.front==='open'?(sign===1?8:6):arch?(sign===1?(styled?-1:-14):16):lotus?(sign===1?0:6):sign===1?15:-2
   const start=sign*seam
@@ -175,10 +177,18 @@ function groom(id){
      arc[k][2]-=ease*(soft?7:2)
     }
    }
-   const d=(styled?10:11)+6*rng()
+   if(styled){
+    const crest=sin(1.68*j+sign*.91)
+    for(let k=1;k<=5;k++){
+     const bow=sin(PI*k/6)
+     arc[k][1]+=bow*(crest*7+sign*4+sin(t*8)*4)
+     arc[k][2]-=bow*(3+crest*4)
+    }
+   }
+   const d=(styled?8.8:11)+6*rng()
    lock(arc,z=>d*(.14+.86*s(z*5))*(1-pow(z,4))**.77,{n:styled?28:21,m:7,value:.49+.75*rng(),spin:noise()*1.8})
-   for(let k=0;k<(styled?1:2);k++){
-    const r=styled?9+6*rng():9+10*rng(),dy=noise()*(styled?8:18)
+   for(let k=0;k<2;k++){
+    const r=styled?7+10*rng():9+10*rng(),dy=noise()*(styled?17:18)
     const p=arc.map(([x,y,z],i)=>[x+sign*(min(i,4)*r/4),y+dy+s((3-i)*.5)*6,z-s((5-i)*.25)*r])
     lock(p,.38+.51*rng(),{n:styled?27:21,m:3,value:1.16+rng()*.77})
    }
@@ -224,7 +234,7 @@ function groom(id){
     [94+46*a+hang*2,-37+f-h*.43,-92+24*a+bb*2+f],
     [117+24*a+f*(styled?1.64:3),-drop-h,-85+26*a+f+bb*2]
    ])
-   const r=j%7===2?(general?1.63:4.9):j%3===2?1.73:.34+.52*rng()
+   const r=j%7===2?(general?1.63:styled?6.5:4.9):j%3===2?1.73:.34+.52*rng()
    lock(path,t=>.05+pow(sin(PI*pow(t,.74)),.91)*r*(1.12-t)*(styled?.58:1),{n:22,m:r>1.5?6:3,swing:.18,value:.73+.94*rng()})
   }
   if(!general&&style?.front!=='open'){
@@ -338,14 +348,17 @@ function groom(id){
 const varying=`varying vec3 vFilament;
 varying vec3 vSilk;
 `
-function fibreShader(wind,id){
+function fibreShader(wind,id,response){
  const mat=new T.MeshPhongMaterial({color:0x231e26,specular:0x06060a,shininess:12})
- if(hasPlate(id))mat.defines={FILAMENT_GROOM:1}
+ if(hasPlate(id)||hasSilhouette(portraitCoif(id)))mat.defines={FILAMENT_GROOM:1}
  if([31,36,43,50].includes(id))mat.defines.SILVER_SIDES=1
  mat.onBeforeCompile=sh=>{
   sh.uniforms.hairWind=wind
+  Object.assign(sh.uniforms,response)
   sh.vertexShader=varying+`
   uniform vec4 hairWind;
+  uniform vec3 hairGuide[4];
+  uniform mat4 hairToBody,bodyToHair;
   attribute vec2 lockMotion;
   attribute vec3 axis;
   `+sh.vertexShader.replace('#include <begin_vertex>',`
@@ -358,27 +371,48 @@ function fibreShader(wind,id){
    vSilk=normalize(mat3(modelViewMatrix)*axis);
    float shift=lockMotion.y;
    float gust=hairWind.x+position.y*.009;
+   float along=clamp(uv.y,0.,1.);
+   vec3 early=mix(hairGuide[0],hairGuide[1],smoothstep(.1,.47,along));
+   vec3 late=mix(hairGuide[2],hairGuide[3],smoothstep(.66,1.,along));
+   vec3 delay=mix(early,late,smoothstep(.35,.84,along));
    #ifdef FILAMENT_GROOM
     // A long wave travels down each plume. Trailing ends catch the most
     // breeze. Locks over the robe are pushed sideways, never through it.
     float stream=hairWind.x+position.y*.005+position.x*.0024;
     float gust2=hairWind.x*1.49+position.z*.021+position.y*.012;
-    float swingX=sin(stream)*hairWind.y*1.65+sin(gust2)*11.+sin(2.1*stream)*14.;
-    float swingZ=hairWind.z+sin(stream*.88)*22.;
+    float swingX=sin(stream)*hairWind.y+sin(gust2)*8.+sin(2.1*stream)*9.+delay.x;
+    float swingZ=hairWind.z+sin(stream*.88)*14.+delay.z;
     if(shift<0.){
-     transformed.x-=shift*(swingX+sign(position.x)*.71*hairWind.z);
-     transformed.y-=shift*(hairWind.w+cos(gust)*5.);
+     transformed.x-=shift*(swingX+sign(position.x)*.46*(hairWind.z+delay.z));
+     transformed.y-=shift*(hairWind.w+cos(gust)*5.+delay.y*.57);
      transformed.z+=shift*(hairWind.z*.26+sin(gust)*12.);
     }else{
      transformed.x+=shift*swingX;
      transformed.z+=shift*swingZ;
-     transformed.y+=shift*(hairWind.w+cos(gust*1.1)*9.+.08*abs(swingX));
+     transformed.y+=shift*(hairWind.w+cos(gust*1.1)*9.+.08*abs(swingX)+delay.y);
     }
    #else
     transformed.x+=shift*(sin(gust)*hairWind.y+cos(gust*1.6)*11.);
     transformed.z+=shift*(hairWind.z+sin(gust*.7)*18.);
+    transformed+=delay*shift*.53;
     transformed.y+=shift*(hairWind.w+cos(gust*1.1)*7.);
    #endif
+   if(abs(shift)>.002&&position.y< -72.){
+    // Transform into rib-cage space after both shoulder and neck movement.
+    // A narrow nape collider blends into a swept elliptical mantle. Front
+    // pieces are routed over it, the rear fall travels behind the blades.
+    vec3 body=(hairToBody*vec4(transformed,1.)).xyz;
+    float rise=1.-smoothstep(.401,.515,body.y);
+    float shoulder=mix(.065,.251,rise);
+    float width=sqrt(max(0.,1.-body.x*body.x/(shoulder*shoulder)));
+    float depth=mix(.057,.163,rise);
+    float flank=mix(.047,.097,rise);
+    float surface=flank+width*(depth-flank)+.018;
+    float factor=(1.-smoothstep(.443,.534,body.y))*(1.-smoothstep(shoulder*.85,shoulder+.035,abs(body.x)));
+    if(shift<0.)body.z=mix(body.z,min(body.z,-surface),factor);
+    else body.z=mix(body.z,max(body.z,surface),factor);
+    transformed=(bodyToHair*vec4(body,1.)).xyz;
+   }
   `)
   sh.fragmentShader=varying+sh.fragmentShader.replace('#include <opaque_fragment>',`
    float v=vFilament.x+.14*sin(vFilament.y*7.+vFilament.x*.09);
@@ -391,10 +425,11 @@ function fibreShader(wind,id){
    vec3 sheen=vec3(0.);
    #ifdef FILAMENT_GROOM
     float atten=1.-smoothstep(.3,1.48,fwidth(v));
-    float strandId=floor(v*1.18);
+    float strandId=floor(v*1.52);
     float noise1=fract(sin(strandId*3.71)*1127.71);
     float fibreAtten=.74+.26*smoothstep(0.,.27,vFilament.y);
-    luster=vFilament.z*fibreAtten*(1.+(.44*ridge+.53*(noise1-.5))*atten+.077*sin(v*.68));
+    float micro=sin(5.72*v+.88*sin(vFilament.y*12.+.513*v));
+    luster=vFilament.z*fibreAtten*(1.+(.43*ridge+.51*(noise1-.5)+.127*micro)*atten+.062*sin(v*.68));
     roughnessNoise*=.68;
     float lightness=clamp(dot(diffuseColor.rgb,vec3(.24,.65,.11)),.0,1.);
    #endif
@@ -410,7 +445,8 @@ function fibreShader(wind,id){
       float roughSpec=exp(-72.*(h-.13)*(h-.13))*.35+exp(-10.*h*h)*.18;
       vec3 incident=directionalLights[j].color;
       vec3 tint=mix(vec3(.91,.91,1.),vec3(1.,.97,.85),lightness);
-      sheen+=incident*tint*((spec*.85+roughSpec)*lobe*.018+glint*(.036+.03*lightness));
+      float glimmer=.82+(.19*micro+.29*(noise1-.5))*atten;
+      sheen+=incident*tint*((spec*.87+roughSpec)*lobe*.026+glint*(.021+.021*lightness))*glimmer;
      #else
       sheen+=directionalLights[j].color*(spec*lobe*.024+glint*.038);
      #endif
@@ -557,13 +593,13 @@ function instantiate(source){
  g.boundingSphere=source.boundingSphere?.clone()||null
  return g
 }
-function assemble(id,wind){
+function assemble(id,wind,response){
  const source=templates.get(id)||[groom(id),...combwork(id),drops(portraitCoif(id))].filter(Boolean)
  templates.delete(id)
  templates.set(id,source)
  if(templates.size>6)templates.delete(templates.keys().next().value)
  const [locks,...decor]=source
- const hair=new T.Mesh(instantiate(locks),fibreShader(wind,id))
+ const hair=new T.Mesh(instantiate(locks),fibreShader(wind,id,response))
  hair.name='发丝与鬓角'
  const mount=template=>{
   const mesh=new T.Mesh(instantiate(template.geometry),template.material.clone())
@@ -574,7 +610,15 @@ function assemble(id,wind){
 }
 export function portraitHair(pivot){
  let active=-1,group,hair,metal,earpiece
- const wind={value:new T.Vector4()}
+ const wind={value:new T.Vector4()},guides=strandInertia()
+ const response={hairGuide:{value:guides.nodes},hairToBody:{value:new T.Matrix4()},bodyToHair:{value:new T.Matrix4()}}
+ const torso=pivot.parent?.parent
+ function mapShoulders(){
+  if(!torso||!hair)return
+  const m=response.hairToBody.value
+  m.copy(torso.matrixWorld).invert().multiply(hair.matrixWorld)
+  response.bodyToHair.value.copy(m).invert()
+ }
  function setFace(model,id){
   if(active!==id&&group){
    pivot.remove(group);disposeTree(group);group=hair=metal=earpiece=null
@@ -583,9 +627,11 @@ export function portraitHair(pivot){
   if(![0,7,8,9].includes(id)&&!portraitCoif(id))return
   if(!group){
    group=new T.Group();group.scale.setScalar(.001);group.name='束发与簪'
-   const pieces=assemble(id,wind)
+   guides.reset()
+   const pieces=assemble(id,wind,response)
    hair=pieces[0];metal=pieces[1];earpiece=pieces.find(m=>m.name==='耳坠')
    group.add(...pieces);pivot.add(group)
+   hair.onBeforeRender=mapShoulders
   }
   const stock=id>=16?'#ecb85d':['#ddaa5a','#ceae6a','#c5cedd','#bfdbcb'][[0,7,8,9].indexOf(id)]
   hair.material.color.set(model.dye||'#221f2d')
@@ -599,11 +645,12 @@ export function portraitHair(pivot){
   const width=clamp(((model.width??50)-50)*.02,-1,1)
   group.scale.x=.001*(1+.062*width)
  }
- function step(t,run=0,flight=0,visible=true,rest=false){
+ function step(t,run=0,flight=0,visible=true,rest=false,pose={}){
   if(!group)return false
   group.visible=!!visible
   if(!visible)return false
-  wind.value.set(t*1.55,23+50*run+43*flight,17+90*run+158*flight,18*run+149*flight+(rest?20:0))
+  guides.step(t,run,flight,pose)
+  wind.value.set(t*1.37,19+28*run+28*flight,13+31*run+74*flight,9*run+26*flight+(rest?20:0))
   if(earpiece?.visible){
    earpiece.rotation.x=.059*sin(t*2.78)+run*.12*sin(t*6.3)-flight*.25
    return true

@@ -16,7 +16,7 @@ for(const q of order){
 if(data.length!==31||new Set(data.map(q=>q.code)).size!==31)throw Error('角色缺页')
 const page=`<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>鲸海定妆录 · 御灵新章 v${v}</title>
+<title>鲸海定妆录 · 凌霄篇 v${v}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#235056,#102c34 52%,#081d25);color:#fff3d9;font:16px/1.6 "Songti SC","Noto Serif CJK SC",serif}
 main{max-width:1810px;margin:auto;width:96vw;height:100dvh;min-height:590px;display:grid;gap:1.8vw;grid-template-columns:clamp(240px,20vw,343px) 1fr;padding:clamp(16px,3.6vh,58px) 1.4vw}
@@ -46,7 +46,7 @@ select{display:none;background:#163e45}
  figure{min-height:0}
 }
 </style>
-<main><aside><h1>鲸海定妆录<b>御灵<br>新章</b></h1><em>鲸海纪元　/　v${v}</em><div class="tabs" id="filter"><button>全部</button><button>岛主</button><button>师徒</button></div><nav></nav><select aria-label="角色"></select></aside>
+<main><aside><h1>鲸海定妆录<b>凌霄<br>篇</b></h1><em>鲸海纪元　/　v${v}</em><div class="tabs" id="filter"><button>全部</button><button>岛主</button><button>师徒</button></div><nav></nav><select aria-label="角色"></select></aside>
 <article><header><div class="who"><h2></h2><em></em></div><div class="tabs" id="angles"><button>正面</button><button>背面</button><button>近景</button></div></header>
 <section><figure><img alt="全身定妆照" tabindex="0"><figcaption>定妆写真</figcaption></figure><figure><img alt="实机模型" tabindex="0"><figcaption id="shot">实机正面</figcaption></figure><figure class="detail"><img alt="实机细节" tabindex="0"><figcaption>五官与衣饰</figcaption></figure></section>
 <footer><p></p><div class="who"><button id="prev" aria-label="上一位">←</button><span></span><button id="next" aria-label="下一位">→</button></div></footer></article>

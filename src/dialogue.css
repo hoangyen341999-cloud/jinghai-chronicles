@@ -1,0 +1,161 @@
+/* An open spread. The photographic plate and the copy stay independent:
+   only the words scroll, so the face, exits and siege clock remain in view. */
+#ocean:has(.talkScene) :is(#pilot,#wmarks),body:has(.talkScene) #callout{visibility:hidden}
+#ocean #sheet:has(.talkScene),#sqWatch.sqSpeech .sqVeil{
+ padding:0;animation:none;backdrop-filter:none;background:#07192845;touch-action:pan-y pinch-zoom
+}
+.talkScene{
+ --right:max(4vw,env(safe-area-inset-right));--copy:min(39vw,730px);--photo:min(46vw,77dvh);
+ --rim:#efce9166;--honey:#ffe2a9;--shell:#fff6e3;--sea:#b6e0d9;--shade:#071e2c;
+ --read:clamp(17px,1.42vw,24px);--label:clamp(15px,1.18vw,20px);--gap:clamp(12px,2.5dvh,28px);
+ --size:clamp(42px,4.7vw,94px);
+ display:grid;position:absolute;inset:0;isolation:isolate;overflow:hidden;
+ grid-template-columns:1fr var(--copy) var(--right);
+ grid-template-rows:minmax(var(--top),1fr) auto minmax(0,auto) minmax(var(--btm),1fr);
+ color:var(--shell);font:500 var(--read)/1.85 var(--serif);
+ background:linear-gradient(to left,#071e2cf7,#071e2cd9 calc(var(--right) + var(--copy)),#071e2c0a calc(var(--right) + var(--copy) + 10vw),transparent 72%),
+  linear-gradient(0deg,#051b2ce6,transparent 47%,#071e2c29)
+}
+.talkScene.stories,.talkScene.flatAudience{
+ background:linear-gradient(to left,#081c2a 4%,#0b2b38ed 50%,#0b273760 78%);backdrop-filter:blur(9px)
+}
+.talkPhoto{position:absolute;inset:0 auto 0 0;width:var(--photo);margin:0;z-index:-1}
+.talkPhoto img{
+ width:100%;height:100%;display:block;object-fit:cover;object-position:center top;
+ mask-image:linear-gradient(90deg,#000 58%,#000e 70%,#0006 87%,transparent)
+}
+.talkPhoto:after{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(0deg,#061726ed,#071a27ab 14%,transparent 45%);
+ mask-image:linear-gradient(to right,black 67%,transparent)
+}
+.talkScene .mProfile{
+ position:absolute;bottom:max(6.9dvh,env(safe-area-inset-bottom));left:max(4vw,env(safe-area-inset-left));z-index:1;
+ display:grid;grid-template-columns:auto auto;align-items:center;justify-items:start;column-gap:.55em;
+ text-shadow:0 2px 7px #031621,0 0 22px #051422ab
+}
+:is(#sheet,#sqWatch) .talkScene .mProfile small{
+ grid-column:1/-1;font:600 var(--label)/1.6 var(--serif);letter-spacing:.21em;color:var(--honey)
+}
+:is(#sheet,#sqWatch) .talkScene .mProfile h2{
+ font:400 var(--size)/1.25 var(--brush);letter-spacing:.055em;color:var(--shell);margin:0 0 0 -.055em
+}
+.mProfile i,.mProfile>svg{color:var(--honey);width:calc(.52 * var(--size));height:auto}
+.mProfile i{
+ border:1px solid #f5b582;box-shadow:0 0 0 2px #8e3223;border-radius:4px 7px 3px 5px;
+ font:400 calc(.39 * var(--size))/1.2 var(--brush);text-align:center;background:#a33b28;transform:rotate(4deg);text-shadow:none
+}
+.mInspect{
+ grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:0 13px;margin-top:10px;
+ min-height:41px;font:600 15px var(--serif);letter-spacing:.06em;color:#ffebc4;
+ border:1px solid var(--rim);border-radius:22px;background:#081e2bd6
+}
+.mInspect svg{width:18px}
+:is(#sheet,#sqWatch) .talkScene>header{
+ grid-area:2/2;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+ margin:0 6px;padding:0 0 calc(.52 * var(--gap));border-bottom:1px solid var(--rim);color:var(--honey)
+}
+.talkScene>header span,.talkScene .mHome{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+ font:600 var(--label)/1.4 var(--serif);color:var(--honey);letter-spacing:.075em;white-space:nowrap
+}
+.talkScene>header span svg,.talkScene .mHome svg{width:18px}
+:is(#sheet,#sqWatch) .talkScene small{font:500 calc(.9 * var(--label))/1.55 var(--sans);color:var(--sea);letter-spacing:.02em}
+:is(#sheet,#sqWatch) .talkScene>header small{letter-spacing:.13em;font-family:var(--serif);font-size:var(--label)}
+:is(#sheet,#sqWatch) .talkScene>header :is(.wh-round,.sqClose){min-height:42px;width:42px;flex:none;margin:0}
+.talkCopy{
+ grid-area:3/2;padding:var(--gap) 6px 7px;min-height:0;min-width:0;
+ touch-action:pan-y pinch-zoom;scroll-padding-block:6px;overflow-y:auto;overflow-wrap:anywhere
+}
+.talkCopy :is(h3,h4){font:600 calc(1.26 * var(--read))/1.45 var(--serif);letter-spacing:.08em;color:var(--honey);margin:0}
+.talkCopy h4,.mMaster,.mLeaf{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.talkCopy :is(p,blockquote){font:inherit;letter-spacing:.045em;margin:0 0 var(--gap);text-wrap:pretty}
+.talkCopy :is(h3,h4)+p{margin-top:calc(.55 * var(--gap))}
+.talkCopy blockquote{color:var(--honey);border-left:2px solid var(--rim);padding-left:.85em}
+.talkCopy :is(.mIntro,.mGood,.mHint,.token){font:500 var(--label)/1.68 var(--sans);color:var(--sea);letter-spacing:.015em}
+.talkCopy .mGood{color:#a7f8d4}
+#sheet .mGood svg{width:17px;height:17px;margin-right:6px;vertical-align:middle;display:inline-block}
+.talkCopy .mHint{color:#ffcf93}
+.mMaster{border-top:1px solid var(--rim);margin-top:var(--gap);padding-top:6px}
+.mLeaf{padding-bottom:var(--gap)}
+.mButtons,.talkCopy footer{display:flex;flex-wrap:wrap;gap:10px}
+.mButtons>*{flex:1 1 29%}
+.mButtons:has(:nth-child(4))>*{flex-basis:44%}
+:is(#sheet,#sqWatch) .talkCopy button:is(.solid,.pearl,.sqBright,.sqSoft),.talkCopy .storyPaths button{
+ border-radius:5px 14px;min-height:46px;padding:8px 15px;white-space:normal;
+ font:600 var(--label)/1.45 var(--serif);letter-spacing:.035em;gap:7px;outline-offset:-4px
+}
+:is(#sheet,#sqWatch) .talkCopy button:is(.pearl,.sqSoft),.talkCopy .storyPaths button{
+ background:#97cfcd12;outline:0;box-shadow:none;border:1px solid #daebdc54;color:#fff2d3
+}
+:is(#sheet,#sqWatch) .talkCopy button:focus-visible,#sheet .talkScene button:focus-visible{outline:3px solid #ffbc55;outline-offset:1px}
+:is(#sheet,#sqWatch) .talkCopy button:is(.pearl,.sqSoft):hover,.talkCopy .storyPaths button:hover{background:#8fded324;border-color:var(--honey)}
+#sheet .talkCopy button[data-m-note]{font-size:calc(.92 * var(--label));min-height:40px;padding:5px 13px;flex:none;color:var(--honey)}
+.mChoices,.storyPaths{display:grid;gap:9px}
+#sheet .mChoices button.pearl{justify-content:flex-start;text-align:left;gap:13px}
+.mChoices b{padding-right:13px;border-right:1px solid var(--rim);color:var(--honey)}
+.storyPaths{margin-bottom:var(--gap)}
+.storyPaths button{text-align:left}
+.storyPaths small{display:block;margin-top:3px}
+.storyPaths button.answered{border-left:3px solid #f2bb6c}
+.talkCopy footer button{flex:auto}
+@media (max-width:1049px){
+ .talkScene{--copy:45vw;--right:max(2.5vw,env(safe-area-inset-right));--photo:min(42vw,78dvh)}
+}
+@media (max-width:780px),(max-height:600px){
+ .talkScene{--gap:12px;--read:16px;--label:15px;--size:clamp(33px,5.8vw,44px);line-height:1.66}
+ :is(#sheet,#sqWatch) .talkCopy button:is(.solid,.pearl,.sqBright,.sqSoft),.talkCopy .storyPaths button{min-height:42px;padding:6px 10px;gap:5px;letter-spacing:0}
+ .mButtons,.mChoices,.storyPaths,.talkCopy .dock{gap:7px}
+ .talkCopy :is(p,blockquote){letter-spacing:.02em}
+ .mInspect{margin-top:6px;font-size:14px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .talkScene{
+  --gap:8px;--read:15px;--label:14px;--top:max(5px,env(safe-area-inset-top));--btm:max(5px,env(safe-area-inset-bottom));
+  --copy:48vw;--right:max(1.5vw,env(safe-area-inset-right));--photo:min(40vw,80dvh);line-height:1.5
+ }
+ .talkScene .mProfile{bottom:max(4dvh,env(safe-area-inset-bottom));left:max(2.3vw,env(safe-area-inset-left))}
+ .storyPaths{grid-template-columns:1fr 1fr}
+ :is(#sheet,#sqWatch) .talkScene>header small{letter-spacing:0}
+ :is(#sheet,#sqWatch) .talkScene>header :is(.wh-round,.sqClose){min-height:39px;width:39px}
+ .talkScene .mHome,.talkScene>header span{min-height:39px}
+ .talkCopy :is(.mIntro,.mGood,.mHint,.token){line-height:1.5}
+ .mMaster{padding-top:0}
+ .talkCopy .storyPaths small{line-height:1.32}
+}
+@media(max-width:690px) and (orientation:landscape){
+ .talkScene{--copy:53vw;--photo:37vw}
+ .talkCopy button svg{display:none!important}
+}
+@media(max-aspect-ratio:1/1),(max-width:515px) and (min-height:450px){
+ .talkScene{
+  --sky:clamp(33dvh,60dvh - 148px,48dvh);--copy:min(94vw,660px);--gap:12px;
+  --photo:min(79vw,calc(1.03 * var(--sky)));--size:min(10.7vw,5.7dvh,64px);
+  grid-template-columns:1fr var(--copy) 1fr;grid-template-rows:var(--sky) auto 1fr max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,var(--shade) calc(100% - var(--sky)),#091d2ce0 calc(100% - var(--sky) + 28px),transparent calc(100% - var(--sky) + 136px))
+ }
+ .talkScene.stories,.talkScene.flatAudience{background:linear-gradient(0deg,var(--shade) calc(100% - var(--sky)),#102e3ef0 82%,#183d4dd9)}
+ .talkScene.stories .talkPhoto{width:min(100vw,calc(1.12 * var(--sky)))}
+ .talkPhoto{height:var(--sky)}
+ .talkPhoto img{mask-image:linear-gradient(90deg,black 60%,transparent)}
+ .talkPhoto:after{width:100vw;background:linear-gradient(0deg,var(--shade),#061c28a8 18%,transparent 49%);mask-image:none}
+ .talkScene .mProfile{bottom:16px;left:5vw;column-gap:8px}
+ .talkScene .mInspect{position:absolute;left:auto;right:calc(10vw - 100vw + 100%);bottom:0;width:max-content}
+ .talkCopy{padding-bottom:10px}
+ :is(#sheet,#sqWatch) .talkScene>header small{letter-spacing:.04em}
+ .talkScene:has(.mMaster,.storyBox){--sky:clamp(31dvh,60dvh - 158px,48dvh)}
+ .talkScene:not(:has(.mMaster,.storyBox)){--sky:clamp(38dvh,70dvh - 145px,55dvh);--gap:clamp(12px,2.1dvh,24px)}
+ .talkScene:not(:has(.mMaster,.storyBox)) .talkCopy{font-size:clamp(15px,2dvh,20px)}
+ .talkScene:not(:has(.mMaster,.storyBox)) .mProfile{bottom:23px}
+}
+@media(max-width:860px){
+ .mButtons:has(:nth-child(3))>*{flex-basis:44%}
+ .talkCopy footer:has([data-watch^="reply/"]) button{flex-basis:100%}
+}
+@media(max-width:368px){
+ .talkScene{--label:14px;--read:15px;--gap:9px}
+ :is(#sheet,#sqWatch) .talkScene>header{gap:4px}
+ #sheet .talkCopy button:is(.solid,.pearl){padding:5px 8px}
+ #sheet .mButtons svg,#sheet .talkCopy .dock svg{display:none}
+ .mProfile .mInspect{font-size:13px;padding-inline:9px}
+}

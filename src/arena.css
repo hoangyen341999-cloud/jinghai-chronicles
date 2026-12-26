@@ -1,0 +1,185 @@
+/* The invitation remains in the crew register. The arena has its own HUD
+   above the shared Three.js surface, with no second canvas or rendering loop. */
+.arPanel{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:13px 15px;margin:10px 0 6px;background:linear-gradient(126deg,#203458d9,#1642588c);border:1px solid #a0c9ef6b;border-radius:11px}
+.arPanel>div:first-child{flex:1 1 178px}
+.arPanel strong{color:#ffe3a0;font:700 18px/1.5 var(--serif);letter-spacing:.06em}
+#ocean .arPanel small{display:block;line-height:1.54;color:#cee4ed;font-size:13px;overflow-wrap:anywhere}
+#ocean .arPanel small.arHistory{width:100%;opacity:.82;font-size:12px}
+.arPanelAct,.arPeers{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.arPanelAct:empty{display:none}
+.arPeers{flex-basis:100%;padding-top:8px;border-top:1px solid #b2e1e433}
+.arPanel button:disabled{opacity:.48}
+.arPeers button{overflow-wrap:anywhere;max-width:100%;min-width:0}
+#ocean .arPanel .arPeers button span{min-width:0}
+.arBattle{--am:#ffda8b;--frost:#8ef2f0;--night:#071c30;--edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right),2.8vw);--base:max(13px,env(safe-area-inset-bottom),2.3vh);--size:clamp(58px,min(11vh,7.3vw),91px);position:absolute;inset:0;z-index:4;pointer-events:auto;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none;font:600 15px/1.45 var(--sans);font-variant-numeric:tabular-nums;color:#fff6de;text-shadow:0 1px 5px #061524}
+.arBattle::before,.arBattle::after,.arShade,.arEnd{position:absolute;inset:0}
+.arBattle::before,.arBattle::after{content:'';pointer-events:none;z-index:-1}
+.arBattle::before{background:linear-gradient(#021225ac,transparent 19%,transparent 72%,#051423af)}
+.arBattle::after{background:radial-gradient(ellipse,transparent 52%,#de3815);opacity:var(--injury,0)}
+.arBattle button{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:inherit;background:#0d2335e3;border:1px solid #f6dca572;min-height:43px;padding:0 17px;line-height:1.22;border-radius:7px;touch-action:none}
+.arBattle button:disabled{opacity:.47}
+.arBattle button:active,.arBattle button.arPressed{filter:brightness(1.3);translate:0 1px}
+.arBattle button:hover{border-color:#ffe2a0}
+.arBattle .arPrimary{background:linear-gradient(126deg,#fff2c5,#e9aa57);color:#361d10;border-color:#fff0bc;box-shadow:inset 0 0 0 3px #ffdf98,inset 0 0 0 4px #bd854880,0 5px 26px #ffb43921;font:800 17px/1.24 var(--serif);letter-spacing:.05em}
+.arTools,.arTools>div,.arActions,.arKeys,.arKeys>div,.arLoot,.arNames,.arHeader{display:flex;align-items:center;gap:9px}
+.arTools,.arKeys{position:absolute;left:var(--edge);right:var(--edge);justify-content:space-between;pointer-events:none}
+.arTools{top:var(--top);z-index:2}
+.arTools button,.arKeys button{pointer-events:auto}
+.arBattle .arCircle{min-height:42px;width:42px;border-radius:50%;padding:0;background:#0a1f33a8}
+.arWait{position:absolute;bottom:0;width:100%;display:flex;flex-direction:column;align-items:center;padding:11vh var(--edge) max(4.7vh,var(--base));background:linear-gradient(transparent,#051326ce 44%,#06152bee);text-align:center}
+.arWait small,.arCard small{color:var(--am);font-weight:700;letter-spacing:.08em}
+.arWait h2{font:800 clamp(31px,5.3vh,57px)/1.35 var(--serif);margin:.12em 0 .3em;letter-spacing:.12em}
+.arNames{flex-wrap:wrap;justify-content:center;gap:6px}
+.arNames b{font-size:14px;padding:4px 13px;border-radius:99px;box-shadow:inset 0 0 0 1px #97e8fb6b;color:var(--frost);background:#173f51c4;overflow-wrap:anywhere}
+.arNames b.arMine{background:#513524c9;color:var(--am);box-shadow:inset 0 0 0 1px #ffd79769}
+.arActions{justify-content:center;gap:12px;flex-wrap:wrap}
+.arWait p{font-size:15px;color:#d5e5ec;margin:12px 0 18px}
+.arWait .arActions button{min-width:124px;min-height:46px}
+.arHeader,.arSignal,.arCount,.arToast,.arWatching,.arCall,.arWin{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+.arHeader{top:var(--top);flex-direction:column;gap:6px;width:min(44vw,560px)}
+.arEnemy{width:100%}
+.arEnemy>div,.arMember>div,.arSelf>div{display:flex;align-items:baseline;justify-content:space-between;gap:5px;line-height:1.3}
+.arEnemy strong,.arVs{font:800 clamp(20px,2.85vh,33px)/1.25 var(--serif);letter-spacing:.1em}
+.arEnemy b{font-size:14px;color:var(--am)}
+.arEnemy i,.arMember i,.arSelf i,.arSignal i{display:block;overflow:hidden;height:7px;background:#051524c7;border-radius:6px;box-shadow:0 1px 3px #07122385}
+.arEnemy i{height:10px;margin-top:6px;outline:1px solid #ffda9491;outline-offset:2px}
+.arEnemy em,.arMember em,.arSelf em,.arSignal em{display:block;height:100%;transform-origin:left center;transition:transform .14s ease-out}
+.arEnemy em{background:linear-gradient(90deg,#b5362d,#ff9463)}
+.arHeader time{font-size:14px;letter-spacing:.07em;color:#fff1d4}
+.arSignal,.arCall{top:calc(var(--top) + 85px);max-width:88%;font-size:15px;line-height:1.35;padding:8px 18px;border-radius:6px}
+.arSignal{min-width:218px;background:linear-gradient(110deg,#451521e8,#431623da);border:1px solid #ffac73b8;color:#ffdfb5}
+.arSignal b{font-weight:800}
+.arSignal span{margin-left:12px}
+.arSignal i{margin-top:6px;height:4px}
+.arSignal em{background:#ff8c58;transition:none}
+.arSafe{background:#07383de6;border-color:#a2e8d98c;color:#c3ffeb}
+.arSafe em{background:var(--frost)}
+.arCall,.arToast,.arWatching{background:#081e33cd;color:#ffedba;max-width:92%;padding:7px 15px;border-radius:20px}
+.arCall{font-weight:600}
+.arToast{top:35%;z-index:3}
+.arWatching{bottom:var(--base)}
+.arCount,.arWin{top:39%;font:600 clamp(55px,11vh,110px)/1.14 Cinzel,var(--serif);color:#ffe29c;text-shadow:0 0 32px #ffb13699,0 4px 8px #061221}
+.arWin{font:700 clamp(34px,7vh,87px)/1.45 var(--serif);letter-spacing:.2em;width:95%;animation:whRise .52s both}
+.arMember{position:absolute;left:0;top:0;padding:4px 7px 6px;pointer-events:none;background:linear-gradient(130deg,#081d32e3,#091a30bf);border-radius:6px;font-size:13px;color:#e7feff;box-shadow:0 1px 5px #00203b45}
+.arMember span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arMember b{color:var(--frost);font-size:.88em;max-width:63%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arMember i{height:4px;margin-top:3px}
+.arMember i+i{height:2px}
+.arMine{color:var(--am)}
+.arMember.arMine{outline:1px solid #ffde8e8c}
+.arMine b{color:#ffe0a1}
+.arMember.arDown{opacity:.72}
+.arMember em,.arSelf em{background:linear-gradient(90deg,#2ba899,#96f4bc)}
+.arMember i+i em,.arSelf i+i em{background:linear-gradient(90deg,#438eda,#94daff)}
+.arKeys{bottom:var(--base);align-items:end}
+.arKeys>div{gap:clamp(7px,1.25vw,24px);align-items:end}
+.arKeys .arSelf{display:block;position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:min(25vw,320px);background:linear-gradient(110deg,#071c34db,#051528c4);border-radius:8px;padding:9px 13px 12px;font-size:13px;color:#f1e5c4}
+.arSelf>div{margin-bottom:6px}
+.arSelf b,.arSelf strong{font:700 17px/1 var(--sans);color:#abf4cd}
+.arSelf strong{color:#a7e3ff}
+.arSelf i+i{height:4px;margin-top:5px}
+.arBattle .arKey{--tone:#a2ebff;display:flex;gap:2px;position:relative;flex-direction:column;width:var(--size);height:var(--size);border-radius:50%;padding:3px 0 0;border-color:color-mix(in srgb,var(--tone) 74%,transparent);background:radial-gradient(ellipse at top,#194763,#071832 88%);outline:1px solid #bcf3ff30;outline-offset:-5px;box-shadow:0 6px 16px #06172952;color:var(--tone);isolation:isolate}
+.arKey:before{position:absolute;content:'';inset:1px;background:conic-gradient(var(--tone) var(--power,100%),transparent 0);border-radius:50%;mask:radial-gradient(closest-side,transparent 94%,black 95%);opacity:.67}
+.arBattle .ar-attack,.arBattle .ar-burst{--tone:#ffde92;background:radial-gradient(ellipse at top,#79462d,#301c26 89%)}
+.arBattle .ar-attack{width:calc(var(--size)*1.14);height:calc(var(--size)*1.14)}
+.arBattle .ar-heal{--tone:#89ffc4;background:radial-gradient(ellipse at top,#165348,#072c31)}
+.arKey svg{height:calc(var(--size)*.34);width:calc(var(--size)*.34)}
+.arKey b{max-width:96%;font:700 clamp(13px,min(2vh,1.36vw),18px)/1.2 var(--serif);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.arKey kbd{position:absolute;bottom:0;right:0;background:#0a1d30e6;border:1px solid #ffe1a091;border-radius:4px;min-width:20px;font:600 12px/1.45 var(--sans)}
+.arKey em{font:700 16px/1.1 var(--sans);position:absolute;top:24%;color:#fff8d9}
+.arKey.arCold i{opacity:.2}
+.arKey.arHot{box-shadow:0 0 23px #ffcf667a,inset 0 0 18px #ffb83385}
+.arHits b{position:absolute;pointer-events:none;font:800 clamp(17px,3.1vh,28px)/1 var(--serif);color:#d4ffff;animation:arNumber .83s ease-out forwards}
+.arHits .arGold{color:#ffdf95}
+.arHits .arGreen{color:#8bffc7}
+.arHits .arRed{color:#ff8872}
+@keyframes arNumber{0%{transform:scale(.82);opacity:0}16%{opacity:1;transform:translateY(-11px) scale(1.13)}100%{transform:translateY(-62px);opacity:0}}
+.arEnd,.arShade{display:grid;place-items:center;background:#020e1a85;z-index:5;padding:max(10px,env(safe-area-inset-top)) var(--edge) var(--base)}
+.arCard{position:relative;max-height:100%;max-width:100%;width:min(490px,92vw);touch-action:pan-y;overflow:auto;overscroll-behavior:contain;background:linear-gradient(130deg,#173447fa,#09162afa);border:1px solid #edc887a8;border-radius:10px;box-shadow:0 14px 84px #020611a1;padding:clamp(17px,3vw,30px);text-shadow:none;animation:whRise .32s both}
+.arCard h2{font:700 31px/1.35 var(--serif);letter-spacing:.09em;margin:6px 0 15px}
+.arCard table{width:100%;table-layout:fixed;line-height:1.4;font-size:14px;border-collapse:collapse}
+.arCard tr+tr,.arCard thead tr{border-bottom:1px solid #f9eaad20}
+.arCard td,.arCard th{padding:6px 2px;text-align:center;overflow-wrap:anywhere;font-weight:600}
+.arCard tr>th:first-child{width:34%;text-align:left}
+.arCard thead{color:#b3d4df;font-size:13px}
+.arCard .arActions{margin-top:19px;justify-content:start}
+.arCard p,.arCard dl{font-size:15px;line-height:1.65;margin:12px 0}
+.arCard dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 13px}
+.arCard dd{font-weight:500;margin:0}
+.arCard dt{color:var(--am)}
+.arLoot{margin-top:15px;gap:6px;flex-wrap:wrap}
+.arLoot b{font-weight:500;font-size:13px;color:#a7cbd8}
+.arLoot span{display:inline-block;font-size:13px;padding:4px 7px;background:#ebbd651e;color:var(--am);border-radius:4px}
+@media (pointer:coarse),(max-width:780px){.arKey kbd{display:none}}
+@media (max-width:710px),(max-aspect-ratio:9/10){
+ .arPanelAct{flex:1 1 100%}
+ .arPanelAct button{flex:1}
+ .arBattle{--size:clamp(48px,min(15.9vw,8.8vh),72px);--edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--base:max(13px,env(safe-area-inset-bottom),2.1vh)}
+ .arTools>div{gap:4px}
+ .arBattle .arCircle{width:37px;min-height:37px}
+ .arCircle svg{height:19px;width:19px}
+ .arHeader{width:calc(100vw - 2 * var(--edge) - 139px);left:46%}
+ .arEnemy strong,.arVs{font-size:18px;letter-spacing:.035em}
+ .arEnemy b,.arHeader time{font-size:12px}
+ .arEnemy i{height:6px}
+ .arSignal,.arCall{top:calc(var(--top) + 66px);width:max-content;max-width:95%;font-size:14px;padding:7px 12px}
+ .arSignal{min-width:196px}
+ .arKeys>div{gap:5px}
+ .arKeys .arSelf{bottom:calc(var(--size)*1.2 + 5px);width:min(70vw,287px);padding:5px 10px 7px;font-size:12px}
+ .arSelf b,.arSelf strong{font-size:14px}
+ .arSelf i{height:5px}.arSelf i+i{height:3px;margin-top:3px}
+ .arSelf>div{margin-bottom:3px}
+ .arMember{padding:3px 5px 5px;font-size:12px}
+ .arMember b{font-size:11px}
+ .arMember i{margin-top:2px}
+ .arCard td,.arCard th{font-size:13px}
+ .arCard .arActions{gap:7px}
+ .arCard .arActions button,.arWait .arActions button{font-size:14px;padding:0 11px;min-width:0}
+ .arCard h2{font-size:26px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .arBattle{--base:max(7px,env(safe-area-inset-bottom));--size:clamp(44px,12.5vh,61px)}
+ .arHeader{top:max(6px,env(safe-area-inset-top));gap:2px}
+ .arEnemy strong,.arVs{font-size:17px}
+ .arEnemy b,.arHeader time{font-size:12px}
+ .arEnemy i{height:5px}
+ .arSignal,.arCall{top:calc(var(--top) + 42px);font-size:13px;padding:5px 10px}
+ .arKeys .arSelf{bottom:0;font-size:11px;width:min(22vw,213px);padding:4px 8px 7px}
+ .arSelf b,.arSelf strong{font-size:13px}
+ .arSelf>div{margin-bottom:3px}
+ .arSelf i{height:5px}.arSelf i+i{height:3px;margin-top:3px}
+ .arBattle .arKey b,.arKey em{font-size:12px}
+ .arMember{font-size:11px;padding:2px 5px 4px}
+ .arMember i{height:3px;margin-top:2px}
+ .arWait{padding-top:4vh;padding-bottom:var(--base)}
+ .arWait h2{font-size:24px}
+ .arWait p{font-size:13px;margin:5px 0 7px}
+ .arWait .arActions button{min-height:39px;font-size:14px}
+ .arCard{padding:12px 18px}
+ .arCard h2{font-size:24px;margin-bottom:8px}
+ .arCard p,.arCard dl{font-size:13px}
+ .arCard td,.arCard th{padding:3px 2px}
+ .arCard .arActions{margin-top:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .arBattle *{transition:none!important;animation:none!important}
+}
+/* Keep the world clock visible during an online match without putting it
+   over the opponent or intercepting an action. */
+body:has(.arBattle) #sqWatch.sqSmall .sqDial{left:calc(max(14px,env(safe-area-inset-left),2.8vw) + 53px);top:calc(var(--top) + 7px);transform:none}
+@media(max-width:710px){
+ body:has(.arBattle) #sqWatch.sqSmall .sqDial{left:max(10px,env(safe-area-inset-left));top:calc(var(--top) + 46px);padding:3px 6px}
+ body:has(.arBattle) #sqWatch.sqSmall .sqDial b{display:none}
+}
+@media(max-width:420px){
+ .arPanel .arPanelAct button svg{display:none!important}
+}
+html[data-locale]:not([data-locale=zh]) .arBattle :is(h2,.arPrimary,.arEnemy strong,.arVs){letter-spacing:0}
+html[data-locale]:not([data-locale=zh]) .arBattle .arKey b{font-family:var(--sans);font-size:clamp(11px,1.3vw,15px)}
+html[data-locale]:not([data-locale=zh]) .arBattle .arLoot{gap:4px}
+html[data-locale]:not([data-locale=zh]) .arBattle .arCard dl{grid-template-columns:minmax(50px,25%) 1fr;overflow-wrap:anywhere}
+@media(max-width:710px){
+ html[data-locale]:not([data-locale=zh]) .arBattle :is(.arEnemy strong,.arVs){font-size:15px}
+ html[data-locale]:not([data-locale=zh]) .arBattle :is(.arWait small,.arWait h2,.arEnemy b){letter-spacing:0}
+ html[data-locale]:not([data-locale=zh]) .arBattle .arSignal{font-size:12px}
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {chromium,webkit} from 'playwright'
 import {mkdirSync} from 'node:fs'
 import {caches,suggest,recipes} from '../src/relics.js'
-const base=process.env.GAME_URL||'http://127.0.0.1:4175/'
+const base=process.env.GAME_URL||'http://127.0.0.1:4265/'
 const apple=process.argv.includes('--webkit')
 const out=apple?'tmp/lanterns/apple/':'tmp/lanterns/';mkdirSync(out,{recursive:true})
 const b=apple?await webkit.launch():await chromium.launch({channel:'chrome',args:['--mute-audio','--enable-unsafe-swiftshader']})
@@ -114,7 +114,7 @@ try{
  await tap('party');await p.click('details summary');await register('风起')
  await p.waitForFunction(()=>window.lens?.player.name==='风起')
  assert.deepEqual(await state(),['风起',0,0])
- await tap('party');await tap('switch/canglan-v2')
+ await tap('party');await tap('switch/lingxiao-v5')
  await p.waitForFunction(()=>window.lens?.player.name==='青萍')
  assert.deepEqual(await state(),['青萍',1,13])
  assert.deepEqual(errors,[])

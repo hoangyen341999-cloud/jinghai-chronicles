@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {enlist,withdraw,tickField,total} from './front-rules.js'
 import {legionView} from './legion.js'
 import {found} from './memory.js'
@@ -89,6 +90,7 @@ export function guardIsland(host,s,q,api){
   if(death)api.fall('legion')
   else if(saved)found(s,'defended/'+q.id,'守住'+q.name,q.unit+'余 '+g.guards.length+' 人，亲手斩魔 '+g.kills+'。')
   api.save();api.sfx(saved&&!death?'win':'fail')
+  if(saved&&!death)celebrate('front','守住'+q.name,'亲斩 '+g.kills+'　·　守军归来 '+g.guards.length+' 人')
   root.classList.toggle('ftLost',g.result==='lost')
   end.hidden=false
   end.innerHTML=`<section><small>${q.name}　 /　${q.unit}</small><h2>${death?'剑折 · 魂游':saved?'山河尚在':'此岛失守'}</h2>

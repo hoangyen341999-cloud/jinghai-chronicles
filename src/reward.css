@@ -1,0 +1,55 @@
+.whaleReward{position:fixed;inset:0;z-index:19000;isolation:isolate;display:flex;flex-flow:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;touch-action:manipulation;cursor:pointer;--size:min(92vw,109vh,890px);font:500 clamp(15px,2.4vh,23px)/1.4 var(--serif);background:radial-gradient(ellipse at 50% 42%,#175571 0%,#082c44 39%,#04172b 76%,#041522);color:#ffefc7;animation:wrScene 2.3s both}
+.whaleReward::before{content:'';position:absolute;inset:0;z-index:-1;opacity:.54;background:radial-gradient(ellipse 43% 46% at 50% 39%,var(--wrLight),transparent 92%)}
+.whaleReward .wrSky{display:block;width:var(--size);height:calc(.44375 * var(--size));overflow:visible;color:var(--wrLight);margin-top:-5vh;pointer-events:none}
+.wrWhale{transform-origin:320px 165px;animation:wrAscend 2.4s both}
+.wrDisc{transform-origin:320px 123px;animation:wrOrbit 2.5s both}
+.wrLamp{animation:wrRise 2.4s calc(var(--i) * 66ms) both}
+.wrTide{animation:wrWave 2.55s both}
+.wrGlints{animation:wrSpark 1.35s calc(var(--i) * .25s) infinite alternate both}
+.wrTraces path{stroke-dasharray:1;animation:wrLight 1.16s calc(var(--i) * 80ms) both}
+.wrArt{animation:wrReveal 2.3s both}
+.wrLine{stroke-dasharray:1;animation:wrDraw .8s var(--delay) both}
+.wrBloom{animation:wrBloom .6s var(--delay) both}
+.wrPetal{animation:wrPetal 1.8s .3s both}
+.wrString{animation:wrPluck .85s var(--delay) both}
+.wrArrow{animation:wrFly .72s .1s both}
+.wrGust{animation:wrGust 1.7s .25s both}
+.wrBrush{animation:wrBrush 1.25s both}
+@keyframes wrReveal{0%{opacity:0}34%,72%{opacity:.93}100%{opacity:.38}}
+@keyframes wrDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wrBloom{from{opacity:0;transform:scale(.18) rotate(-45deg)}70%{transform:scale(1.12)}}
+@keyframes wrPetal{from{opacity:0;transform:translate(14px,-8px)}30%{opacity:1}to{transform:translate(-29px,56px) rotate(150deg);opacity:0}}
+@keyframes wrPluck{20%{d:path("M-80 0Q-36 9 0 0T80 0");stroke:#fff9d7}40%{d:path("M-80 0Q-36 -7 0 0T80 0")}60%{d:path("M-80 0Q-36 5 0 0T80 0")}80%{d:path("M-80 0Q-36 -3 0 0T80 0")}}
+@keyframes wrFly{0%{opacity:0;transform:translateX(-102px)}85%{opacity:1;transform:translateX(3px)}}
+@keyframes wrGust{from{opacity:0;transform:translate(-34px,8px)}45%{opacity:1}to{opacity:0;transform:translate(46px,-12px)}}
+@keyframes wrBrush{from{opacity:0;transform:translate(-44px,-44px) rotate(-15deg)}65%{opacity:1;transform:translate(0,0)}to{transform:translate(7px,-2px) rotate(-5deg)}}
+.wrCalligraphy{display:flex;align-items:center;position:relative;font:400 clamp(36px,min(13vw,10.9vh),112px)/1.14 var(--brush);text-shadow:0 .02em #c37531,0 .07em .1em #041b2e,0 0 .32em #ffbb6654}
+.wrCalligraphy>span:not(.wrStamp){color:#fff6cb;animation:wrInk .52s calc(.26s + var(--i) * .07s) both}
+.wrStamp{display:inline-grid;place-items:center;padding:.084em .106em .094em;color:#fff4c2;background:linear-gradient(130deg,#e5532f,#a01819);box-shadow:0 0 0 2px #bd3f29,0 0 .7em #ffc561b8;border:1.5px solid #ffd896;border-radius:20% 9% 18% 9%;font:400 .41em/1 var(--brush);text-shadow:none;transform:rotate(7deg);animation:wrMark .45s .64s both}
+.wrCalligraphy .wrStamp{position:absolute;left:104%;top:8%}
+.wrRecord{max-width:88vw;margin-top:clamp(8px,2vh,22px);animation:wrScore .45s .48s both;text-shadow:0 2px 4px #021c2d}
+.wrRecord>div{display:flex;gap:.85em;align-items:center;justify-content:center;color:#fff8e6;letter-spacing:.1em}
+.wrRecord>div::before,.wrRecord>div::after{content:'';display:block;width:min(10vw,5em);height:1px;background:linear-gradient(90deg,transparent,#ffc06e)}
+.wrRecord>div::after{transform:scaleX(-1)}
+.wrRecord strong{display:block;color:#ffda8d;margin-top:.4em;font:600 .92em/1.3 var(--sans)}
+.wrStars{letter-spacing:.18em;margin-right:.75em;color:#ffe892;text-shadow:0 0 .5em #ffa347}
+.wrSkip{position:absolute;bottom:max(1vh,env(safe-area-inset-bottom));font:500 clamp(12px,1.6vh,16px)/1.2 var(--sans);padding:.85em 1em;letter-spacing:.15em;color:#efdfbbcb;animation:wrScore .35s .73s both}
+.whaleReward.wrBrief{inset:max(8px,env(safe-area-inset-top)) 0 auto;width:fit-content;max-width:97vw;margin:auto;flex-direction:row;pointer-events:none;animation:wrScene 1.2s both;gap:1.1em;padding:.8em 2em;font-size:clamp(13px,2vh,17px);border-radius:3px 20px;box-shadow:0 4px 16px #02142752;background:#062838f7;border:1px solid #ffd284bb}
+.wrBrief::before{opacity:.18}
+.wrBrief .wrRecord{margin:0;text-align:left;animation:none}
+.wrBrief .wrRecord>div{display:block}
+.wrBrief .wrRecord>div::before,.wrBrief .wrRecord>div::after{display:none}
+.wrBrief .wrStamp{font-size:1.8em;animation-delay:.08s}
+@keyframes wrScene{0%,100%{opacity:0}10%,82%{opacity:1}}
+@keyframes wrAscend{0%{opacity:0;transform:translate(-84px,70px) rotate(-10deg) scale(.82)}35%{opacity:1;transform:translate(-7px,4px) rotate(-2deg)}70%{transform:translate(10px,-6px)}100%{transform:translate(44px,-15px) rotate(-4deg)}}
+@keyframes wrOrbit{0%{transform:scale(.65) rotate(-45deg);opacity:0}38%{opacity:1}100%{transform:rotate(17deg)}}
+@keyframes wrRise{0%{opacity:0;transform:translate(-12px,54px)}45%{opacity:1}100%{transform:translate(8px,-34px)}}
+@keyframes wrWave{0%{transform:translateY(77px);opacity:0}38%{opacity:.84;transform:translateY(1px)}100%{transform:translateY(-10px);opacity:.37}}
+@keyframes wrSpark{0%{opacity:.18;transform:translateY(25px)}100%{opacity:.98;transform:translateY(-6px)}}
+@keyframes wrLight{0%{stroke-dashoffset:1}100%{stroke-dashoffset:-1}}
+@keyframes wrInk{0%{opacity:0;transform:translateY(.2em) scale(1.45) rotate(-11deg)}100%{opacity:1}}
+@keyframes wrMark{0%{opacity:0;transform:scale(2.4) rotate(-18deg)}65%{opacity:1;transform:scale(.91) rotate(6deg)}}
+@keyframes wrScore{0%{opacity:0;transform:translateY(8px)}100%{opacity:1}}
+@media (max-aspect-ratio:4/5){.whaleReward{--size:110vw;font-size:clamp(15px,4.25vw,21px)}.wrCalligraphy{font-size:15vw}.wrSkip{bottom:max(6vh,env(safe-area-inset-bottom))}}
+@media (max-height:480px){.whaleReward{--size:min(88vw,101vh);font-size:14px}.wrSkip{padding:.52em 1em}.wrRecord strong{margin-top:.22em}}
+@media (prefers-reduced-motion:reduce){.whaleReward,.whaleReward *{animation:none!important}}

@@ -9,7 +9,7 @@ export function trackFor({mode='world',idle='',night=false,modal='',flight=false
  if(fallen||lost)return 'moon'
  if(mode==='music'||idle==='choir'||idle==='rest'&&['rain','sea'].includes(quiet))return ''
  if(idle==='rampart'||idle==='abyss')return 'doom'
- if(idle==='front'||['ward','sword','archery'].includes(mode))return 'army'
+ if(idle==='front'||idle==='arena'||['ward','sword','archery'].includes(mode))return 'army'
  if(mode==='show'||idle==='course')return 'rush'
  if(mode!=='world'||['verse','tree','observatory'].includes(modal)||['rest','treeWood','sky'].includes(idle))return 'moon'
  if(idle==='mushroom')return 'depth'
@@ -55,8 +55,16 @@ export function deck(ac,out){
   if(cache.has(key))return cache.get(key)
   const node=document.getElementById('score-'+key)
   if(!node)throw Error('配乐资源不可用')
-  const bytes=atob(node.textContent),u=new Uint8Array(bytes.length)
-  for(let i=0;i<u.length;i++)u[i]=bytes.charCodeAt(i)
+  let u
+  if(node.dataset.url){
+   const res=await fetch(node.dataset.url)
+   if(!res.ok)throw Error('配乐资源不可用')
+   u=new Uint8Array(await res.arrayBuffer())
+  }else{
+   const bytes=atob(node.textContent)
+   u=new Uint8Array(bytes.length)
+   for(let i=0;i<u.length;i++)u[i]=bytes.charCodeAt(i)
+  }
   const clip=splice(await ac.decodeAudioData(u.buffer),key)
   if(!closed){
    for(const k of cache.keys())if(k!==current?.key)cache.delete(k)

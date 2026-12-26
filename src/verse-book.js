@@ -1,5 +1,6 @@
 // Classical texts are in the public domain. The paired questions, reading
 // prompts and scenic associations belong to this edition.
+import {readingCards,schoolScrolls} from './poetry-scrolls.js'
 import {additions} from './poem-lands.js'
 const tang=[
  ['静夜思','李白','床前明月光，疑是地上霜。举头望明月，低头思故乡。','把「举头」和「低头」分成两次呼吸。'],
@@ -33,8 +34,8 @@ const variants='觀观滄沧懷怀嶽岳發发賦赋錢钱黃黄鶴鹤涼凉廣�
 const map=new Map()
 for(let i=0;i<variants.length;i+=2)map.set(variants[i],variants[i+1])
 export const plain=v=>[...String(v).normalize('NFKC').replace(/[^\u3400-\u9fff]/g,'')].map(c=>map.get(c)||c).join('')
-export const verses=tang.concat(song,additions).map(([title,author,text,note,era],id)=>{
- const lines=text.match(/[^，。？！]+[，。？！]/g)
+export const verses=tang.concat(song,additions,schoolScrolls).map(([title,author,text,note,era],id)=>{
+ const lines=text.match(/鹅，鹅，鹅，|[^，。？！]+[，。？！]/g)
  return {title,author,text,lines,note,id,era:era||(id<tang.length?'唐':'宋'),body:plain(text)}
 })
 // Match a spoken or typed fragment across a caesura. Short fragments must
@@ -52,11 +53,30 @@ export function lineMatch(source,query){
  const cost=Math.min(...prev)
  return cost<=Math.min(3,Math.floor(query.length/4))?cost:Infinity
 }
+// Aliases cover historical titles and orthographic variants, without changing
+// the public-domain text displayed for the selected book.
+const aliases={
+ 10:['白云深处有人家'],22:['最喜小儿无赖'],26:['汉乐府民歌'],39:['遥望洞庭山水色'],41:['潇潇暮雨子规啼','游蕲水清泉寺寺临兰溪溪水西流'],
+ 44:['锄禾'],45:['古朗月行'],49:['池上二绝'],51:['唐伯虎'],57:['草','赋得古原草送别'],
+ 66:['惠崇春江晓景'],68:['江南好'],74:['浪淘沙七'],78:['卢梅坡'],83:['别董大其一'],85:['树头花落未成阴'],
+ 86:['江畔独步寻花其五'],89:['塞下曲其三'],90:['吾家洗砚池头树','个个花开淡墨痕'],94:['不拘一格降人才'],
+ 100:['夏日田园杂兴其七'],109:['艨艟巨舰一毛轻'],110:['渭城曲','阳关三叠'],116:['佚名'],120:['千锤万击出深山','粉身碎骨浑不怕'],
+ 121:['郑板桥'],122:['小雅采薇'],131:['山村咏怀','邵康节'],134:['钱鹤滩'],136:['王士祯'],143:['僧志南']
+}
+const lookup=[...verses,...readingCards].map(v=>{
+ const title=plain(v.title),author=plain(v.author)
+ return {v,title,author,keys:[title+author,author+title,plain(v.era+v.author+v.title),...(aliases[v.id]||[])]}
+})
 export function identify(q){
  q=plain(q).slice(0,128)
  if(!q)return []
- return verses.map(v=>({v,cost:Math.min(plain(v.author+v.title).includes(q)?0:Infinity,lineMatch(v.body,q))}))
- .filter(a=>isFinite(a.cost)).sort((a,b)=>a.cost-b.cost||a.v.id-b.v.id)
+ const hits=[]
+ for(const {v,title,author,keys} of lookup){
+  const exact=q===title||q===author
+  const cost=exact||keys.some(t=>t.includes(q))?0:v.card?Infinity:lineMatch(v.body,q)
+  if(Number.isFinite(cost))hits.push({v,cost,exact})
+ }
+ return hits.sort((a,b)=>a.cost-b.cost||Number(b.exact)-Number(a.exact)||a.v.id-b.v.id)
 }
 export function coupled(rings,i,step){
  const next=rings.slice()

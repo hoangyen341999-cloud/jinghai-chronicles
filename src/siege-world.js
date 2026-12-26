@@ -1,11 +1,11 @@
 import * as T from 'three'
+import {bridgeLight} from './story-lamp.js'
 import {wardSky} from './front-world.js'
 import {fronts,boundary,exposed} from './front-rules.js'
 import {mentorStage} from './mentor-world.js'
 import {clamp,TAU,random} from './atlas.js'
 import {havens,age,shelters,radius} from './siege-rules.js'
 const {sin,cos,min,max,hypot}=Math
-const V=T.Vector3
 const add={depthWrite:false,transparent:true,blending:T.AdditiveBlending}
 function darkGate(scene){
  const group=new T.Group()
@@ -168,23 +168,24 @@ function ashes(scene){
  }
 }
 export function defenders(scene,renderer,state,block){
- const portal=darkGate(scene),sparks=ashes(scene),voidFX=erosion(renderer,state),frontFX=wardSky(scene,state)
+ const battle=new T.Group()
+ scene.add(battle)
+ let portal,sparks,voidFX,frontFX,lamp
  const academy=mentorStage(scene,state,block),villagers=academy.villagers
- const delta=new V(),point=new V()
  function before(cam,p,t,dt,view){
   const w=state.modes.siege
-  const ageNow=age(w)
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches
-  if(view&&view.talk>=0){
-   const q=villagers[view.talk]
-   const angle=Math.atan2(p.x-q.x,p.z-q.z)
-   const unitX=sin(angle),unitZ=cos(angle),size=cam.aspect<1?1.31:1.13
-   point.set(q.x,q.y+1.37,q.z)
-   cam.position.set(q.x+size*unitX+.35*unitZ,q.y+1.55,q.z+size*unitZ-.35*unitX)
-   const dx=cam.aspect<1?.024:.14
-   delta.set(dx*unitZ,cam.aspect<1?-.05:.025,-dx*unitX)
-   cam.lookAt(point.add(delta))
-  }else if(view?.focus){
+  const lit=w?w.outcome==='won':!!state.found['yunqi/lamp']
+  if(lit&&!lamp)lamp=bridgeLight(scene,state)
+  lamp?.(lit,still?0:t)
+  battle.visible=!!w
+  if(!w){academy.draw(cam,p,t,dt,view,still);return}
+  if(!portal){
+   portal=darkGate(battle);sparks=ashes(battle);voidFX=erosion(renderer,state);frontFX=wardSky(battle,state)
+  }
+  const ageNow=age(w)
+  // mentorStage frames both ordinary visits and four-seal encounters.
+  if(view?.focus){
    const u=still?0:sin(t*.17)
    if(view.focus==='rift'){
     cam.position.set(-33+3*u,45,-61);cam.lookAt(0,55,-115)
@@ -211,5 +212,5 @@ export function defenders(scene,renderer,state,block){
   portal(still?0:t,w,cam);sparks(w,still?0:t)
   academy.draw(cam,p,t,dt,view,still)
  }
- return {before,render:voidFX.render,dispose(){academy.clear();voidFX.dispose()},villagers,academy}
+ return {before,render(scene,cam,w){if(w&&voidFX)voidFX.render(scene,cam,w);else renderer.render(scene,cam)},dispose(){academy.clear();voidFX?.dispose()},villagers,academy}
 }

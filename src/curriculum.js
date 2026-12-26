@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {guidance} from './mentor-notes.js'
 import {person} from './mentors.js'
 import {castByCode} from './cast.js'
@@ -215,6 +216,7 @@ export function curriculum(host,api,start){
     desc:'走完'+acts.join('、')+'。'+detail})
   }else{
    draft.step++;checkpoint(progress,active,draft)
+   celebrate(id,track[active-1],acts[old]+' · 第'+numerals[old]+'幕已成',{small:true})
   }
   const saved=api.save()!==false
   play(final?'win':'good')

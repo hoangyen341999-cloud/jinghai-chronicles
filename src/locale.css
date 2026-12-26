@@ -1,0 +1,217 @@
+/* Language lives beside the sound controls and in the settings panel. */
+#yunIntro .yunRight button.localeSwitch,#ocean button.localeSwitch{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+ padding:0 13px;border-radius:28px;border:1px solid #f4d598a6;
+ background:linear-gradient(135deg,#0f4653ed,#061d33e3);box-shadow:0 2px 11px #021c3342;
+ color:#fff1cd;font:600 14px/1.3 var(--sans);letter-spacing:.03em;text-shadow:none;white-space:nowrap;
+}
+#yunIntro .yunRight button.localeSwitch:hover,#ocean button.localeSwitch:hover{background:#134e59;border-color:#ffe9b1}
+#yunIntro .localeSwitch svg,#ocean .localeSwitch svg{width:19px;height:19px;color:#ffda8f}
+#ocean .settinglist .localeSwitch{margin-top:10px;padding:0 18px}
+#localeDialog{
+ color:#fbeccf;border:1px solid #e2c389a6;outline:1px solid #e2c38933;outline-offset:-6px;
+ border-radius:18px;background:radial-gradient(ellipse at 12% -5%,#18575b,transparent 68%),linear-gradient(125deg,#103b46,#071e33);
+ box-shadow:0 25px 100px #00122199;width:min(92vw,560px);max-height:90vh;max-height:90dvh;overflow:auto;
+ padding:16px 22px 24px;overscroll-behavior:contain;touch-action:pan-y;font:500 15px/1.4 system-ui,sans-serif;
+}
+#localeDialog::backdrop{background:#011528a6;backdrop-filter:blur(6px)}
+#localeDialog header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #edce8f40;padding:0 0 9px;margin-bottom:16px;color:#f8dca4}
+#localeDialog header svg{width:24px;height:24px}
+#localeDialog h2{font:600 23px/1.4 var(--serif);margin:0}
+#localeDialog header button{font:300 28px/1 system-ui;margin-left:auto;width:40px;height:40px;border-radius:50%}
+#localeDialog>div{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#localeDialog>div button{
+ position:relative;border:1px solid #bcdace38;color:#dcefe8;background:#96d4cf0a;border-radius:8px;
+ min-height:47px;line-height:1.25;padding:6px;overflow-wrap:anywhere;
+}
+#localeDialog>div [aria-pressed=true]{font-weight:700;color:#1b3439;background:linear-gradient(135deg,#ffeab9,#edc184);border-color:#ffdf9f}
+#localeDialog button:hover{background:#b0e4cd24;border-color:#f9d499}
+#localeDialog button:focus-visible{outline:2px solid #fffae5;outline-offset:2px}
+@media(max-width:500px){
+ #localeDialog{padding:10px 16px 18px}
+ #localeDialog>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #localeDialog>div button{min-height:43px;font-size:14px}
+ #ocean .covertools .localeSwitch,#yunIntro .yunRight button.localeSwitch{padding:0 9px;gap:4px;font-size:12px;min-height:37px}
+ #yunIntro .yunRight{gap:9px}
+ #yunIntro .localeSwitch svg,#ocean .covertools .localeSwitch svg{width:17px;height:17px}
+}
+@media(max-width:410px){
+ #ocean .covertools .localeSwitch{width:39px;padding:0}
+ #ocean .covertools .localeSwitch span{display:none}
+ #ocean .covertools .localeSwitch svg{width:20px;height:20px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #localeDialog{width:min(94vw,810px);padding:9px 16px 16px}
+ #localeDialog header{padding-bottom:4px;margin-bottom:10px}
+ #localeDialog>div{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #localeDialog>div button{font-size:14px;min-height:43px}
+ #yunIntro .yunRight button.localeSwitch{min-height:34px;font-size:12px;padding:0 10px}
+}
+/* Keep the original brushwork. Latin lettering and scripts with combining
+   accents need their own line metrics and far less tracking. */
+html[data-locale]:not([data-locale=zh]){
+ --serif:Georgia,'Times New Roman','Noto Serif',serif;--sans:system-ui,'Segoe UI',sans-serif
+}
+html:is([data-locale=th],[data-locale=hi],[data-locale=ar],[data-locale=ko],[data-locale=ja]){--serif:system-ui,sans-serif}
+html[data-locale]:not([data-locale=zh]) :is(#yunIntro,#ocean,#play) :is(button,small,p,h2,h3,h4,label,.fate span,.wkName span){letter-spacing:normal}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunBrand{font:600 .152em/1.4 Cinzel,Georgia,serif;letter-spacing:.07em;text-indent:0}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunWord{margin-inline:auto;width:max-content}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunLine{letter-spacing:.035em;text-align:center;line-height:1.52;padding-inline:5vw;text-wrap:balance}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunHeading strong{letter-spacing:.035em;text-indent:0;text-align:center;white-space:normal;font-size:min(2.12vw,3.5vh);line-height:1.3}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad strong{font:600 min(4.3vw,7.35vh)/1.32 var(--serif);letter-spacing:0;white-space:normal}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad{letter-spacing:0;padding-inline:2.5%;text-wrap:balance}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad>span{line-height:1.48}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunGo{font:700 calc(var(--y-h) * .293)/1.2 var(--serif);text-indent:0;padding:0 11%}
+html[data-locale]:not([data-locale=zh]) #yunIntro #yunEnter{padding:0 1.1em}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunTale{letter-spacing:normal;line-height:1.48}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho{flex-wrap:wrap;align-items:flex-end;gap:.09em .23em;margin-bottom:.15em}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho strong{font-size:.78em}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho::after{content:attr(data-reading);color:#ffedba;font:600 .32em/1.3 var(--serif);order:1;flex-basis:100%;letter-spacing:.025em}
+html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho>span{writing-mode:horizontal-tb;transform:none;font:600 max(.165em,12px)/1.4 var(--serif);padding:.15em .44em;letter-spacing:normal;margin-bottom:.45em;border-radius:4px}
+html[data-locale]:not([data-locale=zh]) #yunIntro #yunKeep span{max-width:none}
+html[data-locale]:not([data-locale=zh]) #ocean .latin{font:600 .136em/1.3 Cinzel,Georgia,serif;letter-spacing:.04em}
+html[data-locale]:not([data-locale=zh]) #ocean .sqMotto{letter-spacing:.035em;white-space:normal;text-wrap:balance}
+html[data-locale]:not([data-locale=zh]) #ocean .qyDoors{gap:5px}
+html[data-locale]:not([data-locale=zh]) #title .qyDoors button{padding-inline:.7em;font-size:clamp(12px,1.03vw,16px);white-space:normal;line-height:1.3}
+html[data-locale]:not([data-locale=zh]) #ocean .qyDoors #ling-start span{display:none}
+html[data-locale]:not([data-locale=zh]) #ocean #ascend button{white-space:normal}
+html[data-locale]:not([data-locale=zh]) #ocean .guidepost{white-space:normal;line-height:1.18;max-width:112px;min-height:33px;font-size:12px;padding-inline:5px 8px;gap:4px;overflow-wrap:anywhere}
+html[data-locale]:not([data-locale=zh]) #ocean .guidepost b{flex:none}
+html[data-locale]:not([data-locale=zh]) #ocean .lxTip{letter-spacing:normal}
+html[data-locale]:not([data-locale=zh]) #ocean #wayfinding .airstrip small{white-space:normal}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam h2{font:600 clamp(18px,2.1vw,28px)/1.3 var(--serif)}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav button{min-width:0}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxPoster,html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxStudy{line-height:1.13;text-wrap:balance}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in :is(.pearl,.solid,.lxVisit,.lxTabs button,.lxItem,.islandEntry,.ramble,.wkTypes button,.wkPatterns button){white-space:normal;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in :is(.wkDyes,.poseRack,.crewWays,.lxGift){flex-wrap:wrap}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkRange{grid-template-columns:6em minmax(0,1fr) 3.4em}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkName b{font:600 clamp(16px,1.75vw,26px)/1.2 var(--serif)}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkMeters{gap:6px}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkMeters>span{grid-template-columns:1fr;gap:3px;justify-items:center}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkView{flex-wrap:wrap}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header{gap:clamp(7px,2vw,28px)}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .lxName h3{font-size:20px}
+html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .lxTabs button{font-size:14px}
+html[data-locale=ar] :is(#yunIntro,#ocean,#play) :is(p,h2,h3,h4,small,.yunTale,.yunLine,.yunRoad>span,.yunHeading,.ledger,label,input,textarea,.lxNote,.lxTip){direction:rtl;unicode-bidi:isolate;text-align:start}
+html[data-locale=ar] :is(#ocean,#yunIntro,#play) button{unicode-bidi:plaintext}
+html[data-locale=ar] #yunIntro :is(.yunLine,.yunRoad>span,.yunHeading){text-align:center}
+html[data-locale=ar] #ocean :is(#joinCode,#crewAddress,#crewShare,.roomCode strong,#lxPrice,#lxQty){direction:ltr}
+@media(max-aspect-ratio:9/10){
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunLogo{left:50%;transform:translateX(-50%)}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunHeading strong{font-size:clamp(14px,2.05vh,23px);max-width:73vw}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunHeading:before,html[data-locale]:not([data-locale=zh]) #yunIntro .yunHeading:after{width:9vw}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad strong{font-size:min(6.45vw,4.1vh)}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad>span{font-size:clamp(12px,3.35vw,18px);line-height:1.45}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad strong:before,html[data-locale]:not([data-locale=zh]) #yunIntro .yunRoad strong:after{display:none}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunBio{bottom:40.5%}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunTale{font-size:clamp(12px,min(3.5vw,1.66vh),20px)}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho::after{font-size:max(.32em,15px)}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunWho>span{font-size:max(.18em,10px)}
+}
+@media(max-width:950px){
+ html[data-locale]:not([data-locale=zh]) #ocean .fate small{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .yunQuest span{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .yunQuest b{border:none;padding:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions button{font-size:14px;padding:0 10px;gap:5px}
+}
+@media(max-width:670px){
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions :is(.mentorGate,.lxOpen,[data-a=discover],[data-a=party]) svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions .lxTip{white-space:normal;width:max-content;max-width:59vw;font-size:12px;line-height:1.4}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header{font-size:14px;gap:9px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header h2{font-size:19px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .returnGate span{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .returnGate{font-size:0;gap:0;padding:0 5px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .returnGate svg{display:block;width:19px;height:19px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .returnGate:after{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav{gap:12px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav button{font-size:14px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in :is(.pearl,.solid):not(.wh-round){padding-inline:11px;font-size:14px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxPoster{font-size:18px;padding:10px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxStudy{font-size:16px;padding:8px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet :is(.lxPoster,.lxStudy) small{font-size:12px;line-height:1.2}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxVisit{font-size:14px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxItem{font-size:14px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxTabs button{font-size:13px;padding:4px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .lxItem small{font-size:11px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .wkView>span{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .wkView button{padding-inline:7px;font-size:12px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .wkDyes{gap:4px}
+}
+@media(max-width:510px){
+ html[data-locale]:not([data-locale=zh]) #yunIntro :is(.yunLeft,.yunRight) button{font-size:12px}
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions button{padding:0 8px;font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .yunQuest{top:100px;font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .yunQuest svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions .lxTip{max-width:48vw;transform:translateX(-50%)}
+ html[data-locale]:not([data-locale=zh]) #ocean #excursions .lxTip:before{left:50%}
+ html[data-locale]:not([data-locale=zh]) #ocean #wayfinding .airstrip div button{font-size:13px;padding-inline:9px;white-space:normal}
+ html[data-locale]:not([data-locale=zh]) #ocean #wayfinding .airstrip div button svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #wayfinding .airstrip{max-width:94vw}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .fate{gap:6px;padding-right:11px;font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .alongside{font-size:13px;padding-inline:9px;gap:5px}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .alongside svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam h2{font-size:17px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav button{font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav{gap:9px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header{gap:8px;margin-inline:10px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header>button{letter-spacing:0;font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header>button.wh-round{min-width:35px;width:35px;min-height:35px;margin-left:auto}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in header>button.islandEntry{font-size:12px}
+ html[data-locale]:not([data-locale=zh]) #ocean .ascEdition{max-width:95vw}
+ html[data-locale]:not([data-locale=zh]) #ocean #ascend svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #voyage{width:95vw}
+ html[data-locale]:not([data-locale=zh]) #ocean #voyage .qyDoors button{font-size:12px;min-height:37px}
+ html[data-locale]:not([data-locale=zh]) #ocean .covertools button.crestTrip{position:static}
+ html[data-locale]:not([data-locale=zh]) #ocean .covertools{max-width:calc(100vw - var(--side) * 2)}
+ html[data-locale]:not([data-locale=zh]) #ocean .covertools :is(.crestTrip,.playerGate){padding:0 9px;font-size:13px}
+}
+@media(max-width:380px){
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam h2{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .roam nav{gap:12px}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .fate strong{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .fate span{display:none}
+ html[data-locale]:not([data-locale=zh]) #ocean #courthud .fate{padding:4px}
+}
+@media(max-width:540px){
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #stepbar .noteBtn{font-size:0;gap:0;width:40px;padding:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #stepbar .mapBtn{padding-inline:9px;gap:5px;font-size:14px}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #stepbar button.wh-round{flex-shrink:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #stepbar>div{gap:5px}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #excursions .lxTip{max-width:40vw;left:0;transform:translateX(-38%);font-size:11.5px}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #excursions .lxTip:before{left:58%}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #courthud .yunQuest{max-width:46vw;white-space:normal;line-height:1.2}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .sheet-in .wkTypes button{font-size:13px;line-height:1.12}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .party .ledger .crewWays button{min-height:43px;font-size:13px;padding:5px 8px;white-space:normal;hyphens:auto}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .party .ledger :is(.hostRow,.roomCode){flex-wrap:wrap}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .party .ledger .hostRow .signIn{flex-basis:100%}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .party .ledger .roomCode button{flex:1;padding-inline:6px;font-size:13px}
+ html[data-locale]:not([data-locale=zh]) #ocean #sheet .party .ledger .roomCode>div{flex-basis:100%}
+ html[data-locale]:not([data-locale=zh]) #ocean #title .covertools .playerGate span{max-width:7.6em}
+ html[data-locale]:not([data-locale=zh]) #ocean #title .covertools .playerGate{min-width:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #title .covertools button{flex-shrink:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #title .covertools button.playerGate{flex-shrink:1}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunLeft button,html[data-locale]:not([data-locale=zh]) #yunIntro .yunRight button{line-height:1.2;letter-spacing:0}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunLeft{max-width:36vw}
+ html[data-locale]:not([data-locale=zh]) #yunIntro .yunRight{gap:8px}
+}
+@media(max-width:360px){
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #stepbar .mapBtn{font-size:0;padding:0;gap:0;width:40px}
+ #yunIntro .yunRight button.localeSwitch span{display:none}
+ #yunIntro .yunRight button.localeSwitch{width:38px;height:38px;padding:0}
+ html[data-locale]:not([data-locale=zh]) #ocean #pilot #excursions button{font-size:12px}
+}
+html[data-locale]:not([data-locale=zh]) #ocean .arBattle .arKey b{white-space:normal;overflow-wrap:anywhere;line-height:1.04;font-size:clamp(10px,calc(var(--size) * .165),15px);max-width:93%;text-overflow:clip}
+/* In the opening film the crew shortcut and the language, audio and skip
+   controls share a single row, even on a 320 px phone. */
+@media(max-width:389px){
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] #yunCrew{max-width:31vw;white-space:normal;overflow-wrap:anywhere;text-align:left}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] #yunCrew svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] .yunRight{gap:6px}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] .localeSwitch span{display:none}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] .localeSwitch{padding:0;width:38px}
+}
+@media(max-width:360px){
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] #yunSkip svg{display:none}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] #yunSkip{font-size:11px}
+ html[data-locale]:not([data-locale=zh]) #yunIntro[data-step=intro] #yunCrew{max-width:25vw}
+}

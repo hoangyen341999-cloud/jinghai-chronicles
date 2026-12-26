@@ -1,4 +1,5 @@
 // Append entries only. The first 24 scroll numbers were saved by 云阙听诗.
+import {schoolScrolls} from './poetry-scrolls.js'
 export const additions=[
  ['黄鹤楼送孟浩然之广陵','李白','故人西辞黄鹤楼，烟花三月下扬州。孤帆远影碧空尽，唯见长江天际流。','试着一路目送那面白帆，直到只看得见江水。','唐'],
  ['望天门山','李白','天门中断楚江开，碧水东流至此回。两岸青山相对出，孤帆一片日边来。','你在船上。山为什么像是迎面而来？','唐'],
@@ -17,7 +18,7 @@ export const additions=[
  ['洛神赋·节选','曹植','翩若惊鸿，婉若游龙。荣曜秋菊，华茂春松。髣髴兮若轻云之蔽月，飘飖兮若流风之回雪。','从飞鸿、游龙到云月、风雪，哪种动作最轻？','曹魏'],
  ['望洞庭','刘禹锡','湖光秋月两相和，潭面无风镜未磨。遥望洞庭山水翠，白银盘里一青螺。','远远看，整座山缩成了盘中一只小青螺。','唐'],
  ['白雪歌送武判官归京·节选','岑参','北风卷地白草折，胡天八月即飞雪。忽如一夜春风来，千树万树梨花开。','白雪和白花颜色相似，带来的心情又有什么不同？','唐'],
- ['浣溪沙·游蕲水清泉寺','苏轼','山下兰芽短浸溪，松间沙路净无泥，潇潇暮雨子规啼。谁道人生无再少，门前流水尚能西，休将白发唱黄鸡。','借一条向西流的溪水，回答一个关于年岁的疑问。','宋']
+ ['浣溪沙·游蕲水清泉寺','苏轼','山下兰芽短浸溪，松间沙路净无泥。萧萧暮雨子规啼。谁道人生无再少？门前流水尚能西！休将白发唱黄鸡。','借一条向西流的溪水，回答一个关于年岁的疑问。','宋']
 ]
 const pages=[
  ['春水桃源','江南','花雨穿过拱桥，水鸟绕过新荷。',[26,1,30,35,22,15,13,18]],
@@ -31,8 +32,9 @@ const pages=[
  ['月满天阙','天宫','从万顷云海飞入月宫，在群星间回望。',[12,0,39]]
 ]
 export const lands=pages.map(([name,short,story,ids],i)=>({i,name,short,story,ids,num:'一二三四五六七八九'[i]}))
+for(const [offset,scroll] of schoolScrolls.entries())lands[scroll[5]].ids.push(42+offset)
 export const landOf=id=>lands.find(land=>land.ids.includes(Number(id)))||lands[8]
-export const chapter=q=>q.era==='唐'?'唐诗':q.era==='宋'?'宋词':'诗文'
+export const chapter=q=>q.era==='唐'?'唐诗':q.era==='宋'?(q.title.includes('·')||q.title==='渔歌子'?'宋词':'宋诗'):'诗文'
 export function cuts(v){
  const lines=[]
  let part=[]

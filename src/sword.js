@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {bout} from './sword-bout.js'
 import {arena} from './sword-world.js'
 import {stances,rivals,names,begin,answer,advance,feedback} from './sword-rules.js'
@@ -18,7 +19,7 @@ export function mount(host,api){
  let stillWidth=0,stillHeight=0,round=null,screen='',slow=!!record.slow,muted=api.muted,turnKey='',ended=false,frame,previous,t=0
  const btn=(k,label,cls='',ic='')=>`<button type="button" data-sw="${k}" class="${cls}">${ic?icon(ic):''}${label}</button>`
  const sound=()=>btn('sound',`<span class="swSR">${muted?'开启声音':'静音'}</span>`,'swRound',muted?'mute':'sound')
- const top=(live=false)=>`<header class="swTop">${btn(live?'pause':'exit',live?'暂停':canFly?'回剑屿':'回书院','',live?'pause':'back')}<div>${live?'':btn('story','剑谱','','book')}${sound()}</div></header>`
+ const top=(live=false)=>`<header class="swTop">${btn(live?'pause':'exit',live?'暂停':canFly?'回剑屿':'回书院','',live?'pause':'back')}<div>${!live&&canFly?btn('titan','镇岳天隙','swTitanWay','blade'):''}${live?'':btn('story','剑谱','','book')}${sound()}</div></header>`
  const choice=(label,k)=>btn(k,label,'swGold')
  const controls=()=>`<div class="swActions">${stances.map((s,i)=>btn('key'+i,`<b>${s.verb}</b><span>${s.move}<small>${['应直刺','破蓄势','避横扫'][i]}</small></span><kbd>${s.key}</kbd>`)).join('')}</div>`
  function put(mode,html){
@@ -30,7 +31,7 @@ export function mount(host,api){
   const first=record.qualified?'':record.lesson?'exam':'lesson'
   const texts=[record.lesson?'温习三式':'逐招引导',record.best?'连应 '+num(record.best)+' 式':'拆招慢练',record.qualified?'已获剑印':'通过可御剑',record.wins?'已胜 '+num(record.wins)+' 场':'三位剑客']
   put('menu',top()+`<div class="swTitle"><span>照雪剑屿　·　剑修</span><h1>试剑台</h1></div>
-   <div class="swChoices"><nav>${btn('field','海上试剑','swEnter','blade')}${record.qualified&&canFly?btn('fly','御剑出发','swSword','wind'):''}</nav>
+   <div class="swChoices"><nav>${btn('field','海上试剑','swEnter','blade')}${btn('mech','偃师擂台','swMech','target')}${record.qualified&&canFly?btn('fly','御剑出发','swSword','wind'):''}</nav>
    <div>${Object.entries(options).map(([k,label],i)=>btn(k,`<span>${label}<small>${texts[i]}</small></span>`,k===first?'swGold':'',['leaf','target','medal','blade'][i])).join('')}</div></div>`)
  }
  function popup(name,title,body,buttons,kicker='试剑台'){
@@ -90,6 +91,7 @@ export function mount(host,api){
   }
   api.save();api.sfx(win?'win':'fail')
   const title=lesson?'三式初成':duel?win?'胜过'+rivals[g.foe].name:'惜败一招':win?first?'凌云剑印':'六式出师':'再试一次'
+  if(win)celebrate('sword',title,'应对 '+g.hits+' / '+g.n+'　·　追击 '+g.counters+' 次')
   const msg=test&&win&&!canFly?'剑印已存。开启三维模式后，可在书院「行游」御剑。':first?'今后可以御剑飞行了。在书院打开「行游」，随时可唤剑。':test&&!win?g.hits<5?'还差 '+(5-g.hits)+' 式'+(g.counters?'。':'和一次追击。'):'还差一次追击。':lesson?'下一步可以慢练，也可以直接考核。':''
   const log=g.log.map(x=>`<span class="sw-${x.mark}" title="${stances[x.type].name}">${x.mark==='miss'?'失':stances[x.type].verb}${x.counter?'<sup>+</sup>':''}</span>`).join('')
   const retry=btn('again',lesson?'再学一次':'再来')
@@ -155,7 +157,7 @@ export function mount(host,api){
  }
  function use(i){
   if(screen!=='play'||!answer(round,i))return
-  api.sfx(round.pose==='stagger'?'hit':i===0?'parry':i===2?'dodge':'slash',.86);redraw()
+  api.sfx(round.pose==='stagger'?'impact':i===0?'parry':i===2?'dodge':'slash',.86);redraw()
  }
  const field=bout({api,ui,put,popup,btn,choice,top,pace,getSlow:()=>slow,setRound:g=>{round=g},screen:()=>screen,signal})
  function click(k){
@@ -163,6 +165,7 @@ export function mount(host,api){
   if(k.startsWith('key')){use(+k.slice(3));return}
   if(field.click(k))return
   api.sfx(k==='exit'?'sheath':'tap')
+  if(k==='mech'||k==='titan'){api.exit(k);return}
   if(k==='exit'||k==='fly'){api.exit(k==='fly'?'fly':undefined);return}
   if(k==='menu')menu()
   else if(k==='sound'){
@@ -224,7 +227,7 @@ export function mount(host,api){
    advance(round,dt)
    if(old!==round.phase){
     if(round.done)conclude()
-    else api.sfx(round.pose==='stagger'?'hit':round.phase==='opening'?'good':'note',round.next*2+2)
+    else api.sfx(round.pose==='stagger'?'impact':round.phase==='opening'?'good':'note',round.next*2+2)
    }
    redraw()
   }

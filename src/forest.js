@@ -1,3 +1,4 @@
+import {celebrate} from './reward.js'
 import {woodStage} from './forest-scene.js'
 import {habitats,forestButton as button,remember,journal,openRelic,unlockedItem} from './forest-book.js'
 import {distance,arc,follow,traveller} from './forest-path.js'
@@ -115,6 +116,7 @@ export function forest(host,s,kind,api,kit){
   api.sfx(firstTime?'good':'tap')
   if(firstTime&&total()===9)found(s,'woods/'+kind+'/album',title+' · 全卷','九处寻访，画成了一卷自己的山水。')
   api.save();menu()
+  if(firstTime)celebrate('journey',q.loot||q.name,title+'　'+total()+' / 9',{small:true})
   if(q.box){
    show('relic','')
    vault=openRelic(overlay,q,api.sfx)
@@ -272,7 +274,10 @@ export function forest(host,s,kind,api,kit){
    const name=g.pads[padIndex].name
    if(!stamps.has(padIndex)){
     stamps.add(padIndex);data[record]=[...stamps]
-    if(stamps.size===5){melody=5;noteAt=t+.47}
+    if(stamps.size===5){
+     melody=5;noteAt=t+.47
+     celebrate('music',wood?'风过五枝':'五伞合鸣',title+' · 五音齐鸣',{small:true})
+    }
     if(stamps.size===5)found(s,'woods/'+kind+'/song',wood?'风过五枝':'五伞合鸣',title+' · 五处落脚，合成一支清曲。')
     api.save()
    }
