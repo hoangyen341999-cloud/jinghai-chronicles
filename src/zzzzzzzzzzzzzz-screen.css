@@ -1,0 +1,63 @@
+#screenDock {
+ position:fixed;z-index:9100;display:flex;align-items:center;gap:3px;pointer-events:auto;
+ right:max(var(--side),env(safe-area-inset-right));top:calc(var(--top) + 61px);
+ border:1px solid #ffdf9b80;border-radius:26px;padding:2px;background:linear-gradient(140deg,#114859ec,#082b3be8);
+ box-shadow:0 3px 14px #0019273d,inset 0 1px #fff1;backdrop-filter:blur(8px);
+ color:#fff3da;transition:opacity .25s;
+}
+#screenDock button{position:relative;display:flex;justify-content:center;align-items:center;gap:7px;min-width:42px;height:41px;padding:0 13px;border-radius:24px;font:600 15px/1 var(--serif);white-space:nowrap}
+#screenDock button:focus-visible{outline-offset:1px}
+#screenDock svg{width:21px;height:21px;flex:none;color:#ffde9f}
+#screenDock button[aria-pressed=false] svg+svg,#screenDock button[aria-pressed=true] svg:first-child{display:none}
+#screenDock button[aria-pressed=true]{background:#ffdf9b22}
+#screenDock button:active{background:#fff3}
+#screenDock:not([data-layer=intro]) #screenFull:after{content:"";position:absolute;height:18px;right:-2px;width:1px;background:#f8db9c50}
+#screenDock[data-layer=intro]{top:max(calc(env(safe-area-inset-top) + 69px),calc(var(--top) + 55px));background:#092f438f}
+#screenDock[data-layer=intro] button{height:40px;padding:0 11px}
+body:has(.yunCinema[hidden]) #screenDock[data-layer=intro],body:has(dialog[open]) #screenDock{display:none}
+#screenHint{
+ position:fixed;z-index:9101;pointer-events:none;bottom:calc(var(--btm) + 14px);left:50%;transform:translateX(-50%);
+ padding:9px 18px;border:1px solid #ffdf9b50;border-radius:24px;color:#fff4db;background:#072539d9;
+ text-align:center;font:500 14px/1.5 var(--sans);width:max-content;max-width:90vw
+}
+#screenHint:empty{display:none}
+#screenHelp{background:#0a3344;color:#ffefd6;border-radius:20px;border:1px solid #d6b279;padding:24px;width:min(390px,90vw);font:500 16px/1.7 var(--sans)}
+#screenHelp::backdrop{background:#001623a6}
+#screenHelp h2{margin:0;font:600 21px/1.35 var(--serif)}
+#screenHelp button{border-radius:24px;background:#f5d69d;color:#153848;padding:10px 18px;min-height:44px;width:100%}
+@media (hover:hover){#screenDock button:hover{background:#ffedc525}}
+@media (max-width:1150px),(max-height:565px){
+ #screenDock{top:43%;transform:translateY(-50%);border-radius:25px}
+ #screenDock[data-layer=intro]{transform:none}
+ #screenDock button{padding:0;width:44px;height:44px;min-width:0}
+ #screenDock[data-layer=intro] button{width:40px;padding:0}
+ #screenDock button span{display:none}
+}
+@media (max-width:760px) and (orientation:portrait){
+ #screenDock:not([data-layer=intro]){flex-direction:column;gap:4px;top:44%}
+ #screenDock:not([data-layer=intro]) #screenFull:after{height:1px;width:21px;right:auto;bottom:-2px}
+ #screenDock:not([data-layer=intro]) button{flex-direction:column;gap:4px;height:51px}
+ html:lang(zh) #screenDock:not([data-layer=intro]) button[aria-pressed=false] span{display:block;font:500 12px/1 var(--sans)}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #screenDock:not([data-layer=intro]){top:50%}
+ #screenDock button{width:42px;height:42px}
+}
+html.clearScene #pilot>:not(#stick),html.clearScene #vista,html.clearScene #title>:not(#paperSky):not(#glint),
+html.clearScene #callout,html.clearScene #sqWatch :is(.sqDial,.sqNote,.sqMeet,.sqLine,.ftBeacon){visibility:hidden!important;pointer-events:none!important}
+html.clearScene #pilot>:not(#stick) *,html.clearScene #title button,html.clearScene #sqWatch :is(.sqDial,.sqNote,.sqMeet,.sqLine,.ftBeacon) *{pointer-events:none!important;visibility:hidden!important}
+html.clearScene #stick{opacity:0!important}
+html.clearScene #screenDock{top:max(var(--top),env(safe-area-inset-top));transform:none;opacity:0}
+html.clearScene #screenDock #screenFull{display:none}
+html.clearScene #screenDock.lit,html.clearScene #screenDock:focus-within{opacity:1}
+html.clearScene #screenDock #screenClear{flex-direction:row;width:auto;min-width:44px;height:44px;padding:0 12px;gap:7px}
+html.clearScene #screenDock #screenClear span{display:inline;font:600 14px/1 var(--sans)}
+@media(prefers-reduced-motion:reduce){#screenDock{transition:none}}
+
+#ocean .displayPrefs kbd{font:500 12px/1 var(--sans);padding:4px 5px;border:1px solid currentColor;border-radius:5px;opacity:.8}
+@media (pointer:coarse),(max-width:680px){#ocean .displayPrefs kbd{display:none}}
+@media (max-height:500px) and (min-width:600px) and (orientation:landscape){
+ html:lang(zh) #screenDock[data-layer=world] button[aria-pressed=false]{width:auto;padding:0 10px;gap:4px}
+ html:lang(zh) #screenDock[data-layer=world] button[aria-pressed=false] span{display:block;font:500 13px/1 var(--sans)}
+}
+html.clearScene #screenDock:not(.lit):not(:focus-within) #screenClear span{display:none}

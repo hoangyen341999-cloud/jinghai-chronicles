@@ -1,3 +1,4 @@
+import {screenText} from './locale-screen.js'
 import {opening} from './locale-opening.js'
 import {world} from './locale-world.js'
 import {friends} from './locale-friends.js'
@@ -12,7 +13,7 @@ export function localeCode(key){
  const raw=String(key||'').toLowerCase().trim().split(/[-_]/)[0]
  return raw==='cn'?'zh':codes.includes(raw)?raw:''
 }
-const lines=[opening,world,friends,actions,english]
+const lines=[screenText,opening,world,friends,actions,english]
 let data
 export function dictionary(){
  if(!data){

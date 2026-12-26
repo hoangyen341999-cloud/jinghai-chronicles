@@ -201,9 +201,12 @@ export function prefs(s,allowed,flat=false,conflict=false,unreadable=false){
  <p>WASD 行走，方向键转向、抬头或低头，按住 Shift 奔跑。空格起跳，双按持续飞行，长按上升，X 下降，B 落鲸背。V 打开行游，可战巨魔、斗机偶、试飞翼具，也可游学、交易或约好友同游。Z 第一人称取景，P 拍照，F 对准线索。Q / E 转向，R 回正或发动神兽技能，C 同行换装，G 使用随身道具，F 进入，M 舆图，J 六艺谱，H 隐藏界面，Esc 返回。</p>
  <div class="prefLine"><b>声音</b><div class="dock">${btn('sound',s.muted?'静音':'已开',s.muted?'mute':'sound')}<input aria-label="音量" id="volume" type="range" min="0" max="100" value="${s.volume*100}"></div></div>
  ${[['music','音乐'],['effects','动作音效'],['ambience','环境声']].map(([id,label])=>'<div class="prefLine"><b>'+label+'</b><input type="range" aria-label="'+label+'" data-mix="'+id+'" value="'+((s.mix?.[id]??1)*100)+'" min="0" max="100"></div>').join('')}
+ <div class="prefLine displayPrefs"><b>画面</b><div class="dock">
+ <button type="button" class="pearl" data-screen-option="full"><span>全屏</span><kbd>Alt ↵</kbd></button>
+ <button type="button" class="pearl" data-screen-option="clean"><span>净屏</span><kbd>H</kbd></button></div></div>
  <div class="prefLine"><b>天候</b><div class="dock">${btn('rain',s.rain?'微雨 · 切回晴天':'晴朗 · 下场雨','dew')}</div></div>
  <div class="prefLine"><b>画质</b><div class="dock">${['lite','auto','high'].map((v,i)=>btn('quality/'+v,['轻盈','均衡','高清'][i],'',v===s.quality?'solid':'pearl')).join('')}</div></div>
- <div class="prefLine"><b>游览</b><div class="dock">${flat?'':btn('guide',s.guide?'路标开':'路标关','flag')+btn('view','无界面','eye')}${btn('home','回封面','home')}</div></div>
+ <div class="prefLine"><b>游览</b><div class="dock">${flat?'':btn('guide',s.guide?'路标开':'路标关','flag')}${btn('home','回封面','home')}</div></div>
  ${allowed?backup:''}
  </div>`)
 }

@@ -37,6 +37,23 @@ try{
  await b.click('[data-form=join]');await b.waitForSelector('.roomCode')
  await a.waitForSelector('.onlineCrew .shipmate')
  await capture(b,'friends')
+ // Clean mode should not report an idle character to other team members.
+ await a.click('#sheet [data-a=back]')
+ const peers=[]
+ a.on('request',r=>{
+  if(new URL(r.url()).pathname==='/room'&&r.method()==='POST'){
+   const data=r.postDataJSON()
+   if(data.op==='pulse')peers.push(data.mode)
+  }
+ })
+ await a.click('#screenClear');await a.waitForSelector('html.clearScene')
+ await a.waitForTimeout(2900)
+ await a.click('#screenClear')
+ assert.ok(peers.length&&peers.every(v=>v!=='away'),'party presence during clean screen')
+ await a.click('#excursions [data-a=party]')
+ await a.waitForSelector('.onlineCrew .shipmate')
+ console.log('Clean screen retained active membership')
+
  await a.click('[data-a="party-arena/raid"]')
  await b.click('[data-a="party-arena/join"]')
  await a.click('[data-arena=start]')

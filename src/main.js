@@ -59,6 +59,7 @@ import {archive,mastery,found,report,summary,today,titles,degrees,rewards,savedD
 import {icon,btn,round,esc} from './mark.js'
 import {chart,learn,notes,prefs,paper} from './chart.js'
 import {wishTree,coloring,pauseOverlay,readBook,storeBook,maxBookBytes} from './haven.js'
+import {displayControls} from './display-controls.js'
 import {initLocale} from './locales.js'
 initLocale()
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)]
@@ -165,6 +166,12 @@ function road(value){
   sentinel=peacefulWatch
  }
 }
+const display=displayControls({back,clearPads,surface(){
+ if(modal==='intro')return 'intro'
+ if(modal||idle||sentinel.busy)return ''
+ if(mode==='title')return 'cover'
+ return mode==='world'&&world&&!sentinel.fallen?'world':''
+}})
 road(qa?'siege':s.road)
 function beginIntro(step){
  title.hidden=true;modal='intro'
@@ -435,6 +442,7 @@ function fitting(tryId){
  catch(error){leave();console.error(error);toast('照影台暂时未能打开，请检查浏览器的三维加速设置。')}
 }
 function start(){
+ display.leave()
  if(started&&mode!=='title')return
  if(!s.muted)resumeAudio()
  const first=!s.started
@@ -467,6 +475,7 @@ function back(){
  else if(mode==='title')$('#start').focus({preventScroll:true})
 }
 function home(){
+ display.leave()
  party.leave();quest.clear()
  sound.spatial?.(0,null)
  back()
@@ -502,6 +511,7 @@ function useGear(){
  else open(item==='letter'?'notes':'chart')
 }
 function rest(k,first){
+ display.leave()
  if(s.road==='peace'&&['rampart','front'].includes(k))return
  if(sentinel.fallen)return
  if(k==='portrait'){clearTimeout(toastId);callout.classList.remove('show')}
@@ -557,6 +567,7 @@ function lookSettings(root,look){
  })
 }
 function open(k,id){
+ display.leave()
  if(k==='audience'&&!canMeet(s,person(id))){toast('此岛已失守，等山海重开再来拜会。');return}
  sound.spatial?.(0,null)
  cancelLesson?.();cancelLesson=null
@@ -611,6 +622,7 @@ function open(k,id){
   case 'notes':sheet.innerHTML=notes(s,!world);break
   case 'prefs':case 'cover':
    sheet.innerHTML=prefs(s,book.allowed,bad,book.conflict,book.unreadable)
+   display.sync()
    if(world?.look&&k==='prefs')cancelLesson=lookSettings(sheet,world.look)
    break
   case 'meet':meet(sheet,s,id,im,{save,refreshStory,toast,sfx:sound.sfx,renew:()=>{drawHud();if(mastery(s).rank>rank)notice('一封新信')}});break
@@ -688,6 +700,7 @@ function course(kind){
   complete(trial){const award=summary(s,'ward',trial);save();drawHud();return award}})
 }
 function enter(id,advanced=false){
+ display.leave()
  if(sentinel.fallen)return
  clearTimeout(toastId);callout.classList.remove('show')
  const a=lookup[id],duel=id==='sword'||id==='mech'
@@ -1026,7 +1039,6 @@ window.addEventListener('keydown',e=>{
   else if(world?.p.way.length)world.stop()
   else open('prefs')
  }
- if(key==='KeyH')rest('view')
  if(key==='KeyF'&&world&&atCourt(world.p)){if(atHall(world.p))open('observatory');else go('observatory');return}
  if(key==='KeyI'){open('verse');return}
  if(key==='KeyF'&&world?.near?.tint){open('meet',world.near.id);return}
@@ -1112,6 +1124,7 @@ function loop(ts){
  if(mode==='studio')tickIdle?.(dt)
  if(mode==='world'&&(!modal||modal==='audience'||modal==='ling')&&!sentinel.lost){if(!separateMaps.includes(idle))world?.draw(dt);tickIdle?.(dt)}
  sentinel.after()
+ display.refresh()
  const trek=world?.trek
  sound.adapt({mode,idle,modal,night:s.night,fallen:sentinel.fallen,lost:sentinel.lost,altar:sentinel.view().altar,
   flight:trek?.air,ride:trek?.mode,submerged:world?.submerged,court:world?.p&&atCourt(world.p)},dt)

@@ -51,11 +51,21 @@ if(web){
  const markup=base.replace('<style>/*STYLE*/</style>','<link rel="stylesheet" href="'+css+'"><link rel="preload" as="script" href="'+code+'">')
   .replace('<main id="ocean">',()=>soundtrack+'<main id="ocean">')
   .replace('<script>/*GAME*/</script>',()=>'<script src="'+code+'" onload="document.getElementById(&quot;sea-loader&quot;)?.remove()" onerror="document.getElementById(&quot;retry-game&quot;).hidden=false"></script>')
+ const emblem=read('src/index.html').match(/href="data:image\/svg\+xml,([^"]+)"/)[1]
+ const appIcons=[]
+ for(const size of [192,512]){
+  const png=await sharp(Buffer.from(decodeURIComponent(emblem))).resize(size,size).png().toBuffer()
+  appIcons.push({src:asset(png,'.png'),sizes:size+'x'+size,type:'image/png'})
+ }
  for(const en of [false,true]){
   const lang=en?'en':'cn',title=en?'Jinghai Chronicles · Skyward':'鲸海纪元 · 剑气长城'
   const info=en?'Sail with friends, challenge the Sky Titan, spar and trade in a world of floating islands.':'千山乘风，双星合铸。邀请朋友共游鲸海、组队伏魔、切磋交易。'
   const loader='<aside id="sea-loader" style="position:fixed;inset:0;z-index:100000;display:grid;place-content:center;text-align:center;background:linear-gradient(#031b2820,#05273690),url('+painting+') center/cover;color:#fff8dd;font-family:Georgia,serif"><strong style="font-size:clamp(24px,5.5vw,68px);text-shadow:0 2px 18px #082635">'+title+'</strong><span style="margin:16px 0;letter-spacing:.18em;font-size:13px">'+(en?'Opening the sea scroll…':'正在铺开山海长卷…')+'</span><button id="retry-game" hidden onclick="location.reload()">'+(en?'Reconnect':'重新连接')+'</button></aside>'
-  const html=markup.replace('<head>','<head><base href="__BASE__"><meta name="description" content="'+info+'"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+info+'"><meta property="og:image" content="__ORIGIN__'+painting+'">').replace('<body>',()=>'<body>'+loader).replace('lang="zh-CN"',en?'lang="en"':'lang="zh-CN"').replace('<title>鲸海纪元 · 剑气长城 · 凌霄篇','<title>'+title)
+  writeFileSync(join(out,lang+'.webmanifest'),JSON.stringify({
+   name:title,short_name:en?'Jinghai':'鲸海纪元',lang:en?'en':'zh-CN',start_url:'./'+lang+'/',scope:'./',display:'fullscreen',
+   background_color:'#0a3446',theme_color:'#0d5068',icons:appIcons
+  }))
+  const html=markup.replace('<head>','<head><base href="__BASE__"><link rel="manifest" href="'+lang+'.webmanifest"><link rel="apple-touch-icon" href="'+appIcons[0].src+'"><meta name="description" content="'+info+'"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+info+'"><meta property="og:image" content="__ORIGIN__'+painting+'">').replace('<body>',()=>'<body>'+loader).replace('lang="zh-CN"',en?'lang="en"':'lang="zh-CN"').replace('<title>鲸海纪元 · 剑气长城 · 凌霄篇','<title>'+title)
   writeFileSync(join(out,lang+'.html'),html)
  }
  console.log(code,'·',js.outputFiles.length,'game assets')

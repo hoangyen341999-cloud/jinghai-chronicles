@@ -92,7 +92,7 @@ const capture=async()=>Buffer.from((await cdp.send('Page.captureScreenshot',{
 })).data,'base64')
 
 const css=`
- #yunIntro .yunVersion,#yunIntro .yunLeft,#yunIntro .yunRight,.yunTime,#callout,.wrSkip,
+ #screenDock,#screenHint,#yunIntro .yunVersion,#yunIntro .yunLeft,#yunIntro .yunRight,.yunTime,#callout,.wrSkip,
  .mcArena .mcTop,.mcArena .mcPad,.mcArena .mcHands,.mcArena .mcTip,.mcArena .mcLinks,
  .txTools,.txMove,.txAscent,.txBlows,.txPick,.txSkip,.txReveal,.txNotice,.txLock,.txNumbers,.txWarn,.txPlayer{display:none!important}
  #pilot>:not(#rest),#wmarks,#progress,#sqWatch{visibility:hidden!important}
